@@ -1,0 +1,312 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "5ac4910e85ef845f641fc1268072fd961982ff981048f3261c93ac91fd74ff53",
+  "lines_sha": "0d24032a831c0ec7b1b31c8567763c63ae10b5440f41c5ce9f61a5f39a77667c",
+  "generated_at": "2026-12-12T08:40:10.439904+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "bibi",
+      "voice": "id_female_bibi",
+      "voice_id": "CSlPPC9GZWa8lANCoCbz",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "HOOK 0-2dtk suara bibi keras dari speaker HP, serangan keluarga",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "CELAH 1 narator orientasi fakta+hitung mundur",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Meminta tolong dengan sopan, menahan diri",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "bibi",
+      "voice": "id_female_bibi",
+      "voice_id": "CSlPPC9GZWa8lANCoCbz",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Tuduhan serakah warisan yang menusuk",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Menangis tertahan, membela tanpa minta bagian",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Membela dengan fakta enam tahun merawat",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "bibi",
+      "voice": "id_female_bibi",
+      "voice_id": "CSlPPC9GZWa8lANCoCbz",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Serangan Hendra sudah jalan duluan ke keluarga",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 Laras dilema moral ke penonton",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Menahan kata kasar, perkataan mulia dimainkan QS Al-Isra",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Lembut ke Emak yang pura-pura tidur, menahan tangis",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "bibi",
+      "voice": "id_female_bibi",
+      "voice_id": "CSlPPC9GZWa8lANCoCbz",
+      "model": "eleven_v3",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Bibi menelepon balik tanya resep bubur, lupa memihak siapa",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Usaha pertama minta tolong keluarga gagal total",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Tetap menjawab sopan, komedi pahit resep bubur",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "CELAH 3 Emak pilihan hati, mata masih tertutup",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Melipat mukena sambil menangis diam, janji posyandu besok",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator fakta terlihat+celah terbuka, tanpa deduksi",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Voice note Hendra dari HP di meja, ancaman surat kuasa besok",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}
