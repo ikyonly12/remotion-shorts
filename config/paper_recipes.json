@@ -2,8 +2,11 @@
  "_doc": "Paper-world asset RECIPES (MASTER_PLAN §3 / phase 4), interpreted by src/core/paperRecipe.ts. Units: metres, origin = base centre, +x = length, +y = up. Colours are references only: pal:<Style Pack palette path> | region:<land|highland|accent|roof> | print:<motif id of config/paper_motifs.json>. size_m = intended bounding box (built box must match +-25 %), budget = triangles + draw calls of one instance. Gate: node scripts/qa_paper_recipe.mjs ([PAPER_RECIPE_SCHEMA|BUDGET|SIZE|NONDETERMINISTIC], [PAPER_PART_DETACHED]). A new asset = a new recipe here, never new code. curve_seg = curve segments of a card outline (detail vs triangles; a card may set its own seg).",
  "thickness_m": 0.04,
  "curve_seg": 8,
+ "brief_legacy": ["rumah_gadang", "joglo", "tongkonan", "honai", "rumah_betang", "pura_meru", "candi", "rumah_panggung_melayu", "lumbung_sasak", "keraton_terbuka"],
+ "fingerprint": {"_doc": "silhouette fingerprint (recipeProbe recipeFingerprint: w/h, d/h + half-width in x / z per height band): a briefed recipe >= similar_max like any building / vessel is a copy [PAPER_RECIPE_TOO_SIMILAR]", "bands": 8, "similar_max": 0.93, "kinds": ["architecture", "vehicle"]},
  "recipes": {
   "rumah_gadang": {
+    "culture": "minang",
    "kind": "architecture",
    "region": "sumatra_barat",
    "size_m": [
@@ -255,6 +258,7 @@
    ]
   },
   "joglo": {
+    "culture": "jawa",
    "kind": "architecture",
    "region": "jawa_tengah",
    "size_m": [
@@ -350,6 +354,7 @@
    ]
   },
   "tongkonan": {
+    "culture": "toraja",
    "kind": "architecture",
    "region": "sulawesi_selatan",
    "size_m": [
@@ -528,6 +533,7 @@
    ]
   },
   "honai": {
+    "culture": "dani",
    "kind": "architecture",
    "region": "papua",
    "size_m": [
@@ -600,6 +606,7 @@
    ]
   },
   "rumah_betang": {
+    "culture": "dayak",
    "kind": "architecture",
    "region": "kalimantan",
    "size_m": [
@@ -704,6 +711,7 @@
    ]
   },
   "pura_meru": {
+    "culture": "bali",
    "kind": "architecture",
    "region": "bali",
    "size_m": [
@@ -950,6 +958,7 @@
    ]
   },
   "rumah_panggung_melayu": {
+    "culture": "melayu",
    "kind": "architecture",
    "region": "riau",
    "size_m": [
@@ -1503,6 +1512,7 @@
    ]
   },
   "lumbung_sasak": {
+    "culture": "sasak",
    "kind": "architecture",
    "region": "nusa_tenggara",
    "size_m": [
@@ -2561,6 +2571,480 @@
           "a",
           "c"
         ]
+      }
+    ]
+  },
+  "part_tiang_panggung": {
+    "kind": "part",
+    "size_m": [
+      5.2,
+      2.74,
+      6.6
+    ],
+    "budget": {
+      "tris": 900,
+      "draws": 6
+    },
+    "note": "PARTS LIBRARY: a stilt-house undercroft (kolong): 3 x 4 posts + the floor deck; scale it per house",
+    "mats": {
+      "post": "pal:map.trunk"
+    },
+    "parts": [
+      {
+        "op": "repeat",
+        "n": 3,
+        "along": "x",
+        "span": 4.8,
+        "part": {
+          "op": "repeat",
+          "n": 4,
+          "along": "z",
+          "span": 6.2,
+          "part": {
+            "op": "cyl",
+            "r": [
+              0.13,
+              0.14
+            ],
+            "h": 2.6,
+            "mat": "post"
+          }
+        }
+      },
+      {
+        "op": "box",
+        "size": [
+          5.2,
+          0.14,
+          6.6
+        ],
+        "at": [
+          0,
+          2.6,
+          0
+        ],
+        "mat": "post"
+      }
+    ]
+  },
+  "part_atap_pelana": {
+    "kind": "part",
+    "size_m": [
+      6.6,
+      2.9,
+      8.6
+    ],
+    "budget": {
+      "tris": 200,
+      "draws": 4
+    },
+    "note": "PARTS LIBRARY: a steep gable (pelana) roof, ridge along the house depth (z), eaves overhanging",
+    "mats": {
+      "roof": "region:roof"
+    },
+    "parts": [
+      {
+        "op": "prism",
+        "w": 8.6,
+        "h": 2.8,
+        "d": 6.2,
+        "skirt": 0.35,
+        "rot": [
+          0,
+          90,
+          0
+        ],
+        "mat": "roof"
+      }
+    ]
+  },
+  "part_tangga": {
+    "kind": "part",
+    "size_m": [
+      1.0,
+      2.6,
+      1.8
+    ],
+    "budget": {
+      "tris": 200,
+      "draws": 4
+    },
+    "note": "PARTS LIBRARY: a timber house stair up to a raised floor (top toward -z): two stringers + treads resting on them",
+    "mats": {
+      "post": "pal:map.trunk"
+    },
+    "parts": [
+      {
+        "op": "box",
+        "size": [
+          0.12,
+          0.12,
+          3.1
+        ],
+        "at": [
+          -0.44,
+          1.3,
+          0
+        ],
+        "rot": [
+          56,
+          0,
+          0
+        ],
+        "mat": "post"
+      },
+      {
+        "op": "box",
+        "size": [
+          0.12,
+          0.12,
+          3.1
+        ],
+        "at": [
+          0.44,
+          1.3,
+          0
+        ],
+        "rot": [
+          56,
+          0,
+          0
+        ],
+        "mat": "post"
+      },
+      {
+        "op": "box",
+        "size": [
+          1.0,
+          0.06,
+          0.32
+        ],
+        "at": [
+          0,
+          0.71,
+          0.45
+        ],
+        "mat": "post"
+      },
+      {
+        "op": "box",
+        "size": [
+          1.0,
+          0.06,
+          0.32
+        ],
+        "at": [
+          0,
+          1.36,
+          0.0
+        ],
+        "mat": "post"
+      },
+      {
+        "op": "box",
+        "size": [
+          1.0,
+          0.06,
+          0.32
+        ],
+        "at": [
+          0,
+          2.02,
+          -0.45
+        ],
+        "mat": "post"
+      }
+    ]
+  },
+  "rumah_bola_bugis": {
+    "kind": "architecture",
+    "region": "sulawesi",
+    "culture": "bugis",
+    "size_m": [
+      6.9,
+      8.5,
+      9.4
+    ],
+    "budget": {
+      "tris": 3000,
+      "draws": 30
+    },
+    "note": "Bugis rumah bola / saoraja (South Sulawesi): a tall undercroft on posts, plank body, a steep pelana roof along the depth, the front gable closed by a LAYERED timpa laja (tier count = rank: 5 for a palace), a timber stair to the front door, side windows",
+    "brief": {
+      "real_h": 9,
+      "features": [
+        "kolong_tinggi",
+        "atap_pelana",
+        "timpa_laja",
+        "tangga_depan"
+      ],
+      "source": "Bugis vernacular house: rumah panggung on 2-3 m posts, gable roof, timpa laja gable tiers mark status (saoraja = noble house)"
+    },
+    "mats": {
+      "post": "pal:map.trunk",
+      "body": "pal:map.house_walls[1]",
+      "frame": "pal:map.house_walls[2]",
+      "shutter": "pal:landmarks.rumah_gadang.plinth",
+      "roof": "region:roof"
+    },
+    "parts": [
+      {
+        "op": "use",
+        "recipe": "part_tiang_panggung",
+        "name": "kolong_tinggi"
+      },
+      {
+        "op": "box",
+        "size": [
+          5.6,
+          2.4,
+          7.2
+        ],
+        "at": [
+          0,
+          2.74,
+          0
+        ],
+        "mat": "body"
+      },
+      {
+        "op": "use",
+        "recipe": "part_atap_pelana",
+        "at": [
+          0,
+          5.14,
+          0
+        ],
+        "name": "atap_pelana"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -3.0,
+              0.0
+            ],
+            [
+              3.0,
+              0.0
+            ],
+            [
+              2.4000000000000004,
+              0.5900000000000001
+            ],
+            [
+              -2.4000000000000004,
+              0.5900000000000001
+            ]
+          ]
+        },
+        "at": [
+          0,
+          5.18,
+          4.32
+        ],
+        "mat": "frame",
+        "name": "timpa_laja"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -2.4000000000000004,
+              0.5900000000000001
+            ],
+            [
+              2.4000000000000004,
+              0.5900000000000001
+            ],
+            [
+              1.7999999999999998,
+              1.1800000000000002
+            ],
+            [
+              -1.7999999999999998,
+              1.1800000000000002
+            ]
+          ]
+        },
+        "at": [
+          0,
+          5.18,
+          4.3500000000000005
+        ],
+        "mat": "body",
+        "name": "timpa_laja"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -1.7999999999999998,
+              1.1800000000000002
+            ],
+            [
+              1.7999999999999998,
+              1.1800000000000002
+            ],
+            [
+              1.2000000000000002,
+              1.7700000000000002
+            ],
+            [
+              -1.2000000000000002,
+              1.7700000000000002
+            ]
+          ]
+        },
+        "at": [
+          0,
+          5.18,
+          4.38
+        ],
+        "mat": "frame",
+        "name": "timpa_laja"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -1.2000000000000002,
+              1.7700000000000002
+            ],
+            [
+              1.2000000000000002,
+              1.7700000000000002
+            ],
+            [
+              0.5999999999999999,
+              2.3600000000000003
+            ],
+            [
+              -0.5999999999999999,
+              2.3600000000000003
+            ]
+          ]
+        },
+        "at": [
+          0,
+          5.18,
+          4.41
+        ],
+        "mat": "body",
+        "name": "timpa_laja"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -0.5999999999999999,
+              2.3600000000000003
+            ],
+            [
+              0.5999999999999999,
+              2.3600000000000003
+            ],
+            [
+              0.0,
+              2.95
+            ],
+            [
+              -0.0,
+              2.95
+            ]
+          ]
+        },
+        "at": [
+          0,
+          5.18,
+          4.44
+        ],
+        "mat": "frame",
+        "name": "timpa_laja"
+      },
+      {
+        "op": "card",
+        "shape": {
+          "poly": [
+            [
+              -0.55,
+              0
+            ],
+            [
+              0.55,
+              0
+            ],
+            [
+              0.55,
+              1.9
+            ],
+            [
+              -0.55,
+              1.9
+            ]
+          ]
+        },
+        "at": [
+          0,
+          2.8,
+          3.62
+        ],
+        "mat": "shutter"
+      },
+      {
+        "op": "repeat",
+        "n": 3,
+        "along": "z",
+        "span": 4.6,
+        "part": {
+          "op": "card",
+          "shape": {
+            "poly": [
+              [
+                -0.45,
+                0
+              ],
+              [
+                0.45,
+                0
+              ],
+              [
+                0.45,
+                1.0
+              ],
+              [
+                -0.45,
+                1.0
+              ]
+            ]
+          },
+          "at": [
+            2.82,
+            3.4,
+            0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "mat": "frame"
+        }
+      },
+      {
+        "op": "use",
+        "recipe": "part_tangga",
+        "at": [
+          0,
+          0,
+          4.6
+        ],
+        "name": "tangga_depan"
       }
     ]
   },

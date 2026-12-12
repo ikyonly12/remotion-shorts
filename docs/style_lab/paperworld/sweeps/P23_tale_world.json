@@ -1,0 +1,8 @@
+{
+  "_doc": "Paket 2+3 combined still board (ONE cloud job at the end of Paket 3; Paket 2 rendered nothing). PaperLabFixtureC, fixture tale:<id>, one still near the middle of each shot (qa_paper_tale.mjs --frames: malin mids 38,108,184,269,354,435; sawerigading 43,124,203,277,352,437). The composition is still 420 f long (src/Root.tsx is muse-locked), so the last shot is sampled at 412. Paket 2 checks by eye: solver framing (no lens brush, actors lit in storm/duka, faces open to the lens), the Bugis rumah bola (timpa laja tiers, kolong, stair) replacing the borrowed Malay house in Sawerigading, the named Air Manis islet in Malin, no teleport in Sawerigading shot 5. Paket 3 adds its character checks to this same board.",
+  "frames": [40, 116, 194, 273, 353, 412],
+  "variants": [
+    { "id": "malin_tale", "props": { "fixture": "tale:malin_kundang" } },
+    { "id": "sawerigading_tale", "props": { "fixture": "tale:sawerigading" } }
+  ]
+}

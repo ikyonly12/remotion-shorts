@@ -39,14 +39,14 @@
       "myth": true
     },
     {
-      "recipe": "rumah_panggung_melayu",
+      "recipe": "rumah_bola_bugis",
       "pos": [
         3.2,
         0,
         -11.5
       ],
       "yaw": -0.55,
-      "scale": 1.02,
+      "scale": 0.97,
       "sig": "istana_luwu"
     },
     {
@@ -101,14 +101,14 @@
       "seed": 15
     },
     {
-      "recipe": "lumbung_sasak",
+      "recipe": "pisang",
       "pos": [
         5.6,
         0,
         -8
       ],
       "yaw": -0.8,
-      "scale": 0.87
+      "scale": 1.19
     },
     {
       "recipe": "pisang",
@@ -142,14 +142,14 @@
       "seed": 85
     },
     {
-      "recipe": "lumbung_sasak",
+      "recipe": "bambu",
       "pos": [
         -3.6,
         0,
         10
       ],
       "yaw": 2.6,
-      "scale": 0.87,
+      "scale": 1.65,
       "seed": 87
     }
   ],
@@ -170,66 +170,7 @@
       "mood": "hangat_kampung",
       "place": "pesisir_luwu",
       "mode": "kancil_narrates",
-      "camera": {
-        "from": {
-          "pos": [
-            0.3,
-            2.0,
-            12
-          ],
-          "look": [
-            0.6,
-            1.25,
-            -8
-          ]
-        },
-        "to": {
-          "pos": [
-            0.3,
-            1.95,
-            11
-          ],
-          "look": [
-            0.6,
-            1.25,
-            -8
-          ]
-        }
-      },
       "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            -0.39,
-            0,
-            5.79
-          ],
-          "yaw": 3.027,
-          "action": "lean_look",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            1.15,
-            0,
-            5.21
-          ],
-          "yaw": 3.277,
-          "action": "idle",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.89,
-            0,
-            6.21
-          ],
-          "yaw": 3.277,
-          "action": "idle",
-          "layer": "front"
-        },
         {
           "who": "sawerigading",
           "pos": [
@@ -265,66 +206,7 @@
       "mood": "tenang_pagi",
       "place": "pesisir_luwu",
       "mode": "tale",
-      "camera": {
-        "from": {
-          "pos": [
-            0.9,
-            1.1,
-            5.0
-          ],
-          "look": [
-            0.9,
-            1.0,
-            -6.5
-          ]
-        },
-        "to": {
-          "pos": [
-            0.9,
-            1.1,
-            4.5
-          ],
-          "look": [
-            0.9,
-            1.0,
-            -6.5
-          ]
-        }
-      },
       "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            1.53,
-            0,
-            1.0
-          ],
-          "yaw": 3.292,
-          "action": "lean_look",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            0.34,
-            0,
-            0.6
-          ],
-          "yaw": 2.941,
-          "action": "idle",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.54,
-            0,
-            1.4
-          ],
-          "yaw": 3.041,
-          "action": "idle",
-          "layer": "front"
-        },
         {
           "who": "tenriabeng",
           "pos": [
@@ -375,67 +257,7 @@
       "mood": "hangat_kampung",
       "place": "pesisir_luwu",
       "mode": "witness",
-      "camera": {
-        "from": {
-          "pos": [
-            0.1,
-            1.0,
-            -0.6
-          ],
-          "look": [
-            0,
-            0.85,
-            2.8
-          ]
-        },
-        "to": {
-          "pos": [
-            0.0,
-            0.98,
-            -0.1
-          ],
-          "look": [
-            0,
-            0.85,
-            2.8
-          ]
-        }
-      },
-      "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            -0.32,
-            0,
-            2.7
-          ],
-          "yaw": 3.292,
-          "action": "talk",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            0.36,
-            0,
-            2.9
-          ],
-          "yaw": 2.892,
-          "action": "idle",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.05,
-            0,
-            2.2
-          ],
-          "yaw": 3.142,
-          "action": "talk",
-          "layer": "front"
-        }
-      ],
+      "cast": [],
       "lines": [
         {
           "who": "kancil",
@@ -455,66 +277,7 @@
       "mood": "heroik",
       "place": "pesisir_luwu",
       "mode": "tale",
-      "camera": {
-        "from": {
-          "pos": [
-            1.2,
-            1.2,
-            1.0
-          ],
-          "look": [
-            -1.8,
-            1.6,
-            -12
-          ]
-        },
-        "to": {
-          "pos": [
-            1.0,
-            1.15,
-            0.4
-          ],
-          "look": [
-            -1.8,
-            1.6,
-            -12
-          ]
-        }
-      },
       "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            -0.26,
-            0,
-            -2.77
-          ],
-          "yaw": -2.915,
-          "action": "lean_look",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            0.75,
-            0,
-            -3.41
-          ],
-          "yaw": -2.715,
-          "action": "idle",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.74,
-            0,
-            -2.59
-          ],
-          "yaw": -2.815,
-          "action": "idle",
-          "layer": "front"
-        },
         {
           "who": "sawerigading",
           "pos": [
@@ -553,70 +316,11 @@
       "mood": "kemenangan",
       "place": "pesisir_luwu",
       "mode": "kancil_narrates",
-      "camera": {
-        "from": {
-          "pos": [
-            0,
-            1.2,
-            6.5
-          ],
-          "look": [
-            -0.4,
-            1.4,
-            -20
-          ]
-        },
-        "to": {
-          "pos": [
-            0,
-            1.3,
-            7.2
-          ],
-          "look": [
-            -0.4,
-            1.4,
-            -20
-          ]
-        }
-      },
       "bridge": {
         "kind": "timelapse",
         "situation": "time_long"
       },
       "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            -0.63,
-            0,
-            2.51
-          ],
-          "yaw": -3.126,
-          "action": "lean_look",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            0.49,
-            0,
-            2.09
-          ],
-          "yaw": -2.926,
-          "action": "idle",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.31,
-            0,
-            2.89
-          ],
-          "yaw": -3.026,
-          "action": "idle",
-          "layer": "front"
-        },
         {
           "who": "sawerigading",
           "pos": [
@@ -624,7 +328,7 @@
             0,
             -8.51
           ],
-          "yaw": 3.0,
+          "yaw": 2.1,
           "layer": "mid",
           "walk": [
             0.1,
@@ -658,67 +362,7 @@
       "mood": "kemenangan",
       "place": "pesisir_luwu",
       "mode": "witness",
-      "camera": {
-        "from": {
-          "pos": [
-            -0.8,
-            0.6,
-            0.0
-          ],
-          "look": [
-            0.2,
-            1.1,
-            2.8
-          ]
-        },
-        "to": {
-          "pos": [
-            -0.7,
-            0.62,
-            0.3
-          ],
-          "look": [
-            0.2,
-            1.1,
-            2.8
-          ]
-        }
-      },
-      "cast": [
-        {
-          "who": "kirana",
-          "pos": [
-            0.01,
-            0,
-            3.23
-          ],
-          "yaw": 3.664,
-          "action": "cheer",
-          "layer": "front"
-        },
-        {
-          "who": "bangau",
-          "pos": [
-            0.72,
-            0,
-            3.17
-          ],
-          "yaw": 3.264,
-          "action": "talk",
-          "layer": "front"
-        },
-        {
-          "who": "kancil",
-          "pos": [
-            0.17,
-            0,
-            2.63
-          ],
-          "yaw": 3.514,
-          "action": "idle",
-          "layer": "front"
-        }
-      ],
+      "cast": [],
       "lines": [
         {
           "who": "kirana",
@@ -733,5 +377,6 @@
       ]
     }
   ],
-  "scatter": []
+  "scatter": [],
+  "culture": "bugis"
 }

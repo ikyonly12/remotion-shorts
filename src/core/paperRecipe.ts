@@ -22,7 +22,7 @@ export type Shape2D =
   | { ring: { r: number; n: number; wobble?: number; k?: number } }   // closed wobbly blob, k lobes
   | { puffs: { w: number; h: number; n: number; jitter?: number } }   // cloud / smoke / foliage silhouette (jitter 0..1: per-seed uneven lobes)
   | { leaf: { len: number; w: number; bend?: number } };   // pointed leaf / frond blade
-type Tf = { at?: V3; rot?: V3; scale?: number | V3 };
+type Tf = { at?: V3; rot?: V3; scale?: number | V3; /** a named feature of the building (brief.features must each name one) */ name?: string };
 export type Part = Tf & (
   | { op: "box"; size: V3; mat: string }
   | { op: "card"; shape: Shape2D; thick?: number; mat: string; edge?: string; cross?: boolean | number; flat?: boolean; seg?: number }
@@ -34,8 +34,12 @@ export type Part = Tf & (
   | { op: "use"; recipe: string }
 );
 export type Recipe = {
-  kind: "architecture" | "vehicle" | "flora" | "rock" | "water" | "sky" | "fx" | "creature" | "prop";
+  kind: "architecture" | "vehicle" | "flora" | "rock" | "water" | "sky" | "fx" | "creature" | "prop" | "part";
   region?: string;
+  /** the people whose building this is (bugis, toraja, minang...): a tale that declares a culture may only stand its own */
+  culture?: string;
+  /** architecture brief (Paket 2): the real building's height and the features that must show, each a named part */
+  brief?: { real_h: number; features: string[]; source?: string };
   /** native size in metres [w, h, d] (bounding box after build, +-25 %) */
   size_m: V3;
   /** render budget: triangles + draw calls of ONE instance */
@@ -44,7 +48,7 @@ export type Recipe = {
   parts: Part[];
   note?: string;
 };
-export type RecipeDoc = { recipes: Record<string, Recipe>; thickness_m: number; curve_seg: number };
+export type RecipeDoc = { recipes: Record<string, Recipe>; thickness_m: number; curve_seg: number; brief_legacy?: string[]; fingerprint?: { bands: number; similar_max: number; kinds: string[] } };
 export const RECIPES = recipesJson as unknown as RecipeDoc;
 export const RECIPE_OPS = ["box", "card", "stack", "cyl", "dome", "prism", "repeat", "use"] as const;
 const DEG = Math.PI / 180;
@@ -313,7 +317,7 @@ export function recipeCost(root: THREE.Object3D): { tris: number; draws: number 
 }
 
 // ---------------------------------------------------------------- schema
-export type RecipeIssue = { code: "PAPER_RECIPE_SCHEMA"; recipe: string; msg: string };
+export type RecipeIssue = { code: "PAPER_RECIPE_SCHEMA" | "PAPER_RECIPE_BRIEF_MISSING" | "PAPER_RECIPE_FEATURE_MISSING"; recipe: string; msg: string };
 const isNum = (x: unknown) => typeof x === "number" && Number.isFinite(x);
 const isV3 = (x: unknown) => Array.isArray(x) && x.length === 3 && x.every(isNum);
 function shapeIssue(s: unknown): string | null {
@@ -334,7 +338,7 @@ export function validateRecipes(doc: RecipeDoc, motifs: Record<string, unknown> 
   for (const [id, r] of Object.entries(doc.recipes ?? {})) {
     const bad = (msg: string) => out.push({ code: "PAPER_RECIPE_SCHEMA", recipe: id, msg });
     if (!/^[a-z0-9_]+$/.test(id)) bad("id must be snake_case");
-    if (!["architecture", "vehicle", "flora", "rock", "water", "sky", "fx", "creature", "prop"].includes(r.kind)) bad(`kind "${r.kind}"`);
+    if (!["architecture", "vehicle", "flora", "rock", "water", "sky", "fx", "creature", "prop", "part"].includes(r.kind)) bad(`kind "${r.kind}"`);
     if (!isV3(r.size_m) || r.size_m.some((v) => v <= 0)) bad("size_m must be [w,h,d] > 0");
     if (!r.budget || !isNum(r.budget.tris) || !isNum(r.budget.draws)) bad("budget {tris, draws}");
     for (const [role, ref] of Object.entries(r.mats ?? {})) {
@@ -358,6 +362,16 @@ export function validateRecipes(doc: RecipeDoc, motifs: Record<string, unknown> 
     };
     if (!Array.isArray(r.parts) || !r.parts.length) bad("parts must be a non-empty list");
     else r.parts.forEach((p, i) => walk(p, `parts[${i}]`));
+    // a new building is made from a brief: its real height + the features that make it THAT building, each a named part
+    if (r.kind === "architecture" && !r.brief && !(doc.brief_legacy ?? []).includes(id)) out.push({ code: "PAPER_RECIPE_BRIEF_MISSING", recipe: id, msg: "an architecture recipe without a brief — FIX: brief {real_h, features[], source}: research the real building first (PAPER_PRODUCTION.md 'building brief')" });
+    if (r.brief) {
+      const names = new Set<string>();
+      const collect = (p: Part) => { if (p.name) names.add(p.name); if (p.op === "repeat") collect(p.part); if (p.op === "use") for (const q of doc.recipes[p.recipe]?.parts ?? []) collect(q); };
+      (r.parts ?? []).forEach(collect);
+      if (!isNum(r.brief.real_h) || r.brief.real_h <= 0) bad("brief.real_h must be the real building's height in metres");
+      for (const f of r.brief.features ?? []) if (!names.has(f)) out.push({ code: "PAPER_RECIPE_FEATURE_MISSING", recipe: id, msg: `brief feature "${f}" is no named part — FIX: build it and name the part ("name": "${f}"), or the recipe is not that building` });
+      if (!(r.brief.features ?? []).length) bad("brief.features: name the parts that make it this building");
+    }
   }
   return out;
 }

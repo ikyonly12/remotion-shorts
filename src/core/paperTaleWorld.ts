@@ -50,18 +50,21 @@ export type TaleWorldDoc = {
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number; repeat_m: number; repeat_deg: number };
   lens_clear_m: number; bounce: number;
+  region_family: Record<string, string[] | string>;
+  biome_required: { ground: string[]; sea: string[]; sky: string[]; keys: string[] };
+  probe: { dark_min: number; back_dot: number; brush_m: number; floor_k: number };
   bridges: {
     max_uses: number;
     situations: Record<string, { place: "same" | "change" | "any"; allow: string[] }>;
     kinds: Record<string, TaleBridgeKind>;
   };
-  flow: { blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number };
+  flow: { settle_frames: number; blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number };
   /** shot length from the words (paperTale taleTimeline) */
   timing: { hold_s: number; min_s: number; max_s: number; word_s: number; line_min_s: number; first_at: number; gap_s: number };
   /** camera + trio solver (paperTaleSolve) */
   solver: {
     fov_deg: number; aspect: number; size_m: Record<"wide" | "medium" | "close", number>;
-    angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number;
+    angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number; clear_pad_m: number; clear_turn_deg: number; max_side_back_deg: number; face_pad: number;
     trio: Record<string, { d: number; x: number; yaw: number; action: string; head_m: number; flip_x?: number }>;
     head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number;
     witness: { dist_m: number; y: number; look_y: number; push_m: number; trio: Record<string, { d: number; x: number; yaw: number }> };
@@ -73,7 +76,9 @@ export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 export const REAL_ADULT_M = 1.65;
 
 /** where a tale is set: biome + shoreline + the sun's WORLD azimuth (deg, 0 = +z, 180 = -z = toward the sea) */
-export type TalePlace = { centre: V3; biome: string; shore_z: number; sun_az_deg: number; horizon_extra?: Ring[] };
+/** a far landmark the story names (Air Manis's offshore islet, a sacred mountain): a horizon ring with a name, never anonymous dressing */
+export type TaleLandmark = Ring & { name: string; why?: string };
+export type TalePlace = { centre: V3; biome: string; shore_z: number; sun_az_deg: number; landmarks?: TaleLandmark[]; /** an indoor place: the T-C world builds open-air places only ([TALE_INTERIOR_UNBUILT]) */ interior?: boolean };
 export type TaleSetPiece = { recipe: string; pos: V3; yaw?: number; scale?: number; seed?: number; sig?: string; myth?: boolean };
 
 export function zoneAt(b: TaleBiome, s: number): string {
@@ -84,12 +89,35 @@ export function zoneAt(b: TaleBiome, s: number): string {
 
 type Issue = { code: string; msg: string };
 /** data gates: biome known, every set piece stands in a zone that allows it, far-only shapes never near, sky pieces high */
+/** a biome is a composition of data: every required key / colour, contiguous bands, allow + fill + tufts on its own zones */
+export function checkBiome(id: string, b: TaleBiome | undefined, W: TaleWorldDoc = TALE_WORLD): Issue[] {
+  const out: Issue[] = [], R = W.biome_required, add = (msg: string) => out.push({ code: "TALE_BIOME_INCOMPLETE", msg: `biome ${id}: ${msg} — FIX: config/paper_tale_world.json biomes.${id} (PAPER_PRODUCTION.md 'biome brief')` });
+  if (!b) return [{ code: "TALE_BIOME_UNKNOWN", msg: `biome ${id} is not defined` }];
+  const rec = b as unknown as Record<string, unknown>;
+  for (const k of R.keys) if (rec[k] === undefined) add(`no "${k}"`);
+  for (const grp of ["ground", "sea", "sky"] as const) for (const k of R[grp]) { const v = (rec[grp] as Record<string, string> | undefined)?.[k]; if (typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) add(`${grp}.${k} must be a #rrggbb colour`); }
+  const bands = b.bands ?? [];
+  if (!bands.length) add("no bands (zones by distance from the water line)");
+  bands.forEach((z, i) => { if (i && Math.abs(z.from - bands[i - 1].to) > 1e-6) add(`band ${z.zone} starts at ${z.from}, the one before ends at ${bands[i - 1].to}: bands must touch`); });
+  const zones = new Set(["sea", ...bands.map((z) => z.zone)]);
+  for (const z of Object.keys(b.allow ?? {})) if (!zones.has(z)) add(`allow.${z} is no zone of this biome`);
+  for (const f of b.fill ?? []) { if (!zones.has(f.zone)) add(`fill ${f.recipe} in unknown zone ${f.zone}`); if (!(b.allow?.[f.zone] ?? []).includes(f.recipe)) add(`fill ${f.recipe} in zone ${f.zone}, which does not allow it`); if (!W.scale.real_h[f.recipe]) add(`fill ${f.recipe} has no real height (scale.real_h)`); }
+  for (const z of b.tufts?.zones ?? []) if (!zones.has(z)) add(`tufts zone ${z} unknown`);
+  if (!(b.horizon ?? []).some((r) => r.land)) add("no land horizon ring: the land's far edge floats in the sky");
+  return out;
+}
 export function checkTaleWorld(places: Record<string, TalePlace>, set: TaleSetPiece[], cast: { who: string; pos: V3 }[], W: TaleWorldDoc = TALE_WORLD): Issue[] {
   const out: Issue[] = [];
   const add = (code: string, msg: string) => out.push({ code, msg });
   const place = Object.values(places)[0];
   const b = place && W.biomes[place.biome];
   if (!place || !b) { add("TALE_BIOME_UNKNOWN", `place biome "${place?.biome}" is not in config/paper_tale_world.json — FIX: one of ${Object.keys(W.biomes).join(", ")}, or a new biome row`); return out; }
+  for (const id of new Set(Object.values(places).map((p) => p.biome))) out.push(...checkBiome(id, W.biomes[id], W));
+  for (const [pid, p] of Object.entries(places)) {
+    if ((p as { horizon_extra?: unknown }).horizon_extra) add("TALE_LANDMARK_UNNAMED", `place ${pid}: horizon_extra is retired — FIX: landmarks [{name, why, kind, real_h, real_dist, az}] (the story names it, so name it)`);
+    for (const l of p.landmarks ?? []) if (!l.name) add("TALE_LANDMARK_UNNAMED", `place ${pid}: a landmark ring without a name — FIX: name the real place the story points at (or drop it)`);
+    if (p.interior) add("TALE_INTERIOR_UNBUILT", `place ${pid} is indoors: the T-C world builds open-air dioramas only — FIX: stage the beat at the doorway / veranda / under the house (PAPER_PRODUCTION.md 'indoor beats'), or build a room shell first`);
+  }
   if (typeof place.sun_az_deg !== "number") add("TALE_SUN_UNSET", `place has no sun_az_deg: the sun must stand still in the world (not follow the lens) — FIX: the azimuth the sun has at this place and hour`);
   for (const p of set) {
     if (W.scale.far_only.includes(p.recipe)) { add("TALE_FAR_ONLY_NEAR", `${p.recipe} is placed in the set: mountains / far trees exist only as horizon silhouettes at their real distance — FIX: delete it (the biome's horizon rings draw it)`); continue; }
@@ -291,7 +319,7 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
   }
   // ---------------------------------------------------------------- horizon rings
   const isLand = (x: number, z: number) => z > shore + 2;
-  [...b.horizon, ...(place.horizon_extra ?? [])].forEach((ring, i) => {
+  [...b.horizon, ...(place.landmarks ?? [])].forEach((ring, i) => {
     const rad = W.horizon.r_base + W.horizon.r_step * Math.min(i, 3);
     const h = rad * (ring.real_h / ring.real_dist) * W.horizon.exaggeration;
     const haze = W.horizon.haze[Math.min(i, W.horizon.haze.length - 1)];

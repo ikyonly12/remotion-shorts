@@ -61,6 +61,18 @@ function hashOf(root: THREE.Object3D): string {
   return h.toString(16);
 }
 
+/** silhouette fingerprint of a built model: w/h, d/h and the half-width in x and z of every height band (normalised) */
+export function recipeFingerprint(g: THREE.Object3D, bandsN: number): number[] {
+  g.updateMatrixWorld(true);
+  const pts: THREE.Vector3[] = [];
+  g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const a = m.geometry.getAttribute("position"); for (let i = 0; i < a.count; i += 3) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); });
+  const box = new THREE.Box3().setFromPoints(pts), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const span = Math.max(sz.x, sz.z, 1e-6), xb = new Array(bandsN).fill(0), zb = new Array(bandsN).fill(0);
+  for (const p of pts) { const k = Math.min(bandsN - 1, Math.floor(((p.y - box.min.y) / Math.max(1e-6, sz.y)) * bandsN)); xb[k] = Math.max(xb[k], Math.abs(p.x - c.x) / span); zb[k] = Math.max(zb[k], Math.abs(p.z - c.z) / span); }
+  return [Math.min(2, sz.x / sz.y) / 2, Math.min(2, sz.z / sz.y) / 2, ...xb, ...zb];
+}
+export const fingerprintSimilarity = (a: number[], b: number[]) => 1 - a.reduce((k, v, i) => k + Math.abs(v - (b[i] ?? 0)), 0) / a.length;
+
 export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string[]): { issues: Issue[]; rows: Row[] } {
   const issues: Issue[] = validateRecipes(doc).map((i) => ({ code: i.code, recipe: i.recipe, msg: i.msg }));
   if (issues.length) return { issues, rows: [] };
@@ -84,8 +96,22 @@ export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string
     if (lb.includes("LOST") || lb.join() !== lu.join()) bad("PAPER_RECIPE_MATERIAL_LOST", `baking changed the colours the eye sees (${lu.length} -> ${lb.length}${lb.includes("LOST") ? ", a group lost its material" : ""}) — FIX: bakeByMaterial keeps every group's material`);
     // the T1 board must show the colours the world shows: every region:<key> role needs a region palette there
     const reg = boardRegion(id), miss = Object.values(r.mats).filter((m) => m.startsWith("region:") && !reg[m.slice(7)]);
-    if (miss.length) bad("PAPER_BOARD_REGION_MISSING", `${miss.join(", ")} has no region palette on the review board (plain stock instead of what a shot shows) — FIX: list the recipe in a region of config/paper_dressing.json map.houses / map.flora, or set its region to a config/paper_map.json region id`);
+    if (miss.length && r.kind !== "part") bad("PAPER_BOARD_REGION_MISSING", `${miss.join(", ")} has no region palette on the review board (plain stock instead of what a shot shows) — FIX: list the recipe in a region of config/paper_dressing.json map.houses / map.flora, or set its region to a config/paper_map.json region id`);
     if (hashOf(g) !== hashOf(buildRecipe(kit, id, { seed: 1 }, doc))) bad("PAPER_RECIPE_NONDETERMINISTIC", "two builds with seed 1 differ — FIX: seeded rng only");
+  }
+  // a new (briefed) building may not be a copy of another: silhouette fingerprint vs every building / vessel
+  const FP = doc.fingerprint;
+  if (FP) {
+    const prints: Record<string, number[]> = {};
+    for (const [id, r] of Object.entries(doc.recipes)) if (FP.kinds.includes(r.kind)) { try { prints[id] = recipeFingerprint(buildRecipe(kit, id, { seed: 1, bake: false }, doc), FP.bands); } catch { /* schema issue reported above */ } }
+    for (const id of ids) {
+      if (!doc.recipes[id].brief || !prints[id]) continue;
+      for (const [o, fp] of Object.entries(prints)) {
+        if (o === id) continue;
+        const sim = fingerprintSimilarity(prints[id], fp);
+        if (sim >= FP.similar_max) issues.push({ code: "PAPER_RECIPE_TOO_SIMILAR", recipe: id, msg: `silhouette ${(sim * 100).toFixed(0)} % like "${o}" (>= ${FP.similar_max * 100} %): a copy with a new name — FIX: build the real building's own features from the brief (roof form, stilts, gable, proportions)` });
+      }
+    }
   }
   for (const msg of printIsolation()) issues.push({ code: "PAPER_PRINT_SHARED_MATERIAL", recipe: "(paperPrint)", msg: `${msg} — FIX: printFace returns its own material per texture` });
   if (!only) {
@@ -120,10 +146,25 @@ export function selfTest(bands: Bands): { name: string; want: string; got: strin
     ["over budget", mut((d) => { d.recipes.t.budget.tris = 4; }), "PAPER_RECIPE_BUDGET"],
     ["wrong size", mut((d) => { d.recipes.t.size_m = [5, 1, 2]; }), "PAPER_RECIPE_SIZE"],
     ["region colour unseen on the board", mut((d) => { d.recipes.t.mats.a = "region:roof"; }), "PAPER_BOARD_REGION_MISSING"],
+    ["a building with no brief", mut((d) => { d.recipes.t.kind = "architecture"; }), "PAPER_RECIPE_BRIEF_MISSING"],
+    ["a brief feature never built", mut((d) => { d.recipes.t.kind = "architecture"; d.recipes.t.brief = { real_h: 1, features: ["atap_gonjong"] }; }), "PAPER_RECIPE_FEATURE_MISSING"],
+    ["a copy under a new name", mut((d) => { d.fingerprint = { bands: 8, similar_max: 0.93, kinds: ["architecture"] }; d.recipes.t.kind = "architecture"; d.recipes.t.brief = { real_h: 1, features: ["badan"] }; (d.recipes.t.parts[0] as { name?: string }).name = "badan"; d.recipes.u = JSON.parse(JSON.stringify(d.recipes.t)); }), "PAPER_RECIPE_TOO_SIMILAR"],
     ["floating part", mut((d) => { d.recipes.t.parts.push({ op: "box", size: [0.3, 0.3, 0.3], at: [0, 3, 0], mat: "a" }); d.recipes.t.size_m = [2, 3.3, 2]; }), "PAPER_PART_DETACHED"],
   ];
   return cases.map(([name, doc, want]) => {
     const got = runRecipes({ ...bands, library_min: 0, kinds_min: 0 }, doc).issues.map((i) => i.code);
     return { name, want, got: got.length ? got : ["(none)"] };
   });
+}
+
+/** calibration: the most alike building / vessel pairs of the library (sets fingerprint.similar_max above the real ones) */
+export function fingerprintPairs(doc: RecipeDoc = RECIPES): [string, string, number][] {
+  const FP = doc.fingerprint, kit = createPaperKit(resolvePaperLook());
+  if (!FP) return [];
+  const ids = Object.keys(doc.recipes).filter((id) => FP.kinds.includes(doc.recipes[id].kind));
+  const fp = Object.fromEntries(ids.map((id) => [id, recipeFingerprint(buildRecipe(kit, id, { seed: 1, bake: false }, doc), FP.bands)]));
+  const out: [string, string, number][] = [];
+  ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => out.push([a, b, +fingerprintSimilarity(fp[a], fp[b]).toFixed(3)])));
+  kit.dispose();
+  return out.sort((x, y) => y[2] - x[2]).slice(0, 8);
 }

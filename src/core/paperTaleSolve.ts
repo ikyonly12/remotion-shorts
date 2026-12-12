@@ -10,6 +10,9 @@
 import * as THREE from "three";
 import type { ResolvedTale, TaleCastCue, TaleDoc, TaleLine, TaleMode, TaleShot, TaleShotIn } from "./paperTale";
 import { TALE_WORLD } from "./paperTaleWorld";
+import recipesJson from "../../config/paper_recipes.json";
+
+const FOOT = (recipesJson as unknown as { recipes: Record<string, { size_m?: number[] }> }).recipes;
 
 type V3 = [number, number, number];
 export type TaleSize = "wide" | "medium" | "close";
@@ -59,6 +62,13 @@ export function trioMarks(cam: { pos: V3; look: V3 }, mode: TaleMode, flip: bool
 const centroid = (pts: V3[]) => pts.reduce((v, p) => v.add(new THREE.Vector3(p[0], 0, p[2])), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, pts.length));
 
 /** Solve one shot's lens from its intent. prev = the resolved shot before (a witness shot looks back at its trio). */
+/** set pieces the lens must keep clear of (the doc being resolved; a palm brushing the lens, R3 f412) */
+let OBST: { p: THREE.Vector3; r: number }[] = [];
+/** distance from the lens to the nearest set piece's footprint edge (recipe size_m x its scale) */
+const clearAt = (p: THREE.Vector3) => Math.min(Infinity, ...OBST.map((o) => o.p.distanceTo(p.clone().setY(0)) - o.r));
+const NEED = () => TALE_WORLD.probe.brush_m + SOLVER.clear_pad_m;
+/** footprint radius of a set piece (recipe size_m x scale), shared with the camera path */
+export const pieceRadius = (recipe: string, scale = 1) => { const sz = FOOT[recipe]?.size_m ?? [1, 1, 1]; return (Math.max(sz[0], sz[2] ?? sz[0]) / 2) * scale * 0.6; };
 export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: number): TaleShot["camera"] {
   const S = SOLVER, f: TaleFrameIntent = shot.frame ?? {};
   const mids = shot.cast.filter((c) => !SOLVER_TRIO.includes(c.who));
@@ -69,10 +79,13 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
     const T = centroid(handTrio.length ? handTrio : prevTrio.length ? prevTrio : [[0, 0, 4]]);
     const prevMids = prev ? prev.cast.filter((c) => !SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
     const stage = prevMids.length ? centroid(prevMids) : T.clone().add(new THREE.Vector3(0, 0, -8));
-    const u = stage.clone().sub(T).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(f.side_deg ?? 0));
     // the trio stays where it stood: its layout centre sits on T, the lens dist_m in front of that centre toward the stage
     const lay = Object.values(W.trio), dMean = lay.reduce((k, l) => k + l.d, 0) / lay.length;
-    const pos = T.clone().addScaledVector(u, dMean).setY(W.y), look = T.clone().setY(W.look_y);
+    // turned (both ways, up to clear_turn_deg) off any set piece the lens would sit in
+    const at = (deg: number) => T.clone().addScaledVector(stage.clone().sub(T).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(deg)), dMean).setY(W.y);
+    let side = f.side_deg ?? 0;
+    for (let k = 1; clearAt(at(side)) < NEED() && k <= S.clear_turn_deg / 4; k++) { const a = (f.side_deg ?? 0) + 4 * k, b = (f.side_deg ?? 0) - 4 * k; side = clearAt(at(a)) >= clearAt(at(b)) ? a : b; }
+    const pos = at(side), look = T.clone().setY(W.look_y);
     const to = pos.clone().add(look.clone().sub(pos).setY(0).normalize().multiplyScalar(f.push_m ?? W.push_m)).setY(W.y - 0.02);
     return { from: { pos: v3(pos), look: v3(look) }, to: { pos: v3(to), look: v3(look) } };
   }
@@ -84,10 +97,14 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   // the audience side (+z of the stage), turned side_deg; then turned (up to max_side_deg) until the speaker's face reaches the lens
   let az = THREE.MathUtils.degToRad(f.side_deg ?? 0);
   const main = speakers.length && shot.mode === "tale" ? mids.find((c) => c.who === speakers[0]) : undefined;
-  if (main) {
-    const face = (a: number) => Math.sin(main.yaw) * Math.sin(a) + Math.cos(main.yaw) * Math.cos(a);
-    const max = THREE.MathUtils.degToRad(S.max_side_deg), step = THREE.MathUtils.degToRad(2), toward = Math.sign(Math.sin(main.yaw - az)) || 1;
-    for (let k = 0; face(az) < S.face_min && Math.abs(az - THREE.MathUtils.degToRad(f.side_deg ?? 0)) < max && k < 40; k++) az += toward * step;
+  // a speaker's face (tale), else at least one tale actor not turned away (narration over the actors: R3 Sawerigading f352)
+  const faces = main ? [main] : subj.length ? subj : mids;
+  if (faces.length) {
+    const face = (a: number) => Math.max(...faces.map((c) => Math.cos(c.yaw - a)));
+    const need = main ? S.face_min : TALE_WORLD.probe.back_dot + S.face_pad;
+    const meanYaw = Math.atan2(faces.reduce((k, c) => k + Math.sin(c.yaw), 0), faces.reduce((k, c) => k + Math.cos(c.yaw), 0));
+    const max = THREE.MathUtils.degToRad(main ? S.max_side_deg : S.max_side_back_deg), step = THREE.MathUtils.degToRad(2), toward = Math.sign(Math.sin(meanYaw - az)) || 1;
+    for (let k = 0; face(az) < need && Math.abs(az - THREE.MathUtils.degToRad(f.side_deg ?? 0)) < max && k < 60; k++) az += toward * step;
   }
   const dir = new THREE.Vector3(Math.sin(az), 0, Math.cos(az)), right = new THREE.Vector3(dir.z, 0, -dir.x);
   // back off until every mid actor sits within |ndc x| <= mid_x_max (the trio's edges stay clear of listeners)
@@ -98,8 +115,14 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   }));
   let dist = D;
   while (ndcMax(dist) > S.mid_x_max && dist < D * S.fit_max) dist *= 1.05;
-  const pos = C.clone().addScaledVector(dir, dist).setY(A.y), look = C.clone().setY(A.look_y);
-  const to = pos.clone().add(look.clone().sub(pos).setY(0).normalize().multiplyScalar(f.push_m ?? S.push_m)).setY(A.y - 0.05);
+  // a set piece where the lens would stand: come closer (keeps the faces; never the opener, it must stay the widest), else step aside
+  let pos = C.clone().addScaledVector(dir, dist).setY(A.y);
+  for (let k = 0; index > 0 && clearAt(pos) < NEED() && k < 8; k++) { dist *= 0.92; pos = C.clone().addScaledVector(dir, dist).setY(A.y); }
+  for (let k = 1; clearAt(pos) < NEED() && k <= 10; k++) { const sg = k % 2 ? 1 : -1; const d2 = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(sg * 4 * Math.ceil(k / 2))); pos = C.clone().addScaledVector(d2, dist).setY(A.y); }
+  const look = C.clone().setY(A.look_y);
+  // the push-in ends clear of the set too (shorter push, never into a piece)
+  let push = f.push_m ?? S.push_m, to = pos.clone().add(look.clone().sub(pos).setY(0).normalize().multiplyScalar(push)).setY(A.y - 0.05);
+  for (let k = 0; clearAt(to) < NEED() && clearAt(to) < clearAt(pos) && k < 6; k++) { push *= 0.6; to = pos.clone().add(look.clone().sub(pos).setY(0).normalize().multiplyScalar(push)).setY(A.y - 0.05); }
   return { from: { pos: v3(pos), look: v3(look) }, to: { pos: v3(to), look: v3(look) } };
 }
 
@@ -152,6 +175,10 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
   const hit = cache.get(t);
   if (hit) return hit;
   const shots: TaleShot[] = [];
+  OBST = (t.set ?? []).filter((p) => p.pos[1] < 3 && !TALE_WORLD.scale.far_only.includes(p.recipe)).map((p) => {
+    const sz = FOOT[p.recipe]?.size_m ?? [1, 1, 1];
+    return { p: new THREE.Vector3(p.pos[0], 0, p.pos[2]), r: (Math.max(sz[0], sz[2] ?? sz[0]) / 2) * (p.scale ?? 1) * 0.6 };
+  });
   (t.shots ?? []).forEach((s, i) => {
     const lines = timeLines(s.lines ?? []);
     const frame = s.frame ?? (s.camera ? undefined : autoFrame(t.shots.map((x) => x.mode), i));

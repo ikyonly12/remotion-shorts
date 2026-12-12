@@ -1,8 +1,10 @@
+import * as THREE from "three";
 // Tale (T-C) gate entry for scripts/qa_paper_tale.mjs: data gates + framing gates on every tale, no WebGL.
-import { checkTaleScale, TALE_WORLD } from "../../core/paperTaleWorld";
+import { checkBiome, checkTaleScale, TALE_WORLD } from "../../core/paperTaleWorld";
+import { buildPaperCues, type CueSheet } from "../../core/paperSound";
 import { taleCueShots, createTaleWorld, checkTale, checkTaleVariety, probeTale, resolveTale, taleTimeline, trioMarks, type TaleDoc } from "../../core/paperTale";
 import { planTale, scaleTaleSet, type TaleBrief } from "../../core/paperTalePlan";
-const clone = (t: TaleDoc): TaleDoc => JSON.parse(JSON.stringify(t));
+const clone = <T,>(t: T): T => JSON.parse(JSON.stringify(t));
 import { resolvePaperLook } from "../../core/paperWorld";
 import { TALES } from "./tales";
 
@@ -39,7 +41,7 @@ export function briefOf(t: TaleDoc): TaleBrief {
   const host = new Set(t.host.trio);
   return {
     id: `${t.id}_plan`, title: t.title, region: t.region, fps: t.fps,
-    places: Object.fromEntries(Object.entries(t.places).map(([k, p]) => [k, { biome: p.biome, shore_z: p.shore_z, sun_az_deg: p.sun_az_deg, ...(p.horizon_extra ? { horizon_extra: p.horizon_extra } : {}) }])),
+    places: Object.fromEntries(Object.entries(t.places).map(([k, p]) => [k, { biome: p.biome, shore_z: p.shore_z, sun_az_deg: p.sun_az_deg, ...(p.landmarks ? { landmarks: p.landmarks } : {}) }])),
     cast: t.cast,
     set: t.set.filter((s) => s.sig).map((s) => ({ recipe: s.recipe, sig: s.sig, myth: s.myth })),
     beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.stone) ? { stone: s.cast.find((c) => c.stone)!.who } : {}) })),
@@ -78,8 +80,10 @@ export function runTaleVariety(selfTest = false) {
     { name: "a real palm", want: "", got: checkTaleScale([{ recipe: "kelapa", h: 14 }], 0.92).map((i) => i.code) },
     // the trio solver reproduces the hand-tuned layout (Malin shot "ibu_datang": Kirana d 4.0 x -1.02, Bangau 4.4 x 0.9, Kancil 3.6 x 0.72)
     { name: "trio solver = hand layout", want: "", got: (() => {
-      const m = TALES.malin_kundang, s = m.shots.find((x) => x.name === "ibu_datang")!;
-      const solved = trioMarks(s.camera!.from, s.mode, false);
+      // the hand-tuned reference (Malin "ibu_datang" before the tales moved to the solver, Paket 2): lens + the trio's marks
+      const s = { mode: "tale" as const, camera: { from: { pos: [-0.3, 1.1, 5.4] as [number, number, number], look: [-0.1, 1.3, -6] as [number, number, number] } },
+        cast: [{ who: "kirana", pos: [-0.8, 0, 1.39] }, { who: "bangau", pos: [0.33, 0, 1.01] }, { who: "kancil", pos: [0.13, 0, 1.81] }] };
+      const solved = trioMarks(s.camera.from, s.mode, false);
       const off = solved.map((c) => { const h = s.cast.find((x) => x.who === c.who)!; return Math.hypot(c.pos[0] - h.pos[0], c.pos[2] - h.pos[2]); });
       return off.every((d) => d < 0.06) ? [] : [`TRIO_LAYOUT_DRIFT ${off.map((d) => d.toFixed(2)).join("/")} m`];
     })() },
@@ -117,6 +121,44 @@ export function runTaleVariety(selfTest = false) {
       ["a hand shot length cuts the line", "TALE_LINE_UNFIT", (t: TaleDoc) => { t.shots[1].frames = 61; t.shots[1].lines[0].at = 1.4; }],
       ["a hand shot length off the band", "TALE_SHOT_BAND", (t: TaleDoc) => { t.shots[0].frames = 20; }],
       ["the sun follows the lens", "TALE_SUN_UNSET", (t: TaleDoc) => { delete (Object.values(t.places)[0] as { sun_az_deg?: number }).sun_az_deg; }],
+      ["an anonymous landmark", "TALE_LANDMARK_UNNAMED", (t: TaleDoc) => { const p = Object.values(t.places)[0]; p.landmarks = [{ kind: "island", real_h: 40, real_dist: 1500, jag: 0.2, land: false, name: "" }]; }],
+      ["an indoor place", "TALE_INTERIOR_UNBUILT", (t: TaleDoc) => { Object.values(t.places)[0].interior = true; }],
     ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(a); mut(t); return { name, want, got: checkTale(t).map((i) => i.code) }; }),
+    // Paket 2: biomes are complete data; a tale's buildings are its own people's
+    ...Object.keys(TALE_WORLD.biomes).filter((k) => !k.startsWith("_")).map((k) => ({ name: `biome ${k} is complete`, want: "", got: checkBiome(k, TALE_WORLD.biomes[k]).map((i) => i.code) })),
+    { name: "a biome with a gap between its bands", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.bands[1].from = 3; return checkBiome("broken", b).map((i) => i.code); })() },
+    { name: "a biome fill in a zone that forbids it", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.fill.push({ ...b.fill[0], recipe: "pinisi" }); return checkBiome("broken", b).map((i) => i.code); })() },
+    { name: "a riverside tale planned on hutan_sungai is clean", want: "", got: (() => { const br = clone(briefOf(TALES.sawerigading)); for (const p of Object.values(br.places)) { p.biome = "hutan_sungai"; delete (p as { landmarks?: unknown }).landmarks; } br.set = br.set.filter((s) => s.recipe !== "pinisi" && s.recipe !== "awan").map((s) => ({ ...s, zone: undefined })); return checkTale(planTale(br).tale).map((i) => i.code); })() },
+    { name: "a Minang house as a Bugis palace", want: "TALE_RECIPE_SUBSTITUTE", got: (() => { const t = clone(TALES.sawerigading); t.set.find((s) => s.recipe === "rumah_bola_bugis")!.recipe = "rumah_gadang"; return checkTale(t).map((i) => i.code); })() },
+    // framing gates on a built world (R3 still failures, Paket 2): each broken form must fire
+    ...([
+      ["a storm with no reflector floor", "TALE_ACTOR_DARK", (t: TaleDoc) => { t.shots.forEach((x) => { if (x.mode !== "witness") x.mood = "badai"; }); }, () => { const k = TALE_WORLD.probe.floor_k; TALE_WORLD.probe.floor_k = 0; return () => { TALE_WORLD.probe.floor_k = k; }; }],
+      ["every actor turned away", "TALE_CAST_BACK_TO_LENS", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "tale")!; s.cast.forEach((c) => { if (c.layer === "mid") c.yaw = Math.PI; }); }, null],
+      ["a palm on the lens", "TALE_LENS_BRUSH", (t: TaleDoc) => { const r = resolveTale(t).shots[1].camera; t.shots[1].camera = r; const p = r.from.pos, l = r.from.look, d = Math.hypot(l[0] - p[0], l[2] - p[2]); t.set.push({ recipe: "kelapa", pos: [p[0] + (l[0] - p[0]) / d, 0, p[2] + (l[2] - p[2]) / d] }); }, null],
+    ] as [string, string, (t: TaleDoc) => void, (() => () => void) | null][]).map(([name, want, mut, env]) => {
+      const t = clone(a); mut(t);
+      const undo = env ? env() : null;
+      try { const w = createTaleWorld(resolvePaperLook(), t); const { issues } = probeTale(w, t); w.dispose(); return { name, want, got: [...new Set(issues.map((i) => i.code))] }; }
+      finally { if (undo) undo(); }
+    }),
   ];
+}
+
+/** the tale's own sound cue sheet (paperSound buildPaperCues on the oner timeline): every shot's place bed comes from its
+ * biome (config/paper_sound.json biome_ambience), the score from the tale's region / moods */
+export function runTaleCues(id: string): { sheet: CueSheet; issues: { code: string; msg: string }[] } {
+  const t = TALES[id], look = resolvePaperLook(), world = createTaleWorld(look, t);
+  const cam = new THREE.PerspectiveCamera(look.camera.fov, 1080 / 1920, 0.05, 160);
+  const shots = taleCueShots(t), tl = taleTimeline(t);
+  const sheet = buildPaperCues({
+    fps: t.fps, frames: tl.total, motionFps: look.motion.fps, popupStaggerS: look.motion.popup_stagger_s, popupS: look.motion.popup_s,
+    shots, impacts: [], tale: t.id, region: t.region,
+    placeRoot: (pid) => { let g: THREE.Object3D | undefined; world.root.traverse((o) => { if (!g && o.name === `place:${pid}`) g = o; }); if (!g) throw new Error(`[PAPER_CUES_PLACE] no group place:${pid}`); return g; },
+    frameAt: (f) => { world.update(f, cam); world.root.updateMatrixWorld(true); cam.updateMatrixWorld(true); return cam; },
+    actorRoot: (who) => world.actors[who]?.root,
+  });
+  world.dispose();
+  const issues: { code: string; msg: string }[] = [];
+  for (const sh of shots) if (!sheet.cues.some((c) => c.layer === "place" && c.frame <= sh.start && (c.end ?? sh.end) >= sh.end)) issues.push({ code: "TALE_PLACE_BED_MISSING", msg: `${id} shot f${sh.start}-${sh.end} (${sh.biome}): no place bed under it — FIX: config/paper_sound.json biome_ambience for biome ${sh.biome}` });
+  return { sheet, issues };
 }

@@ -30,7 +30,8 @@
       "kerbau": 1.5,
       "api_unggun": 1.0,
       "asap": 3,
-      "batu_karang": 1.4
+      "batu_karang": 1.4,
+      "rumah_bola_bugis": 9
     },
     "far_only": [
       "gunung_api",
@@ -109,7 +110,8 @@
           "lumbung_sasak",
           "kerbau",
           "beringin",
-          "batu_karang"
+          "batu_karang",
+          "rumah_bola_bugis"
         ]
       },
       "fill": [
@@ -329,7 +331,8 @@
           "lumbung_sasak",
           "kerbau",
           "batu",
-          "batu_karang"
+          "batu_karang",
+          "rumah_bola_bugis"
         ],
         "sawah": [
           "padi",
@@ -462,6 +465,206 @@
         "leaf": "#6a9450",
         "leaf_dark": "#45703a"
       }
+    },
+    "hutan_sungai": {
+      "label": "tepi sungai berhutan (sungai besar Kalimantan / Sumatra): tebing basah, tanah lapang di tepi, hutan rapat di belakang",
+      "ground": {
+        "base": "#6f7a45",
+        "wet": "#7a684b",
+        "dry": "#9e8b5d",
+        "grass": "#6e8846",
+        "grass_dark": "#4b6131",
+        "edge": "#5a4a34"
+      },
+      "sea": {
+        "near": "#5b7d66",
+        "far": "#8ca793",
+        "foam": "#e6e2d0"
+      },
+      "sky": {
+        "horizon": "#e8e5cd",
+        "zenith": "#8db6c0"
+      },
+      "bands": [
+        {
+          "zone": "bank",
+          "from": -1.0,
+          "to": 2.0,
+          "ground": "wet"
+        },
+        {
+          "zone": "clearing",
+          "from": 2.0,
+          "to": 10.0,
+          "ground": "dry"
+        },
+        {
+          "zone": "forest",
+          "from": 10.0,
+          "to": 70,
+          "ground": "grass"
+        }
+      ],
+      "allow": {
+        "sea": [
+          "jukung"
+        ],
+        "bank": [
+          "jukung",
+          "batu"
+        ],
+        "clearing": [
+          "batu",
+          "api_unggun",
+          "pisang",
+          "bambu",
+          "rumah_betang",
+          "rumah_panggung_melayu",
+          "rumah_bola_bugis",
+          "kerbau"
+        ],
+        "forest": [
+          "beringin",
+          "bambu",
+          "pisang",
+          "batu",
+          "rumah_betang"
+        ]
+      },
+      "fill": [
+        {
+          "recipe": "bambu",
+          "zone": "forest",
+          "per_100m2": 0.6,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 2.0,
+          "motion": "sway"
+        },
+        {
+          "recipe": "beringin",
+          "zone": "forest",
+          "per_100m2": 0.3,
+          "real": [
+            0.7,
+            1.0
+          ],
+          "r": 4.5,
+          "motion": "sway"
+        },
+        {
+          "recipe": "pisang",
+          "zone": "forest",
+          "per_100m2": 0.5,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 1.8,
+          "motion": "sway"
+        },
+        {
+          "recipe": "pisang",
+          "zone": "clearing",
+          "per_100m2": 0.15,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 1.8,
+          "motion": "sway"
+        },
+        {
+          "recipe": "batu",
+          "zone": "bank",
+          "per_100m2": 0.5,
+          "real": [
+            0.6,
+            1.2
+          ],
+          "r": 1.2
+        },
+        {
+          "recipe": "jukung",
+          "zone": "bank",
+          "per_100m2": 0.1,
+          "real": [
+            0.85,
+            1.0
+          ],
+          "r": 3.4
+        }
+      ],
+      "tufts": {
+        "zones": [
+          "forest",
+          "clearing"
+        ],
+        "per_m2": {
+          "forest": 4.0,
+          "clearing": 1.2
+        },
+        "h": [
+          0.16,
+          0.4
+        ],
+        "blades": 4,
+        "width": 0.09
+      },
+      "creepers": {
+        "zones": [
+          "forest",
+          "clearing"
+        ],
+        "per_m2": {
+          "forest": 0.8,
+          "clearing": 0.4
+        },
+        "leaf": "#5a8444",
+        "leaf_dark": "#3a5f30"
+      },
+      "horizon": [
+        {
+          "kind": "treeline",
+          "real_h": 28,
+          "real_dist": 140,
+          "jag": 0.6,
+          "land": false,
+          "az": [
+            150,
+            210
+          ]
+        },
+        {
+          "kind": "treeline",
+          "real_h": 28,
+          "real_dist": 400,
+          "jag": 0.6,
+          "land": true
+        },
+        {
+          "kind": "hills",
+          "real_h": 600,
+          "real_dist": 6000,
+          "jag": 0.3,
+          "land": true
+        },
+        {
+          "kind": "mountains",
+          "real_h": 1800,
+          "real_dist": 30000,
+          "jag": 0.35,
+          "land": true
+        }
+      ],
+      "ambience": {
+        "gulls": 0,
+        "foam": false,
+        "sway": 0.8,
+        "dragonflies": 5
+      }
     }
   },
   "horizon": {
@@ -530,9 +733,10 @@
     "cut_deg": 6,
     "teleport_m": 0.2,
     "through_m": 0.45,
-    "blend_max": 56,
+    "blend_max": 70,
     "per_180": 34,
-    "per_m": 2.5
+    "per_m": 4,
+    "settle_frames": 10
   },
   "timing": {
     "_doc": "Shot length follows the words (claude 2026-12-12): a tale shot lasts its last line's end + hold_s, clamped to min_s..max_s (a shot.frames override must sit in the same band). A line takes max(line_min_s, words x word_s) from its at (paperTale lineSpan); a line without at starts first_at into the shot / gap_s after the line before. Gates in checkTale: [TALE_LINE_UNFIT] a line ends past its shot's end (the max_s clamp or a frames override cut it), [TALE_SHOT_BAND] a frames override outside min_s..max_s. These are the PER-SHOT bands inside T-C; the per-T duration split (T-A / T-B / T-C) is still to be agreed with the user (config/paper_journey.json runtime_s).",
@@ -548,31 +752,86 @@
     "_doc": "Camera + trio solver (paperTaleSolve, claude 2026-12-12): a shot without camera is solved from its frame intent {size, angle, side_deg, flip, subject, push_m}. tale / kancil_narrates: the lens stands size_m[size] from the subject (the speaking tale actors, else every mid actor) on the audience side (+z from the stage, turned side_deg, turned further up to max_side_deg so the speaker's face reaches the lens), at angle[a].y looking at the subject at angle[a].look_y, pushing push_m in over the shot; the trio stands in CAMERA space on the front layer (fov_deg, aspect, d = metres in front of the lens, x = ndc, yaw = offset from the lens heading, mirrored by flip). witness: the lens stands witness.dist_m from where the trio stood in the shot before, toward the stage, looking back at their faces (witness.trio layout, facing the lens). A cast cue with pos for a trio member, or a shot camera, is a hand override and is kept. stage_s = metres inland of shore_z where plan_tale puts the stage; spacing_m between tale actors. The subject defaults to EVERY mid actor (the speaker only turns the lens to their face); the lens backs off (up to fit_max x size_m) until every mid actor sits within |ndc x| <= mid_x_max, so the trio at the edges never covers a listener. A trio member stands at least far enough that the top of its head (head_m) is inside head_frac of the half frame below the axis on a high / pitched lens (capped at trio_d_max x the lens-to-subject distance). flip_x = a member's x when flipped (Kirana's lean_look leans toward the stage centre once mirrored, so she stands further out; default the mirrored x). A shot with neither camera nor frame gets autoFrame (paperTaleSolve): wide/high opening, size/angle/side varied, one low angle on the last tale beat, the trio flipped for the second half.",
     "fov_deg": 28,
     "aspect": 0.5625,
-    "size_m": { "wide": 16, "medium": 11, "close": 9 },
-    "angle": { "low": { "y": 0.55, "look_y": 1.4 }, "eye": { "y": 1.1, "look_y": 1.3 }, "high": { "y": 2.0, "look_y": 1.5 } },
+    "size_m": {
+      "wide": 16,
+      "medium": 11,
+      "close": 9
+    },
+    "angle": {
+      "low": {
+        "y": 0.55,
+        "look_y": 1.4
+      },
+      "eye": {
+        "y": 1.1,
+        "look_y": 1.3
+      },
+      "high": {
+        "y": 2.0,
+        "look_y": 1.5
+      }
+    },
     "push_m": 0.5,
     "max_side_deg": 35,
     "face_min": 0.25,
     "trio": {
-      "kirana": { "d": 4.0, "x": -1.02, "yaw": 0, "action": "lean_look", "head_m": 1.3, "flip_x": 1.2 },
-      "bangau": { "d": 4.4, "x": 0.9, "yaw": 0.2, "action": "idle", "head_m": 0.75 },
-      "kancil": { "d": 3.6, "x": 0.72, "yaw": 0.1, "action": "idle", "head_m": 0.68 }
+      "kirana": {
+        "d": 4.0,
+        "x": -1.02,
+        "yaw": 0,
+        "action": "lean_look",
+        "head_m": 1.3,
+        "flip_x": 1.2
+      },
+      "bangau": {
+        "d": 4.4,
+        "x": 0.9,
+        "yaw": 0.2,
+        "action": "idle",
+        "head_m": 0.75
+      },
+      "kancil": {
+        "d": 3.6,
+        "x": 0.72,
+        "yaw": 0.1,
+        "action": "idle",
+        "head_m": 0.68
+      }
     },
     "head_frac": 0.95,
     "trio_d_max": 0.6,
-    "mid_x_max": 0.3,
+    "mid_x_max": 0.27,
     "fit_max": 1.5,
     "witness": {
-      "dist_m": 3.3, "y": 1.0, "look_y": 0.85, "push_m": 0.5,
+      "dist_m": 3.3,
+      "y": 1.0,
+      "look_y": 0.85,
+      "push_m": 0.5,
       "trio": {
-        "kirana": { "d": 3.3, "x": 0.91, "yaw": 0.15 },
-        "bangau": { "d": 3.5, "x": -0.53, "yaw": -0.25 },
-        "kancil": { "d": 2.8, "x": 0.13, "yaw": 0 }
+        "kirana": {
+          "d": 3.3,
+          "x": 0.91,
+          "yaw": 0.15
+        },
+        "bangau": {
+          "d": 3.5,
+          "x": -0.53,
+          "yaw": -0.25
+        },
+        "kancil": {
+          "d": 2.8,
+          "x": 0.13,
+          "yaw": 0
+        }
       }
     },
     "stage_s": 8,
     "spacing_m": 0.75,
-    "actor_yaw": 1.15
+    "actor_yaw": 1.15,
+    "clear_pad_m": 0.6,
+    "clear_turn_deg": 40,
+    "max_side_back_deg": 35,
+    "face_pad": 0.1
   },
   "bridges": {
     "_doc": "Scene bridges inside the seamless T-C (user 2026-12-12): a place change or a time skip is never a cut, it is a bridge declared on the shot it leads INTO (shot.bridge {kind, situation}). situations = the story need -> the bridges that fit it (story fitness) and whether the place must stay (same) / must change (change) / may (any). kinds = how a bridge is made from engine parts already there (camera lift / pitch / push / bulge / follow / look at the trio, sun turns, mood in the middle, atmosphere, a paper cover card fading or sweeping across the lens, dof in the middle); hidden_cut = the lens may jump while the cover hides it (1917-style). built false = named in the library, built when the first script needs it (gate [TALE_BRIDGE_UNBUILT]). Gates in checkTale: [TALE_BRIDGE_MISSING] [TALE_BRIDGE_UNKNOWN] [TALE_BRIDGE_UNFIT] [TALE_BRIDGE_SITUATION_MISMATCH] [TALE_BRIDGE_UNBUILT] [TALE_BRIDGE_REPEAT].",
@@ -809,5 +1068,88 @@
         "built": false
       }
     }
+  },
+  "probe": {
+    "_doc": "R3 still failures as gates (Paket 2): dark_min = a speaking / mid tale actor's estimated light on its visible side (directional lights x facing + hemisphere, x grade exposure) relative to the same actor front-lit by the look's own key + fill; below it the actor reads as a black silhouette [TALE_ACTOR_DARK]. back_dot = every mid actor facing further from the lens than this in a tale / narration frame: the story has no face [TALE_CAST_BACK_TO_LENS]. brush_m = a non-signature fill / set / scatter piece whose box comes this close to the lens in front of it (shot OR move frames) [TALE_LENS_BRUSH]. floor_k: the runtime reflector (bounce) keeps the focus actor at dark_min x floor_k, so a dark mood stays moody on the world but readable on the actors.",
+    "dark_min": 0.3,
+    "back_dot": -0.15,
+    "brush_m": 1.6,
+    "floor_k": 1.3
+  },
+  "region_family": {
+    "_doc": "tale region / recipe region -> island family: a tale's ARCHITECTURE must come from its own family, and from its own culture when the tale declares one ([TALE_RECIPE_SUBSTITUTE]; user 2026-12-12: a Minang house is never a Bugis palace)",
+    "sumatra": [
+      "sumatra_barat",
+      "sumatra_utara",
+      "sumatra_selatan",
+      "riau",
+      "sumatra_riau",
+      "lampung",
+      "aceh"
+    ],
+    "jawa": [
+      "jawa_barat",
+      "jawa_tengah",
+      "jawa_timur",
+      "jakarta",
+      "banten",
+      "yogyakarta"
+    ],
+    "bali_nusa_tenggara": [
+      "bali",
+      "nusa_tenggara",
+      "bali_nusa_tenggara",
+      "nusa_tenggara_barat",
+      "nusa_tenggara_timur"
+    ],
+    "kalimantan": [
+      "kalimantan",
+      "kalimantan_barat",
+      "kalimantan_selatan",
+      "kalimantan_timur"
+    ],
+    "sulawesi": [
+      "sulawesi",
+      "sulawesi_selatan",
+      "sulawesi_utara",
+      "sulawesi_tengah"
+    ],
+    "maluku": [
+      "maluku",
+      "maluku_utara"
+    ],
+    "papua": [
+      "papua",
+      "papua_barat"
+    ]
+  },
+  "biome_required": {
+    "_doc": "what every biome must carry (checkBiome [TALE_BIOME_INCOMPLETE]): a new biome is a composition of these, never new code",
+    "ground": [
+      "base",
+      "wet",
+      "dry",
+      "grass",
+      "grass_dark",
+      "edge"
+    ],
+    "sea": [
+      "near",
+      "far",
+      "foam"
+    ],
+    "sky": [
+      "horizon",
+      "zenith"
+    ],
+    "keys": [
+      "label",
+      "bands",
+      "allow",
+      "fill",
+      "tufts",
+      "horizon",
+      "ambience"
+    ]
   }
 }

@@ -1,5 +1,26 @@
 {
   "_doc": "MASTER_PLAN phase 4 T1: the asset catalogue (src/lab/paperworld/boards.ts RECIPES). Frames 0..6 = pages of 4 recipes. DOF off (c_inf 0).",
-  "frames": [0, 1, 2, 3, 4, 5, 6],
-  "variants": [{ "id": "recipes", "props": { "fixture": "RECIPES", "look": { "dof": { "c_inf": 0 } } } }]
+  "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "variants": [
+    {
+      "id": "recipes",
+      "props": {
+        "fixture": "RECIPES",
+        "look": {
+          "dof": {
+            "c_inf": 0
+          }
+        }
+      }
+    }
+  ]
 }

@@ -11,7 +11,7 @@
  *   solver   self-test: the camera/trio solver reproduces the hand layout, a planned skeleton (plan_tale) is clean,
  *            a repeated solved lens / a never-flipped trio still fire the framing gates
  *   solved   --solved: the tale with every hand camera + trio cue dropped must frame clean from the solver (also a --self-test case)
- * Usage: node scripts/qa_paper_tale.mjs [--tale malin_kundang] [--rows] [--solved]   (default: every tale in src/lab/paperworld/tales)
+ * Usage: node scripts/qa_paper_tale.mjs [--tale malin_kundang] [--rows] [--solved] [--cues]   (default: every tale in src/lab/paperworld/tales)
  *        node scripts/qa_paper_tale.mjs --frames [--tale id]   per-shot start / length / mid frame (stills sweep frames)
  */
 import { installPaperCanvasStub, loadBundledPaperModule } from "./lib/paper_bundle.mjs";
@@ -37,6 +37,12 @@ if (process.argv.includes("--solved")) {
   process.exit(issues.length ? 1 : 0);
 }
 const ids = arg("--tale") ? [arg("--tale")] : Object.keys(mod.TALES);
+if (process.argv.includes("--cues")) {
+  let n = 0;
+  for (const id of ids) { const { sheet, issues } = mod.runTaleCues(id); const place = sheet.cues.filter((c) => c.layer === "place"); console.log(`  ${id}: ${sheet.cues.length} cues, place beds ${[...new Set(place.map((c) => c.id))].join(", ")}`); for (const i of issues) { console.error(`[${i.code}] ${i.msg}`); n++; } }
+  if (n) { console.error(`[PAPER_TALE_CUES FAIL] ${n}`); process.exit(1); }
+  console.log("[PAPER_TALE_CUES PASS]"); process.exit(0);
+}
 if (process.argv.includes("--frames")) {
   for (const id of ids) { const f = mod.taleFrames(id); console.log(`${id}: total ${f.total} f  starts ${f.starts.join(",")}  lens ${f.lens.join(",")}  mid ${f.mid.join(",")}`); }
   process.exit(0);
