@@ -1,0 +1,10 @@
+{
+  "area": "integrator-rumah-emak-world",
+  "owner": "muse",
+  "paths": [
+    "src/core/rumahEmakWorld.ts"
+  ],
+  "since": "2026-12-12T08:58:49Z",
+  "expires": "2026-12-14T08:58:49Z",
+  "note": "tag userData.collider builder furnitur Rumah Emak untuk qa_scene_physics"
+}
