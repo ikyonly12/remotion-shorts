@@ -6,6 +6,15 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 16:34 WIB — Builder Ep9 mesin-jahitku-bukan-warisan SELESAI build (4273154)
+
+- HEAD at writing: `4273154`
+
+- commits: 4273154 push; lock ep9-mesin-jahitku-bukan-warisan claimed, dilepas setelah log ini
+- files/areas: src/series/mesin-jahitku-bukan-warisan/ lengkap (story 28 shot TOTAL 2218f/73,93dtk, world gang sore atap ditambal mesin diangkut, relations RELASI_KARAKTER_OBJEK, props/breakdown/BLUEPRINT/SCRIPT/FORMAT/tsx, voice v3 take1 71,44dtk 161 kata WPS waiver, mix -14,20 LUFS)
+- relasi: mesin support meja 0,72 grip Hendra Laras halangi 0,95 Nadia gorengan grip; warga crouch support genteng 3,77 tangga support tanah+dinding kaki 0,60; pegangan bambu support dinding kamar mandi; Emak sit_chair 0,45 mukena lalu ambang tongkat tip lantai; kardus 9 tepi timur; tiang gang luar corridor. qa_relasi PASS 3 scene 0 pelanggaran, penetration 0 viol 3 waived, light 28 checked PASS, story_v6/material/caption/edit/blueprint/breakdown/contrast/occlusion/sightline/scene_physics/cast_gender PASS, voice ACTING PASS waiver WPS+no-vocalization, tsc Ep9 bersih eslint 0 error
+- handoff integrator/koordinator: registrasi Root MesinJahitkuBukanWarisan (Ep9 tidak sentuh Root/paper), siap render shard 20 setelah itu. JANGAN render dari builder.
+
 ## 2026-12-12 16:14 WIB — Builder Ep5 cap-jempol-yang-ditolak selesai 4b7498a
 
 - HEAD at writing: `4b7498a`
