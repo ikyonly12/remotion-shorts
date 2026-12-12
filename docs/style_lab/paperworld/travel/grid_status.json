@@ -167,6 +167,25 @@
         "media empty 0.541 (flat sky / sails)"
       ],
       "fix_plan": "batu_karang boulder recipe (4 soft layers); ships 0.62x real; house at z 34; [TALE_PROP_HOGS_FRAME] by ray-grid pixels (a bbox over-read far palms); bamboo off the witness view; paper-fibre print on sky + sea"
+    },
+    {
+      "round": "R3-TC6",
+      "date": "2026-12-12",
+      "run": "48979506493",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "c2c06a9",
+      "judge": "claude",
+      "verdict": "partial",
+      "fixed": [
+        "Mande's rumah gadang reads as a far silhouette behind the witness trio",
+        "no bamboo on the Sawerigading witness lens",
+        "ships smaller"
+      ],
+      "still_failing": [
+        "batu_karang read as a stacked stone pillar",
+        "media empty 0.56: measured on scale-0.5 stills (detail lost) + DoF rows 0.15-0.4 vs ref 0.47"
+      ],
+      "fix_plan": "boulder = 5 low layers shrink 0.15 (a mound), real 1.4 m; next stills at scale 1 so the media density reads real detail"
     }
   ]
 }
