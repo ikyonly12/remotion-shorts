@@ -60,6 +60,7 @@ import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
 import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames, paperTaleFrames, PAPER_TALE_DEFAULT } from "./lab/paperworld/JourneyLab";
+import { TimunMasPaperEpisode, TIMUN_MAS_PAPER_FRAMES } from "./series/timun-mas-paper/TimunMasPaperEpisode";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -604,6 +605,15 @@ export const RemotionRoot: React.FC = () => {
 				width={1080}
 				height={1920}
 				defaultProps={{ episode: true }}
+			/>
+			{/* Timun Mas paper episode extended (~120 dtk): studio intro 10 dtk + journey travel/land 7 dtk + tale penuh */}
+			<Composition
+				id="TimunMasPaperEpisode"
+				component={TimunMasPaperEpisode}
+				durationInFrames={TIMUN_MAS_PAPER_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
 			/>
 		</>
 	);

@@ -1162,11 +1162,62 @@ def render_bench(comps: str, ref: str | None, only: str | None = None, run_id: s
     print(f"[RENDER_BENCH READY] {out_dir}/bench_summary.json", flush=True)
 
 
+def paper_render(slug: str, comp: str, frame_end: int, shards: int, audio_path: str | None,
+                 ref: str | None, user_override: str | None) -> None:
+    """Stage --stage paper-render: episode paper-world (tanpa story.ts/preflight kampung).
+    Dispatch render-sharded.yml frame 0..frame_end, shard 20 (default), checklist_green=true
+    HANYA lewat jalur ini dengan --user-override kata-kata user tercatat di trigger log
+    (paper episode tidak punya stills checklist kampung; gate-nya = probe paper + ACC user).
+    Download artifact stitched -> out/final/<slug>/, lalu ffprobe durasi + short_qa."""
+    if frame_end <= 0:
+        raise RuntimeError("[PAPER_RENDER_FRAME_END] --frame-end wajib (total frame komposisi - 1, "
+                           "mis. TIMUN_MAS_PAPER_FRAMES - 1) — jangan tebak durasi episode paper")
+    if not user_override:
+        raise RuntimeError("[PAPER_RENDER_OVERRIDE] --user-override wajib: kata-kata user yang meng-ACC "
+                           "video paper penuh (checklist_green=true hanya sah dengan ACC tercatat ini)")
+    mix_rel = audio_path or f"src/series/{slug}/audio/mix.wav"
+    if not os.path.exists(mix_rel):
+        raise RuntimeError(f"[PAPER_RENDER_AUDIO_MISSING] {mix_rel} tidak ada — tunggu builder audio "
+                           "selesai (mix.wav harus ter-commit agar ikut checkout cloud)")
+    qa_dir = os.path.join("out", "qa", slug)
+    os.makedirs(qa_dir, exist_ok=True)
+    trigger_log = os.path.join(qa_dir, "paper_render_trigger.json")
+    trigger = {
+        "via": "scripts/check_and_render.py --stage paper-render",
+        "slug": slug, "comp": comp, "frame_start": 0, "frame_end": frame_end,
+        "shards": shards or 20, "audio_path": mix_rel,
+        "checklist_green": True, "user_override": user_override,
+        "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": None,
+    }
+    with open(trigger_log, "w", encoding="utf-8") as fh:
+        json.dump(trigger, fh, indent=2)
+    out_name = f"{slug}-1080p.mp4"
+    run_id = trigger_and_wait_workflow("render-sharded.yml", {
+        "comp": comp, "frame_start": "0", "frame_end": str(frame_end),
+        "scale": "1", "crf": "18", "shards": str(render_shards(shards or 20)),
+        "concurrency": "2", "audio_path": mix_rel, "out_name": out_name,
+        "checklist_green": "true",
+    }, poll_sec=15, ref=ref)
+    trigger["run_id"] = run_id
+    with open(trigger_log, "w", encoding="utf-8") as fh:
+        json.dump(trigger, fh, indent=2)
+    out_dir = os.path.join("out", "final", slug)
+    os.makedirs(out_dir, exist_ok=True)
+    run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])
+    mp4_path = os.path.join(out_dir, out_name)
+    dur = ffprobe_duration(mp4_path)
+    print(f"[PAPER_RENDER_FFPROBE] {mp4_path} duration={dur:.3f}s frames_expected={frame_end + 1} "
+          f"({(frame_end + 1) / 30:.3f}s @30fps) run_id={run_id}", flush=True)
+    run([sys.executable, "scripts/short_qa.py", mp4_path, os.path.join(qa_dir, "mp4_qa")])
+    print(f"[FINAL VIDEO READY] {mp4_path} | {dur:.2f}s | trigger: {trigger_log}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", default=None)
     ap.add_argument("--comp", default=None)
-    ap.add_argument("--stage", choices=["preflight", "stills", "proof-stills", "render", "all", "lab-stills", "clip", "render-bench"], default="preflight")
+    ap.add_argument("--stage", choices=["preflight", "stills", "proof-stills", "render", "all", "lab-stills", "clip", "render-bench", "paper-render"], default="preflight")
+    ap.add_argument("--audio-path", default=None, help="paper-render: repo path mix.wav (default src/series/<slug>/audio/mix.wav)")
     ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
     ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L167)")
     ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
@@ -1200,6 +1251,10 @@ def main():
         return
     if not args.slug or not args.comp:
         ap.error("--slug and --comp are required for episode stages")
+    if args.stage == "paper-render":
+        paper_render(args.slug, args.comp, args.frame_end, args.shards, args.audio_path,
+                     args.ref, args.user_override)
+        return
 
     dur, total_frames, preflight_waived = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy, parallel_gates=args.preflight_parallel, user_override=args.user_override)
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1

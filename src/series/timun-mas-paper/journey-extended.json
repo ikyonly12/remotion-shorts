@@ -1,0 +1,257 @@
+{
+ "_doc": "Paper-world JOURNEY Timun Mas EXTENDED (episode ~120dtk): studio intro 10dtk (segmen terpisah di komposisi) -> travel+land 7dtk -> tale extended penuh 103,2dtk (planEpisode). Sheet tertanam di folder episode agar ikut cloud render; salinan kerja koordinator di out/muse/timun-mas/journey-extended.json harus identik.",
+ "fps": 30,
+ "world_state": "config/paper_world_state.json",
+ "opening": "studio",
+ "travel": {
+  "from": "@world_state",
+  "to": "timun_mas",
+  "duration_s": 4.5,
+  "land_s": 2.5,
+  "reveal": "auto",
+  "mood_from": "hangat_kampung",
+  "mood_keys": [
+   {
+    "t": 1.8,
+    "mood": "bahaya"
+   },
+   {
+    "t": "ta_cut",
+    "mood": "tenang_pagi"
+   }
+  ],
+  "seed": 12
+ },
+ "shots": [
+  {
+   "id": 1,
+   "kind": "travel",
+   "place": "map",
+   "from": "@world_state",
+   "to": "timun_mas"
+  },
+  {
+   "id": 2,
+   "kind": "land",
+   "place": "timun_mas",
+   "transition": "land"
+  }
+ ],
+ "probes": [
+  {
+   "probe": "J1_depart",
+   "t": 0.9
+  },
+  {
+   "probe": "J2_bahaya",
+   "t": 2.5
+  },
+  {
+   "probe": "J3_ladang",
+   "t": 3.9
+  },
+  {
+   "probe": "J4_turun",
+   "t": 5.1
+  },
+  {
+   "probe": "J5_title",
+   "t": 6.4
+  }
+ ],
+ "title_card": {
+  "text": "Timun Mas",
+  "sub": "Jawa Tengah",
+  "t": [
+   5.2,
+   7.0
+  ]
+ },
+ "beats": [
+  {
+   "id": "b1",
+   "role": "depart",
+   "event": "pesawat kertas lepas landas menuju ladang Timun Mas",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Pesawat kertas melintasi Laut Jawa.",
+     "emotion": "neutral_narration"
+    }
+   ],
+   "shots": [
+    {
+     "id": "1",
+     "t": [
+      0,
+      1.8
+     ],
+     "tier": "A",
+     "size": "wide",
+     "move": "follow",
+     "anchor": "center",
+     "place": "map",
+     "subject": "vehicle"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "role": "danger",
+   "event": "awan gelap dan bayangan buto menghadang di depan",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Awan gelap menghadang di depan.",
+     "emotion": "tense"
+    }
+   ],
+   "shots": [
+    {
+     "id": "2",
+     "t": [
+      1.8,
+      3.2
+     ],
+     "tier": "A",
+     "size": "wide",
+     "move": "follow",
+     "anchor": "center",
+     "place": "map",
+     "subject": "vehicle"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "role": "climax",
+   "event": "ladang timun tepi hutan terbuka di bawah pesawat",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Ladang timun terbuka di bawah.",
+     "emotion": "excited"
+    }
+   ],
+   "shots": [
+    {
+     "id": "3",
+     "t": [
+      3.2,
+      4.5
+     ],
+     "tier": "A",
+     "size": "wide",
+     "move": "follow",
+     "anchor": "center",
+     "place": "map",
+     "subject": "vehicle"
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "role": "arrive",
+   "event": "pesawat turun rendah dan mendarat di tepi ladang",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Mereka turun di tepi hutan.",
+     "emotion": "calm"
+    }
+   ],
+   "shots": [
+    {
+     "id": "5",
+     "t": [
+      4.5,
+      5.8
+     ],
+     "tier": "B",
+     "angle": "low",
+     "size": "medium",
+     "move": "follow",
+     "anchor": "center",
+     "place": "timun_mas",
+     "subject": "vehicle",
+     "transition": "cloud_sweep"
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "event": "banner kertas berdiri: Timun Mas, Jawa Tengah",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Selamat datang di ladang Timun Mas.",
+     "emotion": "elder_wise"
+    }
+   ],
+   "shots": [
+    {
+     "id": "6",
+     "t": [
+      5.8,
+      7.0
+     ],
+     "tier": "B",
+     "angle": "low",
+     "size": "medium",
+     "move": "follow",
+     "anchor": "center",
+     "place": "timun_mas",
+     "subject": "vehicle"
+    }
+   ]
+  },
+  {
+   "id": "b6",
+   "role": "resolve",
+   "event": "Buto Ijo menagih janji di ladang, dongeng dimulai",
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Dongeng pun dimulai.",
+     "emotion": "elder_wise"
+    }
+   ],
+   "shots": [
+    {
+     "id": "7",
+     "t": [
+      7.0,
+      9.5
+     ],
+     "tier": "C",
+     "size": "medium",
+     "move": "push_in",
+     "anchor": "center",
+     "place": "ladang_tepi_hutan",
+     "subject": "landscape",
+     "transition": "title_card"
+    },
+    {
+     "id": "8",
+     "t": [
+      9.5,
+      12.0
+     ],
+     "tier": "C",
+     "size": "close",
+     "move": "push_in",
+     "anchor": "center",
+     "place": "ladang_tepi_hutan",
+     "subject": "landscape"
+    }
+   ]
+  }
+ ],
+ "tale": {
+  "fixture": "tale:timun_mas",
+  "shots": {
+   "7": 1,
+   "8": 2
+  }
+ }
+}
