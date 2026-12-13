@@ -1,0 +1,17 @@
+{
+ "_doc": "Ronde 3b review (2026-12-13): PaperLabTale per tale, length from the tale timeline. Frames: swings (MK ~228, SW ~243), SW shot 5 cover (345), one per beat for the colour script.",
+ "variants": [
+  {
+   "id": "malin",
+   "props": {
+    "fixture": "tale:malin_kundang"
+   }
+  },
+  {
+   "id": "sawerigading",
+   "props": {
+    "fixture": "tale:sawerigading"
+   }
+  }
+ ]
+}
