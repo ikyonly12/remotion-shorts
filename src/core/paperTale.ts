@@ -778,6 +778,28 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
     return e * expo;
   };
   const LL = world.look.light, lightRef = LL.key.intensity + LL.fill.intensity;
+  // every set / fill / scatter mesh, signature pieces included: a stair or wall between the lens and an actor
+  // (stills 49012078030 f353: the rumah bola's tangga over Tenriabeng + Sawerigading) [TALE_SET_COVERS_CAST]
+  const occl: THREE.Mesh[] = [];
+  world.root.traverse((o) => { if (/^(fill|set|scatter):/.test(o.name)) o.traverse((m) => { if ((m as THREE.Mesh).isMesh) occl.push(m as THREE.Mesh); }); });
+  const occRay = new THREE.Raycaster();
+  const SC = PR.set_cover ?? { from_h: 0.35, max: 0.3, grid: [3, 5] as [number, number] };
+  const MV = PR.move_subject ?? { min_area: 0.01, min_frac: 0.5 };
+  const setCover = (a: { root: THREE.Object3D }, camPos: THREE.Vector3, vis: THREE.Mesh[]) => {
+    const bx = new THREE.Box3().setFromObject(a.root), sz = bx.getSize(new THREE.Vector3());
+    const base = a.root.getWorldPosition(new THREE.Vector3()), right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).setY(0).normalize();
+    const half = 0.5 * Math.min(sz.x, sz.z), [gx, gy] = SC.grid;
+    let n = 0, hit = 0; const by: Record<string, number> = {};
+    for (let ix = 0; ix < gx; ix++) for (let iy = 0; iy < gy; iy++) {
+      const u = gx > 1 ? (ix / (gx - 1) - 0.5) * 1.2 : 0, v = SC.from_h + (1 - SC.from_h) * (gy > 1 ? iy / (gy - 1) : 0.5) * 0.97;
+      const pt = base.clone().addScaledVector(right, u * half).setY(bx.min.y + v * sz.y), dir = pt.clone().sub(camPos), d = dir.length();
+      occRay.set(camPos, dir.normalize()); occRay.far = Math.max(0.01, d - 0.12);
+      const h = occRay.intersectObjects(vis, false)[0];
+      n++;
+      if (h) { hit++; let q: THREE.Object3D | null = h.object; while (q && !/^(fill|set|scatter):/.test(q.name)) q = q.parent; const k = q?.name ?? h.object.name; by[k] = (by[k] ?? 0) + 1; }
+    }
+    return { frac: n ? hit / n : 0, by };
+  };
   for (let f = 3; f < total; f += bands.sample_step) {
     const out = world.update(f, cam);
     world.root.updateMatrixWorld(true);
@@ -791,7 +813,12 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       const dist = d.box.distanceToPoint(camPos), c = d.box.getCenter(new THREE.Vector3());
       if (dist < PR.brush_m && c.sub(camPos).dot(fwd) > 0) add("TALE_LENS_BRUSH", `${d.name}#${d.o.id}`, `f${f}${world.blendAt(f) ? " (camera move)" : ""}: ${d.name} is ${dist.toFixed(2)} m from the lens (< ${PR.brush_m}): it fills the frame as a blurred wall — FIX: plan the piece out of every lens path (keepClear / lens_clear_m) or bend the move around it`, f);
     }
-    if (world.blendAt(f)) { rows.push({ f, shot: shot.id, move: true }); continue; }
+    if (world.blendAt(f)) {
+      // a camera move that frames no one (stills 49012078030 f412: an empty rice field mid-move) [TALE_MOVE_EMPTY]
+      cam.updateMatrixWorld(true);
+      const subj = Object.values(world.actors).some((a) => { if (!a.root.visible) return false; const b = ndcBox(a.root, cam); return !b.behind && area(clip(b)) >= MV.min_area; });
+      rows.push({ f, shot: shot.id, move: true, subj }); continue;
+    }
     const row: Record<string, unknown> = { f, shot: shot.id };
     const depth = (id: string) => world.actors[id].root.getWorldPosition(new THREE.Vector3()).distanceTo(camPos);
     const mode = shot.mode, tShot = (f - st[i]) / tale.fps;
@@ -843,6 +870,16 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       if (m.b.behind || h / 2 < bands.mid_min_h) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}`, `shot ${shot.id} f${f}: ${m.id} is ${(h / 2 * 100).toFixed(0)} % of the frame tall (< ${bands.mid_min_h * 100} %): the story's actor reads as a speck — FIX: bring the actor / lens closer`, f);
       if (Math.abs(cx) > bands.mid_max_x) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}:x`, `shot ${shot.id} f${f}: ${m.id} stands at x ${cx.toFixed(2)} (|x| > ${bands.mid_max_x}): the action is off the stage centre — FIX: the tale actors play between the trio`, f);
     }
+    if (mids.length) {
+      cam.updateMatrixWorld(true);
+      const vis = occl.filter((m) => shownP(m));
+      for (const m of mids) {
+        const { frac, by } = setCover(world.actors[m.who], camPos, vis);
+        if (frac > 0) row[`setcover:${m.who}`] = +frac.toFixed(2);
+        const top = Object.entries(by).sort((x, y) => y[1] - x[1])[0]?.[0] ?? "?";
+        if (frac > SC.max) add("TALE_SET_COVERS_CAST", `${shot.id}:${m.who}:${top}`, `shot ${shot.id} f${f}: ${top} stands between the lens and ${m.who} (${(frac * 100).toFixed(0)} % of the body rays blocked > ${SC.max * 100} %) — FIX: plan the piece out of the line lens -> actor (planner keepClear on the actor's marks) or stage the actor clear of it; never turn the lens for it`, f);
+      }
+    }
     // one tale actor hides another's face (stills 49007657315: Tenriabeng's back over Sawerigading at f353)
     for (const n of midBoxes) for (const m of midBoxes) {
       if (m.id === n.id || m.d >= n.d - 0.05) continue;
@@ -879,6 +916,15 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       if (!b.behind && area(clip(b)) > 0.002) sigSeen[sig] = Math.min(sigSeen[sig] ?? Infinity, f);
     }
     rows.push(row);
+  }
+  // move runs (consecutive sampled move frames): at least min_frac of them must frame an actor or the trio
+  for (let k = 0; k < rows.length;) {
+    if (!rows[k].move) { k++; continue; }
+    let j = k, seen = 0, firstEmpty = -1;
+    while (j < rows.length && rows[j].move) { if (rows[j].subj) seen++; else if (firstEmpty < 0) firstEmpty = rows[j].f as number; j++; }
+    const n = j - k;
+    if (n >= 2 && seen / n < MV.min_frac) add("TALE_MOVE_EMPTY", `f${rows[k].f}`, `camera move f${rows[k].f}-f${rows[j - 1].f} (into shot ${rows[j - 1].shot}): only ${seen}/${n} sampled frames show an actor or the trio (< ${MV.min_frac * 100} %), e.g. f${firstEmpty} frames bare set — FIX: the move path keeps a subject in frame (look target eases between the two shots' subjects, bend the path), not a pan over empty ground`, firstEmpty);
+    k = j;
   }
   // empty frame: rays through a grid at each shot's mid frame; a ray that sees only bare ground / sea / sky (or nothing) is empty
   const ray = new THREE.Raycaster();

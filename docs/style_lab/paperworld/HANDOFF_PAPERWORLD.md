@@ -132,7 +132,21 @@ Percobaan yang DIBATALKAN: memutar lensa otomatis supaya pasangan aktor terpisah
 | Sawerigading f412 | Frame move masih menyorot sawah kosong (trio/aktor tidak ada) → gate "frame kosong saat move" tetap sisa §8.2. |
 | Media | `PAPER_COLOR_SCRIPT_FLAT` 0.50× ref (sedikit naik dari 0.47×). |
 
+**Ronde 3 (2026-12-13, Claude, sesi lanjutan; tanpa still):**
+
+| Item | Hasil |
+|---|---|
+| Gate `TALE_SET_COVERS_CAST` | Baru (probeTale): sinar lensa → grid 3×5 di badan tiap aktor mid (dari 35 % tinggi ke atas), semua mesh `set:/fill:/scatter:` termasuk signature; > 30 % terhalang = temuan. Config `probe.set_cover`. Menangkap tangga rumah bola Sawerigading shot 5 (f339 Tenriabeng, f351 Sawerigading, 33 %). Self-test: rumah gadang di antara lensa dan aktor. |
+| Gate `TALE_MOVE_EMPTY` | Baru: tiap gerak kamera (run frame move tersampel) harus ≥ 50 % frame berisi aktor/trio (luas NDC ≥ 0.01). Config `probe.move_subject`. Menangkap swing witness ↔ tale: Malin f195–261 (masuk shot 4), Sawerigading f219–267 (masuk shot 4). Self-test: move yang menghadap balik. |
+| Utang terbuka | Kedua kode ada di `probe.open_codes`: dicetak `[OPEN]`, tidak menggagalkan run (main tetap hijau). Hapus kode dari daftar begitu diperbaiki. |
+| Perbaikan kamera dicoba 5x, DIBATALKAN | Tarik lensa ke subjek (hold di tepi, pull lembut, centroid subjek A→B) dan auto look_trio saat swing → `TALE_CAMERA_CUT` 6–40°/frame. Akar: swing witness ↔ tale memutar lensa ~150° dalam batas panjang shot (blend sudah ~6°/frame, `per_180` tidak berpengaruh karena blend dibatasi `min(ln)-2`). Perbaikan yang benar: planner memilih bridge (mis. `hidden_cut`) untuk pembalikan mode witness ↔ tale, atau shot lebih panjang. |
+| Mande f194 "miring" | Probe headless f180–206: badan TEGAK (kepala condong 3–4°, root.up vertikal, spine 0.12, neck 0.25 rad, root.rotation hanya yaw 1.10). Jadi penyebabnya BUKAN pose; f194 = frame pertama swing shot 3→4 (witness). Kemungkinan perspektif lensa di awal swing. Jangan ubah pose lagi; selesaikan lewat bridge di atas. |
+
+Gate setelah ronde 3: qa_paper_tale PASS (2 tale, 4 open debt), --self-test PASS, --solved PASS (1 open), --cues PASS, lint/travel/journey ×2 PASS, sound --tales PASS, tsc bersih.
+
 ## 8. Sisa pekerjaan (urut nilai tertinggi)
+
+0. (Ronde 3) Bridge otomatis untuk pembalikan witness ↔ tale (menutup `TALE_MOVE_EMPTY` + Mande f194), planner keepClear set piece di garis lensa → aktor (menutup `TALE_SET_COVERS_CAST`), lalu hapus dari `probe.open_codes` dan ambil still board P23 (perlu izin user untuk jalur render: user melarang render GitHub Actions sejak 2026-12-11 kecuali sekali).
 
 1. Ronde 3 Paket 3: probe pose Mande f194 (penyebab miring), gate `TALE_SET_COVERS_CAST`, lalu still di board P23 yang sama.
 2. Gate "frame kosong saat move" (lihat §7) + perbaikan bulge/path kamera bila gagal.

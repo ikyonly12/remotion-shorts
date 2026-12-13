@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 18:15 WIB — paper ronde 3: gate TALE_SET_COVERS_CAST + TALE_MOVE_EMPTY (open debt), probe Mande f194
+
+- HEAD at writing: `1493ada`
+
+Continued the stopped Paket 3 session (user 2026-12-13: "urus kerjaan claude yang belum selesai", no video production). Areas under my existing locks paper-round-e / paper-round-e2 (paperTale.ts, taleProbe.ts, qa_paper_tale.mjs, paperTaleWorld.ts, config/paper_tale_world.json) + HANDOFF doc. New gates in probeTale with self-test cases; both catch real defects (Sawerigading shot 5 tangga f339/f351; witness <-> tale swings Malin f195-261, Sawerigading f219-267) and are listed in config probe.open_codes: qa_paper_tale prints them [OPEN] and stays PASS (also --solved and self-test clean cases). Camera fixes tried 5x and reverted (each made TALE_CAMERA_CUT 6-40 deg/frame): root = witness <-> tale reversal needs a bridge. Mande f194 probe: body upright (lean 3-4 deg), so not the pose. Verification: qa_paper_tale PASS + --self-test PASS + --solved PASS + --cues PASS, lint, travel, journey x2, sound --tales PASS, tsc clean, eslint clean on touched TS. No render. Handoff: HANDOFF_PAPERWORLD.md §7 "Ronde 3" + §8 item 0.
+
 ## 2026-12-13 01:42 WIB — paper Paket 3 + round 2 + HANDOFF_PAPERWORLD.md
 
 - HEAD at writing: `61fb7fb`
