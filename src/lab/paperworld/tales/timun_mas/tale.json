@@ -200,42 +200,119 @@
     {
       "recipe": "tm_lesung",
       "pos": [
-        1.73,
+        1.62,
         0,
-        0.85
+        0.8
       ],
       "yaw": 3.64,
       "seed": 910,
       "scale": 0.55
     },
     {
-      "recipe": "tm_sumur",
+      "recipe": "tm_lesung",
       "pos": [
-        2.28,
+        2.13,
         0,
-        -0.55
+        -0.62
       ],
       "yaw": 5.2,
       "seed": 911,
-      "scale": 0.77
+      "scale": 0.55
     },
     {
       "recipe": "tm_batu_kali",
       "pos": [
-        -0.01,
+        -3.94,
         0,
-        22.2
+        21.88
       ],
-      "yaw": 5.72,
-      "seed": 950,
+      "yaw": 1.04,
+      "seed": 920,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_pisang",
+      "pos": [
+        -2.9,
+        0,
+        26.94
+      ],
+      "yaw": 2.6,
+      "seed": 921,
+      "scale": 1
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -2.72,
+        0,
+        23.94
+      ],
+      "yaw": 4.16,
+      "seed": 922,
       "scale": 1.26
     },
     {
       "recipe": "tm_batu_kali",
       "pos": [
-        -1.63,
+        -2.63,
         0,
-        20.68
+        22.45
+      ],
+      "yaw": 5.72,
+      "seed": 923,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_buntelan",
+      "pos": [
+        -0.79,
+        0,
+        0.37
+      ],
+      "yaw": 4.68,
+      "seed": 930,
+      "scale": 0.73
+    },
+    {
+      "recipe": "tm_sumur",
+      "pos": [
+        -0.64,
+        0,
+        -1.12
+      ],
+      "yaw": 0,
+      "seed": 931,
+      "scale": 0.77
+    },
+    {
+      "recipe": "tm_tungku_api",
+      "pos": [
+        0.79,
+        0,
+        -0.02
+      ],
+      "yaw": 1.56,
+      "seed": 932,
+      "scale": 1.27
+    },
+    {
+      "recipe": "tm_sumur",
+      "pos": [
+        0.06,
+        0,
+        -2.6
+      ],
+      "yaw": 5.72,
+      "seed": 950,
+      "scale": 0.77
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        0.21,
+        0,
+        -4.84
       ],
       "yaw": 1.04,
       "seed": 951,
@@ -244,24 +321,321 @@
     {
       "recipe": "tm_batu_kali",
       "pos": [
-        -1.79,
+        0.32,
         0,
-        22.18
+        -6.34
       ],
       "yaw": 2.6,
       "seed": 952,
       "scale": 1.26
     },
     {
+      "recipe": "tm_tungku_api",
+      "pos": [
+        -1.96,
+        0,
+        0.8
+      ],
+      "yaw": 3.12,
+      "seed": 960,
+      "scale": 1.27
+    },
+    {
+      "recipe": "tm_sumur",
+      "pos": [
+        0.93,
+        0,
+        -3.72
+      ],
+      "yaw": 4.68,
+      "seed": 961,
+      "scale": 0.77
+    },
+    {
+      "recipe": "tm_buntelan",
+      "pos": [
+        0.52,
+        0,
+        -1.21
+      ],
+      "yaw": 0.52,
+      "seed": 970,
+      "scale": 0.73
+    },
+    {
       "recipe": "tm_batu_kali",
       "pos": [
-        -0.5,
+        2.27,
         0,
-        24.2
+        -6.02
+      ],
+      "yaw": 2.08,
+      "seed": 971,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        4.88,
+        0,
+        -4.86
+      ],
+      "yaw": 3.64,
+      "seed": 972,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_lesung",
+      "pos": [
+        -1.84,
+        0,
+        -0.74
       ],
       "yaw": 4.16,
-      "seed": 953,
+      "seed": 980,
+      "scale": 0.55
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -2.97,
+        0,
+        -4.91
+      ],
+      "yaw": 5.72,
+      "seed": 981,
       "scale": 1.26
+    },
+    {
+      "recipe": "tm_tungku_api",
+      "pos": [
+        -1.15,
+        0,
+        -3.64
+      ],
+      "yaw": 1.56,
+      "seed": 990,
+      "scale": 1.27
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -1.57,
+        0,
+        -5.55
+      ],
+      "yaw": 3.12,
+      "seed": 991,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -0.86,
+        0,
+        -7.06
+      ],
+      "yaw": 2.6,
+      "seed": 1010,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_jembatan_bambu",
+      "pos": [
+        4.17,
+        0,
+        -6.77
+      ],
+      "yaw": 4.16,
+      "seed": 1011,
+      "scale": 0.96
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -0.83,
+        0,
+        -8.85
+      ],
+      "yaw": 5.72,
+      "seed": 1012,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        1.23,
+        0,
+        25.5
+      ],
+      "yaw": 0,
+      "seed": 1020,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_pisang",
+      "pos": [
+        3.72,
+        0,
+        26.71
+      ],
+      "yaw": 1.56,
+      "seed": 1021,
+      "scale": 1
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        1.39,
+        0,
+        26.99
+      ],
+      "yaw": 3.12,
+      "seed": 1022,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -0.93,
+        0,
+        24.25
+      ],
+      "yaw": 4.68,
+      "seed": 1023,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        1.06,
+        0,
+        -7.74
+      ],
+      "yaw": 3.64,
+      "seed": 1030,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        0.75,
+        0,
+        -9.23
+      ],
+      "yaw": 5.2,
+      "seed": 1031,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -3.37,
+        0,
+        -6.57
+      ],
+      "yaw": 1.04,
+      "seed": 1040,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        -2.6,
+        0,
+        -8.26
+      ],
+      "yaw": 2.6,
+      "seed": 1041,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_jembatan_bambu",
+      "pos": [
+        0.19,
+        0,
+        -11.11
+      ],
+      "yaw": 4.16,
+      "seed": 1042,
+      "scale": 0.96
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        2.25,
+        0,
+        -4.5
+      ],
+      "yaw": 4.68,
+      "seed": 1050,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        4.27,
+        0,
+        -8.9
+      ],
+      "yaw": 3.12,
+      "seed": 1080,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        5.29,
+        0,
+        -9.91
+      ],
+      "yaw": 4.68,
+      "seed": 1081,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        7.46,
+        0,
+        22.4
+      ],
+      "yaw": 5.2,
+      "seed": 1120,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_batu_kali",
+      "pos": [
+        8.12,
+        0,
+        23.74
+      ],
+      "yaw": 0.52,
+      "seed": 1121,
+      "scale": 1.26
+    },
+    {
+      "recipe": "tm_pisang",
+      "pos": [
+        2.51,
+        0,
+        30.88
+      ],
+      "yaw": 0,
+      "seed": 1020,
+      "scale": 1
+    },
+    {
+      "recipe": "tm_pisang",
+      "pos": [
+        2.92,
+        0,
+        33.86
+      ],
+      "yaw": 1.56,
+      "seed": 1021,
+      "scale": 1
     }
   ],
   "cast": {
@@ -287,45 +661,43 @@
       "mode": "tale",
       "lines": [
         {
+          "who": "raksasa",
+          "text": "Timun Mas milikku! Janji ditepati!",
           "emotion": "angry",
           "energy": 5,
-          "intent": "Buto Ijo menagih janji dengan mengancam, tanpa basa-basi",
           "pace": "fast",
-          "text": "Timun Mas milikku! Janji ditepati!",
-          "who": "raksasa",
+          "intent": "Timun Mas milikku! Janji ditepati!",
           "at": 0.1
+        },
+        {
+          "who": "raksasa",
+          "text": "Janji ditepati malam ini juga!",
+          "emotion": "curious",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Janji apa, Bu? Aku takut.",
+          "at": 2.15
         }
       ],
       "frame": {
         "size": "close",
         "angle": "eye",
         "subject": [
-          "timun",
-          "raksasa"
+          "timun"
         ],
-        "side_deg": 10
+        "side_deg": 10,
+        "flip": false
       },
       "cast": [
         {
           "who": "raksasa",
           "pos": [
-            -0.72,
+            -0.35,
             0,
             2
           ],
           "yaw": 1.15,
           "action": "point",
-          "layer": "mid"
-        },
-        {
-          "who": "timun",
-          "pos": [
-            0.03,
-            0,
-            2.4
-          ],
-          "yaw": -1.15,
-          "action": "lean_look",
           "layer": "mid"
         }
       ],
@@ -336,52 +708,55 @@
             0.2,
             0.95
           ]
-        },
-        {
-          "who": "timun",
-          "u": [
-            0.2,
-            0.95
-          ]
         }
       ]
     },
     {
       "id": 2,
-      "name": "buntelan_ibu",
-      "mood": "hangat_kampung",
+      "name": "flashback_janji",
+      "mood": "misteri_malam",
       "place": "ladang_tepi_hutan",
       "mode": "tale",
       "lines": [
         {
-          "emotion": "panic",
-          "energy": 4,
-          "intent": "Mbok Rondo menyerahkan buntelan empat benda sambil menahan tangis",
-          "pace": "fast",
-          "text": "Bawa buntelan ini. Lari, Nak!",
           "who": "mbok",
+          "text": "Aku hanya ingin seorang anak.",
+          "emotion": "sad",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Aku hanya ingin seorang anak.",
           "at": 0.1
+        },
+        {
+          "who": "raksasa",
+          "text": "Kutanamkan biji emas untukmu.",
+          "emotion": "authority",
+          "energy": 4,
+          "pace": "normal",
+          "intent": "Kutanamkan biji emas untukmu.",
+          "at": 2.15
         }
       ],
       "frame": {
         "size": "medium",
-        "angle": "eye",
+        "angle": "low",
         "subject": [
-          "timun",
-          "mbok"
+          "mbok",
+          "raksasa"
         ],
-        "side_deg": -16
+        "side_deg": -14,
+        "flip": true
       },
       "cast": [
         {
-          "who": "timun",
+          "who": "raksasa",
           "pos": [
             -0.37,
             0,
             2
           ],
           "yaw": 1.15,
-          "action": "arms_open",
+          "action": "point",
           "layer": "mid"
         },
         {
@@ -392,7 +767,7 @@
             2.4
           ],
           "yaw": -1.15,
-          "action": "kneel_plead",
+          "action": "kneel_pray",
           "layer": "mid"
         }
       ],
@@ -408,19 +783,657 @@
     },
     {
       "id": 3,
+      "name": "janji_pahit",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "witness",
+      "lines": [
+        {
+          "who": "bangau",
+          "text": "Anaknya kelak milik raksasa.",
+          "emotion": "deadpan",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Anaknya kelak milik raksasa.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Mbok mengangguk sambil gemetar.",
+          "emotion": "tense",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Mbok mengangguk sambil gemetar.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "eye",
+        "subject": [],
+        "side_deg": 12,
+        "flip": false
+      },
+      "cast": []
+    },
+    {
+      "id": 4,
+      "name": "biji_emas",
+      "mood": "magis",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Biji emas ditanam malam itu.",
+          "emotion": "wonder_awe",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Biji emas ditanam malam itu.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Pagi harinya, tanahnya berdenyut.",
+          "emotion": "curious",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Pagi harinya, tanahnya berdenyut.",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "low",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": -10,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            -0.35,
+            0,
+            2
+          ],
+          "yaw": -1.15,
+          "action": "kneel_pray",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "timun_tumbuh",
+      "mood": "magis",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Buahnya sebesar gentong air!",
+          "emotion": "surprised",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Buahnya sebesar gentong air!",
+          "at": 0.1
+        },
+        {
+          "who": "mbok",
+          "text": "Timun emas tumbuh semalam saja.",
+          "emotion": "excited",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Timun emas tumbuh semalam saja.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "eye",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": 16,
+        "flip": true
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "arms_open",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "bayi_timun",
+      "mood": "hangat_kampung",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Namamu Timun Mas, Nak.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Namamu Timun Mas, Nak.",
+          "at": 0.1
+        },
+        {
+          "who": "mbok",
+          "text": "Tangismu menggetarkan ladang, Nak.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Tangismu menggetarkan ladang, Nak.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "eye",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": -8,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            0.35,
+            0,
+            2
+          ],
+          "yaw": -1.15,
+          "action": "arms_open",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "hidup_ibu_anak",
+      "mood": "hangat_kampung",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Mereka panen, tertawa, hidup sederhana.",
+          "emotion": "happy",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Mereka panen, tertawa, hidup sederhana.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Ibu menunggu aku bertahun-tahun.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Ibu menunggu aku bertahun-tahun.",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [
+          "mbok",
+          "timun"
+        ],
+        "side_deg": 14,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            -0.72,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "cheer",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.03,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "cheer",
+          "layer": "mid"
+        }
+      ],
+      "cards": [
+        {
+          "who": "timun",
+          "u": [
+            0.2,
+            0.95
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "celah_ibu",
+      "mood": "duka",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Rela kamu serahkan anak itu?",
+          "emotion": "curious",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Rela kamu serahkan anak itu?",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Mbok tidak pernah menjawabnya.",
+          "emotion": "sad",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Mbok tidak pernah menjawabnya.",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "eye",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": -24,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "yaw": -1.15,
+          "action": "weep",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "jejak_raksasa",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Bu, tanahnya bergetar lagi.",
+          "emotion": "fear",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Bu, tanahnya bergetar lagi.",
+          "at": 0.1
+        },
+        {
+          "who": "mbok",
+          "text": "Sembunyi di belakang ibu, Nak.",
+          "emotion": "worried",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Sembunyi di belakang ibu, Nak.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "timun",
+          "mbok"
+        ],
+        "side_deg": 10,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            -0.03,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "lean_look",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.73,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "lean_look",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "buto_tiba",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "raksasa",
+          "text": "Sudah besar. Sekarang kubawa pulang.",
+          "emotion": "angry",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Sudah besar. Sekarang kubawa pulang.",
+          "at": 0.1
+        },
+        {
+          "who": "mbok",
+          "text": "Beri kami waktu sampai sore.",
+          "emotion": "panic",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Beri kami waktu sampai sore.",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "low",
+        "subject": [
+          "raksasa",
+          "mbok"
+        ],
+        "side_deg": -12,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.72,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "point",
+          "layer": "mid"
+        },
+        {
+          "who": "mbok",
+          "pos": [
+            0.03,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "kneel_plead",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "buto_makan",
+      "mood": "hangat_kampung",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Buto menunggu sambil makan sekebun.",
+          "emotion": "amused",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Buto menunggu sambil makan sekebun.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Timunnya habis, sabarnya tidak.",
+          "emotion": "deadpan",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Timunnya habis, sabarnya tidak.",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "eye",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": 18,
+        "flip": true
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "arms_open",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "buntelan_dibuka",
+      "mood": "hangat_kampung",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Biji, jarum, garam, terasi.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Biji, jarum, garam, terasi.",
+          "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Benda dapur melawan raksasa?",
+          "emotion": "curious",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Benda dapur melawan raksasa?",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "eye",
+        "subject": [
+          "timun",
+          "mbok"
+        ],
+        "side_deg": -10,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "mbok",
+          "pos": [
+            -0.03,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "kneel_plead",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.73,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "arms_open",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "doa_ibu",
+      "mood": "duka",
+      "place": "ladang_tepi_hutan",
+      "mode": "witness",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Ini doa ibu yang bisa dilempar.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Ini doa ibu yang bisa dilempar.",
+          "at": 0.1
+        },
+        {
+          "who": "bangau",
+          "text": "Kamu percaya benda sekecil itu?",
+          "emotion": "curious",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Kamu percaya benda sekecil itu?",
+          "at": 2.51
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [],
+        "side_deg": 14,
+        "flip": false
+      },
+      "cast": []
+    },
+    {
+      "id": 14,
+      "name": "lari_pertama",
+      "mood": "heroik",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Aku lari, Bu! Doakan aku!",
+          "emotion": "determined",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Aku lari, Bu! Doakan aku!",
+          "at": 0.1
+        },
+        {
+          "who": "raksasa",
+          "text": "Berhenti! Kamu milikku!",
+          "emotion": "angry",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Berhenti! Kamu milikku!",
+          "at": 2.15
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": -18,
+        "flip": true
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.37,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "walk",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.38,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "point",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 15,
       "name": "biji_timun",
       "mood": "heroik",
       "place": "ladang_tepi_hutan",
       "mode": "kancil_narrates",
       "lines": [
         {
+          "who": "kancil",
+          "text": "Biji timun jadi ladang raksasa!",
           "emotion": "excited",
           "energy": 5,
-          "intent": "Kancil mengumumkan rintangan pertama yang tumbuh sekejap",
           "pace": "fast",
-          "text": "Biji timun jadi ladang raksasa!",
-          "who": "kancil",
+          "intent": "Biji timun jadi ladang raksasa!",
           "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Sulurnya melilit kaki Buto.",
+          "emotion": "excited",
+          "energy": 3,
+          "pace": "fast",
+          "intent": "Sulurnya melilit kaki Buto.",
+          "at": 2.15
         }
       ],
       "frame": {
@@ -429,7 +1442,337 @@
         "subject": [
           "timun"
         ],
-        "side_deg": 8
+        "side_deg": 8,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "timun",
+          "pos": [
+            0.35,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "point",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "buto_makan_ladang",
+      "mood": "hangat_kampung",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "raksasa",
+          "text": "Ladang gratis! Makan dulu!",
+          "emotion": "amused",
+          "energy": 4,
+          "pace": "normal",
+          "intent": "Ladang gratis! Makan dulu!",
+          "at": 0.1
+        },
+        {
+          "who": "raksasa",
+          "text": "Ladang ini cukup buatku!",
+          "emotion": "amused",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Rakusnya memberiku jarak lari.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": -14,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.35,
+            0,
+            2
+          ],
+          "yaw": -1.15,
+          "action": "arms_open",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "jembatan_roboh",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Jembatannya roboh di belakangku!",
+          "emotion": "panic",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Jembatannya roboh di belakangku!",
+          "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Tangannya nyaris menyambarku!",
+          "emotion": "tense",
+          "energy": 3,
+          "pace": "fast",
+          "intent": "Tangannya nyaris menyambarku!",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "eye",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": 16,
+        "flip": true
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.37,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "weep",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.38,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "walk",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "jarum",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "raksasa",
+          "text": "Jarum? Kakiku kebal jarum!",
+          "emotion": "sarcastic",
+          "energy": 4,
+          "pace": "normal",
+          "intent": "Jarum? Kakiku kebal jarum!",
+          "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Hutan bambu jarum, tumbuh!",
+          "emotion": "excited",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Hutan bambu jarum, tumbuh!",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": 12,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.03,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "point",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.73,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "walk",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "buto_jerit",
+      "mood": "heroik",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Kebal katanya. Lompat-lompat dia.",
+          "emotion": "deadpan",
+          "energy": 2,
+          "pace": "normal",
+          "intent": "Kebal katanya. Lompat-lompat dia.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Aduh! Kakiku! Berhenti!",
+          "emotion": "panic",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Aduh! Kakiku! Berhenti!",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "eye",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": -16,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.35,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "weep",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "tongkat_bambu",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Buntelanku tinggal dua benda.",
+          "emotion": "fear",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Buntelanku tinggal dua benda.",
+          "at": 0.1
+        },
+        {
+          "who": "raksasa",
+          "text": "Tongkat bambu ini cukup kuat!",
+          "emotion": "tense",
+          "energy": 3,
+          "pace": "fast",
+          "intent": "Tongkat bambu ini cukup kuat!",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": 18,
+        "flip": true
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.37,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "walk",
+          "layer": "mid"
+        },
+        {
+          "who": "timun",
+          "pos": [
+            0.38,
+            0,
+            2.4
+          ],
+          "yaw": -1.15,
+          "action": "point",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "garam",
+      "mood": "bahaya",
+      "place": "ladang_tepi_hutan",
+      "mode": "kancil_narrates",
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Garam jadi laut asin!",
+          "emotion": "excited",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Garam jadi laut asin!",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Ombak kertas menelan jalannya.",
+          "emotion": "wonder_awe",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Ombak kertas menelan jalannya.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "close",
+        "angle": "eye",
+        "subject": [
+          "timun"
+        ],
+        "side_deg": -8,
+        "flip": false
       },
       "cast": [
         {
@@ -457,30 +1800,39 @@
       ]
     },
     {
-      "id": 4,
-      "name": "jarum",
-      "mood": "bahaya",
+      "id": 22,
+      "name": "buto_asin",
+      "mood": "hangat_kampung",
       "place": "ladang_tepi_hutan",
       "mode": "tale",
       "lines": [
         {
-          "emotion": "sarcastic",
-          "energy": 4,
-          "intent": "Raksasa sombong meremehkan jarum sebelum kakinya tertusuk",
-          "pace": "normal",
-          "text": "Jarum? Kakiku kebal jarum!",
           "who": "raksasa",
+          "text": "Asin! Airnya asin sekali!",
+          "emotion": "panic",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Asin! Airnya asin sekali!",
           "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Tinggal satu benda. Cukupkah?",
+          "emotion": "curious",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Tinggal satu benda. Cukupkah?",
+          "at": 1.79
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "close",
         "angle": "low",
         "subject": [
-          "raksasa",
           "timun"
         ],
-        "side_deg": 12
+        "side_deg": 14,
+        "flip": true
       },
       "cast": [
         {
@@ -491,7 +1843,7 @@
             2
           ],
           "yaw": 1.15,
-          "action": "point",
+          "action": "weep",
           "layer": "mid"
         },
         {
@@ -502,123 +1854,87 @@
             2.4
           ],
           "yaw": -1.15,
-          "action": "walk",
+          "action": "point",
           "layer": "mid"
         }
       ]
     },
     {
-      "id": 5,
-      "name": "garam",
-      "mood": "bahaya",
-      "place": "ladang_tepi_hutan",
-      "mode": "kancil_narrates",
-      "lines": [
-        {
-          "emotion": "panic",
-          "energy": 4,
-          "intent": "Kancil mengumumkan garam berubah jadi laut yang menghalangi raksasa",
-          "pace": "fast",
-          "text": "Garam jadi laut asin!",
-          "who": "kancil",
-          "at": 0.1
-        }
-      ],
-      "frame": {
-        "size": "medium",
-        "angle": "eye",
-        "subject": [
-          "timun",
-          "raksasa"
-        ],
-        "flip": true
-      },
-      "cast": [
-        {
-          "who": "raksasa",
-          "pos": [
-            -0.37,
-            0,
-            2
-          ],
-          "yaw": 1.15,
-          "action": "lean_look",
-          "layer": "mid"
-        },
-        {
-          "who": "timun",
-          "pos": [
-            0.38,
-            0,
-            2.4
-          ],
-          "yaw": -1.15,
-          "action": "walk",
-          "layer": "mid"
-        }
-      ]
-    },
-    {
-      "id": 6,
+      "id": 23,
       "name": "trio_terasi",
       "mood": "bahaya",
       "place": "ladang_tepi_hutan",
       "mode": "witness",
       "lines": [
         {
-          "emotion": "panic",
-          "energy": 3,
-          "intent": "Kirana cemas benda terakhir hanya terasi dapur",
-          "pace": "normal",
-          "text": "Tinggal terasi?",
           "who": "kirana",
+          "text": "Tinggal terasi?",
+          "emotion": "worried",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Tinggal terasi?",
           "at": 0.1
         },
         {
+          "who": "bangau",
+          "text": "Benda dapur terakhir.",
           "emotion": "deadpan",
           "energy": 2,
-          "intent": "Bangau menegaskan dengan datar, komedi kering sebelum payoff",
-          "pace": "slow",
-          "text": "Benda dapur terakhir.",
-          "who": "bangau",
+          "pace": "normal",
+          "intent": "Benda dapur terakhir.",
           "at": 1.15
         }
       ],
       "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [],
+        "side_deg": 10,
         "flip": true
       },
       "cast": []
     },
     {
-      "id": 7,
+      "id": 24,
       "name": "terasi",
       "mood": "heroik",
       "place": "ladang_tepi_hutan",
       "mode": "tale",
       "lines": [
         {
-          "emotion": "authority",
-          "energy": 5,
-          "intent": "Timun Mas melempar benda terakhir dengan berani",
-          "pace": "fast",
-          "text": "Terasi! Jadi lumpur panas!",
           "who": "timun",
+          "text": "Terasi! Jadi lumpur panas!",
+          "emotion": "determined",
+          "energy": 5,
+          "pace": "fast",
+          "intent": "Terasi! Jadi lumpur panas!",
           "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Lumpurnya mendidih dan meletup!",
+          "emotion": "excited",
+          "energy": 4,
+          "pace": "fast",
+          "intent": "Lumpurnya mendidih dan meletup!",
+          "at": 1.79
         }
       ],
       "frame": {
         "size": "close",
         "angle": "eye",
         "subject": [
-          "timun"
+          "timun",
+          "raksasa"
         ],
-        "flip": true
+        "side_deg": -12,
+        "flip": false
       },
       "cast": [
         {
           "who": "raksasa",
           "pos": [
-            -0.72,
+            -0.03,
             0,
             2
           ],
@@ -629,7 +1945,7 @@
         {
           "who": "timun",
           "pos": [
-            0.03,
+            0.73,
             0,
             2.4
           ],
@@ -640,20 +1956,78 @@
       ]
     },
     {
-      "id": 8,
-      "name": "pulang",
+      "id": 25,
+      "name": "buto_tenggelam",
       "mood": "kemenangan",
       "place": "ladang_tepi_hutan",
       "mode": "kancil_narrates",
       "lines": [
         {
+          "who": "kancil",
+          "text": "Raksasa tenggelam. Tinggal gelembung.",
+          "emotion": "calm",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Raksasa tenggelam. Tinggal gelembung.",
+          "at": 0.1
+        },
+        {
+          "who": "kancil",
+          "text": "Ladang kembali tenang sekali.",
+          "emotion": "calm",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Ladang kembali tenang sekali.",
+          "at": 1.79
+        }
+      ],
+      "frame": {
+        "size": "wide",
+        "angle": "low",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": 16,
+        "flip": false
+      },
+      "cast": [
+        {
+          "who": "raksasa",
+          "pos": [
+            -0.35,
+            0,
+            2
+          ],
+          "yaw": 1.15,
+          "action": "weep",
+          "layer": "mid"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "pulang_pelukan",
+      "mood": "kemenangan",
+      "place": "ladang_tepi_hutan",
+      "mode": "tale",
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Pulang juga kamu, Nak.",
+          "emotion": "tender_soft",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Pulang juga kamu, Nak.",
+          "at": 0.1
+        },
+        {
+          "who": "timun",
+          "text": "Doa ibu menyelamatkanku, Bu.",
           "emotion": "tender_soft",
           "energy": 3,
-          "intent": "Kancil menutup dengan lega, raksasa kalah dan ibu menunggu",
           "pace": "slow",
-          "text": "Raksasa tenggelam. Ibu menunggu pulang.",
-          "who": "kancil",
-          "at": 0.1
+          "intent": "Doa ibu menyelamatkanku, Bu.",
+          "at": 1.79
         }
       ],
       "frame": {
@@ -668,25 +2042,25 @@
       },
       "cast": [
         {
-          "who": "timun",
+          "who": "mbok",
           "pos": [
             -0.37,
             0,
             2
           ],
           "yaw": 1.15,
-          "action": "cheer",
+          "action": "arms_open",
           "layer": "mid"
         },
         {
-          "who": "mbok",
+          "who": "timun",
           "pos": [
             0.38,
             0,
             2.4
           ],
           "yaw": -1.15,
-          "action": "arms_open",
+          "action": "walk",
           "layer": "mid"
         }
       ]
