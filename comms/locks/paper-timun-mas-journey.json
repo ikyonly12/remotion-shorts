@@ -1,0 +1,10 @@
+{
+  "area": "paper-timun-mas-journey",
+  "owner": "muse",
+  "paths": [
+    "src/core/paperJourney.ts,src/lab/paperworld/TravelLab.tsx,src/lab/paperworld/travelProbe.ts"
+  ],
+  "since": "2026-12-13T14:21:15Z",
+  "expires": "2026-12-15T14:21:15Z",
+  "note": "Fix root: journey sheet world_state ignored, fixture pretends Timun Mas aired so Timun Mas journey impossible; select real vs fixture ws by sheet"
+}
