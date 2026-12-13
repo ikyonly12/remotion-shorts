@@ -56,6 +56,7 @@ Rules that the gates enforce:
   - The trio only speaks in `witness` beats.
   - Only Kancil narrates.
   - At least one witness beat is required.
+- **One place for now:** the set is built in the tale's first place only, and a place change still brings camera cuts the brief cannot fix. Stage the tale in one place (PAPERCRAFT_METHOD.md §3).
 - **Bridges:**
   - A place change, or a declared `situation` (a key of `config/paper_tale_world.json` → `bridges.situations`), makes the planner pick the fittest **built** bridge that has not already been used `max_uses` times.
   - Never write a cut.

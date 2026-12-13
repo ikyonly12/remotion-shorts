@@ -160,6 +160,8 @@ Sisa setelah 6516972: adegan pembuka studio ep 1, ketebalan garis tinta/detail, 
 
 ## 8. Sisa pekerjaan (urut nilai tertinggi)
 
+-2. (Papercraft ronde 2, 13-12) `plan_tale` sekarang juga menjalankan gate geometri resep untuk piece milik tale (`PAPER_PART_DETACHED`, `PAPER_RECIPE_SIZE/BUDGET/TOO_SIMILAR/NONDETERMINISTIC`), mengukur `size_m`/`budget` otomatis, dan penata set tidak lagi menyalin benda yang sudah terlihat di shot lain (`TALE_FRAME_CLONES`). Uji buta ronde 2 (Si Lancang, La Dana, Batu Batangkup) PASS dari kode. Batas yang tersisa: satu tempat per tale; bangsa/tokoh baru masih butuh baris config karakter; belum ada transformasi kapal karam/ditelan; sidik jari TOO_SIMILAR peka pada tapak (footprint), bukan detail.
+
 -1. (Papercraft, 12-13) Penata set masih best-effort: di brief contoh SW dua shot tersisa `TALE_FRAME_SPARSE` (3 benda, kurang 1) bila dressing tale.json dibuang; penulis menambah entri `set` dengan `zone/side/x`. `TALE_CAST_COVERS_CAST` f429 di brief contoh MK sudah ada sebelum papercraft (planner). 8 gate python suite gagal di cloud ini karena cv2/scipy tidak terpasang (lingkungan, bukan kode). Tale lama yang berdiri di biome config sudah dipindah; biome config sekarang kosong (`_doc`).
 
 0. (Ronde 3) Bridge otomatis untuk pembalikan witness ↔ tale (menutup `TALE_MOVE_EMPTY` + Mande f194), planner keepClear set piece di garis lensa → aktor (menutup `TALE_SET_COVERS_CAST`), lalu hapus dari `probe.open_codes` dan ambil still board P23 (perlu izin user untuk jalur render: user melarang render GitHub Actions sejak 2026-12-11 kecuali sekali).

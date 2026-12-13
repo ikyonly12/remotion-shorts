@@ -38,6 +38,14 @@ export function dressRound(t: TaleDoc, rows: Record<string, unknown>[], scaleOf:
   const uses = (rid: string) => set.filter((q) => q.recipe === rid).length;
   const tanV = Math.tan(THREE.MathUtils.degToRad(SOLVER.fov_deg / 2)), tanH = tanV * SOLVER.aspect;
   const lensNeed = TALE_WORLD.probe.brush_m + SOLVER.clear_pad_m + D.lens_pad_m;
+  // every shot's view cone (mid of its move): a piece placed for one shot must not become the 4th copy in another
+  const views = r.shots.map((s) => {
+    const o = new THREE.Vector3(...s.camera.from.pos).lerp(new THREE.Vector3(...s.camera.to.pos), 0.5).setY(0);
+    const f = new THREE.Vector3(...s.camera.from.look).lerp(new THREE.Vector3(...s.camera.to.look), 0.5).setY(0).sub(o).normalize();
+    return { o, f, r: new THREE.Vector3(-f.z, 0, f.x) };
+  });
+  const seenBy = (v: (typeof views)[number], x: number, z: number) => { const d = new THREE.Vector3(x, 0, z).sub(v.o), dd = d.dot(v.f); return dd > 0 && Math.abs(d.dot(v.r)) <= dd * tanH * 1.2; };
+  const clonesElsewhere = (rid: string, p: THREE.Vector3) => views.some((v) => seenBy(v, p.x, p.z) && set.filter((q) => q.recipe === rid && seenBy(v, q.pos[0], q.pos[2])).length >= CRAFT.frame.max_clones);
   let added = 0;
   const why: Record<string, number> = {};
   let sid: string | number = 0;
@@ -88,7 +96,7 @@ export function dressRound(t: TaleDoc, rows: Record<string, unknown>[], scaleOf:
       });
       for (const rid of ranked) {
         const sc = scaleOf(rid), rad = pieceRadius(rid, sc);
-        if (CRAFT.frame.clone_kinds.includes(RECIPES.recipes[rid].kind) && inView(rid) >= CRAFT.frame.max_clones) { no("clones"); continue; }
+        if (CRAFT.frame.clone_kinds.includes(RECIPES.recipes[rid].kind) && (inView(rid) >= CRAFT.frame.max_clones || clonesElsewhere(rid, p))) { no("clones"); continue; }
         // its share of the frame (box over the frame at that depth, crowns and gaps ~ fill_k) under the prop-hog band
         const share = Math.min(1, (rad / 0.6) * 2 / (2 * sl.d * tanH)) * Math.min(1, heightOf(rid, sc) / (2 * sl.d * tanV)) * D.fill_k;
         if (share > TALE_BANDS.hog_max * D.hog_frac) { no("hog"); continue; }

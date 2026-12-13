@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 23:10 WIB — papercraft round 2: geometry gates inside plan_tale, dresser clone limit, blind test 3/3
+
+This commit. plan_tale now runs the recipe geometry gates on every piece a tale owns (PART_DETACHED, SIZE, BUDGET,
+TOO_SIMILAR, NONDETERMINISTIC) and measures size_m/budget itself; the set dresser no longer adds a copy that another
+shot already sees max_clones times. MK and SW pieces fixed to pass. PAPERCRAFT_METHOD.md: anchors per op, part
+numbers, shapes, one place per tale. New lesson L-CLA-035_A_BLIND_PASS_NEEDS_THE_GEOMETRY_GATES.json.
+Verify: qa_paper_craft PASS + self-test; qa_paper_tale PASS (main, --self-test, --solved, --cues); lint PASS; recipe
+PASS + self-test; tsc clean; suite 29/37, the 8 failures all missing cv2/scipy here. Blind round 2 (Si Lancang,
+La Dana, Batu Batangkup, written by a fresh agent from the SKILL only): plan_tale PASS 3/3. No stills rendered.
+Lock comms/locks/paper-papercraft.json released. Left: HANDOFF §8 items -2 and -1.
+
 ## 2026-12-13 21:30 WIB — paper world papercraft method: each tale owns its world, craft laws as pre-render gates
 
 This commit. BREAKING for tale authors: a tale needs `world {palette, pieces, biomes}`; set/scatter/biome entries may

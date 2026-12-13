@@ -10,7 +10,11 @@ import { CAST } from "../../core/paperCharacter";
 import { TALES } from "./tales";
 import { checkTaleCraft, probeCraft } from "../../core/paperCraftLaws";
 import { dressTale } from "../../core/paperTaleDress";
-import { RECIPES } from "../../core/paperRecipe";
+import { RECIPES, buildRecipe, recipeCost, type Recipe } from "../../core/paperRecipe";
+import { registerTaleWorld } from "../../core/paperTaleOwn";
+import { createPaperKit } from "../../core/paperWorld";
+import { runRecipes } from "./recipeProbe";
+import QUALITY from "../../../config/paper_quality.json";
 
 export function runTale(id: string) {
   const tale = TALES[id];
@@ -30,8 +34,33 @@ export function taleFrames(id: string) {
   return { ...tl, mid: tl.starts.map((s, i) => s + Math.round(tl.lens[i] / 2)), ids: t.shots.map((s) => s.id) };
 }
 /** plan a brief and run the full tale gates on it (data + framing probe), without registering it */
+/** size_m and budget are measured, not guessed: a tale piece that leaves them out gets the built size and its cost
+ * (+25 % tris, +2 draws headroom) written into the brief, so --write stores them. Returns one note per measured piece. */
+export function measureTalePieces(brief: TaleBrief): string[] {
+  const w = brief.world as { pieces?: Record<string, Partial<Recipe>> } | undefined;
+  const miss = Object.entries(w?.pieces ?? {}).filter(([, r]) => !r.size_m || !r.budget);
+  if (!miss.length) return [];
+  for (const [, r] of miss) { r.size_m ??= [1, 1, 1]; r.budget ??= { tris: 1e9, draws: 1e9 }; (r as { _measure?: boolean })._measure = true; }
+  registerTaleWorld({ id: brief.id, world: brief.world } as Parameters<typeof registerTaleWorld>[0]);
+  const kit = createPaperKit(resolvePaperLook()), out: string[] = [];
+  for (const [pid, r] of miss) {
+    try {
+      const g = buildRecipe(kit, pid, { seed: 1 });
+      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).toArray().map((x) => +Math.max(0.01, x).toFixed(2)) as [number, number, number];
+      const c = recipeCost(g);
+      r.size_m = size; r.budget = { tris: Math.ceil(c.tris * 1.25), draws: c.draws + 2 };
+      out.push(`${pid}: measured size_m [${size.join(", ")}], budget {tris ${r.budget.tris}, draws ${r.budget.draws}}`);
+    } catch (e) { out.push(`${pid}: could not be built to measure (${(e as Error).message})`); }
+    delete (r as { _measure?: boolean })._measure;
+    Object.assign(RECIPES.recipes[pid], { size_m: r.size_m, budget: r.budget });
+  }
+  return out;
+}
+
 export function planAndProbe(brief: TaleBrief, probe = true) {
+  const measured = measureTalePieces(brief);
   const { tale: raw, notes } = planTale(brief);
+  if (measured.length) notes.push({ level: "info", msg: `measured (written into the tale): ${measured.join("; ")}` });
   const scaled = scaleTaleSet(resolvePaperLook(), raw);
   // law 8: groups of the tale's own pieces where each lens looks (the dresser re-probes the built scene)
   const own = Object.keys((scaled as TaleDoc & { world?: { pieces?: Record<string, unknown> } }).world?.pieces ?? {});
@@ -48,6 +77,9 @@ export function planAndProbe(brief: TaleBrief, probe = true) {
   // papercraft laws: the tale's own world (palette, pieces, biome) and the frame laws on the built scene
   const others = Object.values(TALES).filter((x) => x.id !== tale.id);
   data.push(...checkTaleCraft(tale, others));
+  // law 2 / 5: each own piece is one connected, deterministic paper model inside its budget and its declared size
+  const ownIds = Object.keys((tale as TaleDoc & { world?: { pieces?: Record<string, unknown> } }).world?.pieces ?? {});
+  if (ownIds.length && !data.some((i) => i.code === "TALE_PIECE_SCHEMA")) for (const i of runRecipes(QUALITY.recipe, RECIPES, ownIds).issues) if (ownIds.includes(i.recipe) && i.code !== "PAPER_BOARD_REGION_MISSING") data.push({ code: i.code, msg: `piece ${i.recipe}: ${i.msg}` } as (typeof data)[number]);
   const world = createTaleWorld(resolvePaperLook(), tale);
   const { issues } = probeTale(world, tale);
   const craft = data.some((i) => i.code === "TALE_WORLD_MISSING" || i.code === "TALE_PIECE_SCHEMA") ? [] : probeCraft(world, tale).issues;

@@ -5,6 +5,9 @@ import { createTaleWorld, type TaleDoc } from "../../core/paperTale";
 import { resolvePaperLook } from "../../core/paperWorld";
 import { TALES } from "./tales";
 import { resolveTale } from "../../core/paperTaleSolve";
+import { runRecipes } from "./recipeProbe";
+import QUALITY from "../../../config/paper_quality.json";
+import { RECIPES } from "../../core/paperRecipe";
 
 type W = { palette: Record<string, string>; pieces: Record<string, Record<string, unknown>>; biomes?: Record<string, unknown> };
 const others = (id: string) => Object.values(TALES).filter((t) => t.id !== id);
@@ -12,6 +15,9 @@ export function runCraft(id: string, frames = true) {
   const t = TALES[id];
   if (!t) throw new Error(`[TALE_SCHEMA] unknown tale "${id}" — FIX: one of ${Object.keys(TALES).join(", ")}`);
   const data = checkTaleCraft(t, others(id));
+  // law 2 / 5: every own piece is one connected, deterministic paper model inside its budget and declared size, and no copy
+  const own = Object.keys((t as TaleDoc & { world?: W }).world?.pieces ?? {});
+  if (own.length && !data.some((i) => i.code === "TALE_PIECE_SCHEMA")) for (const i of runRecipes(QUALITY.recipe, RECIPES, own).issues) if (own.includes(i.recipe) && i.code !== "PAPER_BOARD_REGION_MISSING") data.push({ code: i.code, msg: `piece ${i.recipe}: ${i.msg}` } as (typeof data)[number]);
   if (!frames || data.some((i) => i.code === "TALE_WORLD_MISSING" || i.code === "TALE_PIECE_SCHEMA")) return { issues: data, rows: [] as Record<string, unknown>[] };
   const world = createTaleWorld(resolvePaperLook(), t);
   const { issues, rows } = probeCraft(world, t);

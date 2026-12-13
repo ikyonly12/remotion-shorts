@@ -11,7 +11,7 @@ the brief, a gallery used only as a quality bar). Only the method is taken, neve
 ## The loop (seconds, no render)
 
 ```bash
-node scripts/plan_tale.mjs --brief-of <registered_tale_id> > /tmp/ex.json   # a complete example brief (read it, never copy its colours or pieces)
+node scripts/plan_tale.mjs --brief-of malin_kundang > /tmp/ex.json   # a complete example brief (any registered id; read it, never copy its colours or pieces)
 # write your own brief in out/<you>/brief.json: story facts + world {palette, pieces, biomes} + set entries
 node scripts/plan_tale.mjs --brief out/<you>/brief.json      # plans shots, places and dresses the set, then runs ALL tale gates:
                                                              #   data (checkTale + craft laws) and framing (lens probes + craft frame laws)
@@ -22,6 +22,10 @@ Once the user wants the tale in the film, it is registered in `src/lab/paperworl
 registered gates run by id: `node scripts/qa_paper_craft.mjs --tale <id>` (craft laws + the anti-template scan of
 engine code), `node scripts/qa_paper_tale.mjs --tale <id>` (plus `--solved`, `--cues`), and
 `node scripts/qa_paper_recipe.mjs --only <piece ids>` for piece geometry.
+
+`plan_tale --brief` prints one verdict line, `[PLAN_TALE PASS] <id>` or `[PLAN_TALE FAIL] n issue(s)`, over every
+gate: the tale data, the craft laws, each own piece's geometry and what each lens sees. `info` lines (what the
+dresser placed and could not place, what was measured) are hints, not failures.
 
 Repeat until every line is PASS. Each failing line reads `[CODE] what is wrong — FIX: what to change`. Fix the
 brief, never `src/core/` or the shared configs. A code you cannot fix from the brief goes to the user with what
@@ -57,13 +61,17 @@ Laws checked on the palette:
 
 ## 2. Pieces from primitives
 
-A piece is a recipe in `world.pieces.<id>`: `kind` (architecture, vehicle, prop, flora, creature, ground, fx,
-sky), `real_h` (metres, the real thing's height), `mats` (role → colour), `parts` (primitives), and for buildings
-and boats a `brief { real_h, features, source }`. Prefix your ids with the tale's short code (`mk_`, `sw_`) so no
+A piece is a recipe in `world.pieces.<id>`: `kind` (architecture, vehicle, prop, flora, rock, water, creature,
+fx, sky), `real_h` (metres, the real thing's height), `mats` (role → colour), `parts` (primitives), and for
+buildings and boats a `brief { real_h, features, source }`. Leave `size_m` and `budget` out: `plan_tale` builds the
+piece, measures its size and cost and writes them into the tale (an `info measured` line). If you do write them,
+the gates hold the built piece to them (`PAPER_RECIPE_SIZE`, `PAPER_RECIPE_BUDGET`). Prefix your ids with the tale's short code (`mk_`, `sw_`) so no
 two tales clash (`TALE_PIECE_ID_CLASH`).
 
 **Colour only from your palette.** Every `mats` value is `tale:<role>` or `print:<motif>`
-(`TALE_PIECE_FOREIGN_COLOUR`). The engine rewrites `tale:<role>` to this tale's palette.
+(`TALE_PIECE_FOREIGN_COLOUR`). The engine rewrites `tale:<role>` to this tale's palette. A `print:<motif>` is a
+printed pattern (carved gables, woven walls, sails); the motif ids are the keys of `config/paper_motifs.json` →
+`motifs`, each with its `region`: use one of the tale's own people.
 
 **Primitives** (live list: `RECIPE_OPS` in `src/core/paperRecipe.ts`; check one piece with
 `node scripts/qa_paper_recipe.mjs --only <id>`):
@@ -83,7 +91,32 @@ two tales clash (`TALE_PIECE_ID_CLASH`).
 | `repeat` | n copies of a part along x or z | `n`, `along`, `span`, `part` |
 | `use` | another piece of **this** tale inside this one | `recipe` |
 
-Every part takes `at`, `rot` and an optional `name`. Name the part that builds each brief feature.
+Every part takes `at` [x,y,z] (metres, y up, the piece stands on y = 0), `rot` [x,y,z] (degrees), `scale` and an
+optional `name`. Name the part that builds each brief feature. Extra fields: `card` `thick` (extrude, metres),
+`cross: 2-3`, `seg`; `cyl` `center: true` (centred on `at` instead of standing on it), `seg`; `dome` `squash`;
+`stack`/`layers` `thick`, `dy` (rise per layer); `repeat` `along: "ring"` with `radius` and `jitter` (0-1, seeded),
+`along: "x" | "z"` with `span`.
+
+**Where each op sits on `at`:** `box` stands on it (bottom at y, centred in x and z); `cyl` stands on its base unless
+`center`; `dome` is a hemisphere whose flat side is at `at`; `prism` has its eaves at `at`.y with the ridge along x
+(`w`) and the slopes across z (`d`); `deck` posts stand on `at` and the slab sits on top of them (`h`); `stairs`
+climb toward +z; `layers` step back -dz in z and up dy per layer. `rot` turns counter-clockwise looking down the axis.
+**Part numbers** in `PAPER_PART_DETACHED` count meshes in build order, so every repeat copy, stack layer, deck post
+and stair tread is its own number; the message also names the part (`name`), so name every part.
+
+**Shapes** (for `card`, `stack`, `layers`):
+- `{ "poly": [[x,y], ...] }`: a closed outline in metres, y up.
+- `{ "path": [["M",x,y], ["L",x,y], ["Q",cx,cy,x,y], ["C",c1x,c1y,c2x,c2y,x,y], ["Z"]] }`: curves (hulls, horns, waves).
+- `{ "ring": { "r", "n", "wobble", "k" } }`: a closed wobbly blob with k lobes (rocks, bushes, islands).
+- `{ "puffs": { "w", "h", "n", "jitter" } }`: a cloud, smoke or foliage silhouette.
+- `{ "leaf": { "len", "w", "bend" } }`: a pointed leaf or frond blade.
+
+**One connected paper model (law 2).** Parts must touch: a roof rests on the wall top (lower the roof until its
+slope meets the wall corners), posts reach into the roof, sails touch or pierce their mast, culms in a clump touch
+each other, leaves start at the stem. A part that floats fails `PAPER_PART_DETACHED` (the line names the loose
+part numbers; the touch tolerance is 2 % of the piece's diagonal). A building or boat whose silhouette is 93 % or
+more like any other building or boat (library, another tale, or your own) fails `PAPER_RECIPE_TOO_SIMILAR`: give
+it the real one's own proportions and parts (a palace has its kitchen wing, a fishing boat has no tall sail).
 
 Laws checked on pieces:
 - **Law 1, round things are crossed.** A flora piece is never one flat card: card `cross: 2-3`, or `cyl`,
@@ -103,22 +136,32 @@ Laws checked on pieces:
 - **Each tale its own.** A set, scatter, fill or allow entry that names a library recipe or another tale's piece
   fails `TALE_LIBRARY_PIECE`; a signature that another tale also uses fails the same code. Only `fx` and `sky`
   pieces may be shared.
-- Optional fields: `stand: "far"` (only in far zones, e.g. a mountain), `stand: "sky"` (birds, clouds),
-  `tags: ["fire"]` (marks a fire for the air gates).
+- Optional fields: `stand: "sky"` (birds, clouds), `tags: ["fire"]` (marks a fire: a smoky mood such as `bahaya`
+  needs a fire in the set, `TALE_AIR_MISFIT`). Do not build far land (mountains, far islands, tree lines) as
+  pieces: a `stand: "far"` piece in the set is dropped. Far land is drawn by the biome's `horizon` rings and the
+  place's named `landmarks`.
 
 ## 3. Biomes: the place's own ground
 
 Each story place stands on a biome in `world.biomes.<id>` that this tale owns (`TALE_BIOME_BORROWED` otherwise).
 A biome carries: `label`; `ground {base, wet, dry, grass, grass_dark, edge}`; `sea {near, far, foam}` (a river or
 lake uses the same keys); `sky {horizon, zenith}`; `bands` (zones by distance from the water line, each starting
-where the last ends); `allow` (zone → your piece ids, plus `sea`); `fill` (your pieces with counts, only in zones
+where the last ends, measured in metres from the place's `shore_z`, the water line); `allow` (zone → your piece
+ids, plus `sea`, which must allow at least one piece); `fill` (your pieces with counts, only in zones
 that allow them); `tufts`; `creepers`; `horizon` rings (at least one `land: true`); `ambience`. Colours are
-`tale:<role>` refs or hexes from your palette. The fields are checked by `TALE_BIOME_INCOMPLETE`.
+`tale:<role>` refs or hexes from your palette. The fields are checked by `TALE_BIOME_INCOMPLETE`. An inland place
+(a river, a lake, highland terraces) still has the `sea` block and `shore_z`: they draw its river or lake.
+
+**One place per tale, for now.** The set is built in the tale's first place only; other places are dressed only
+by their biome's `fill`, and a place change still brings camera cuts the brief cannot fix (`TALE_CAMERA_CUT`,
+`TALE_ACTOR_TELEPORT`, `TALE_MOVE_EMPTY`). Stage the whole tale in one place until the engine builds the others.
 
 ## 4. Set and frame: what the lens sees (law 6 and 8)
 
 In the brief, `set` lists the pieces that stand in the story: `{ "recipe": "<your piece>", "sig": "<signature>" }`
-for the story's own objects (at least 2), plain entries for dressing. The planner places them by zone and, after
+for the story's own objects (at least 2), plain entries for dressing. Each entry may take `zone` (a band of the
+place's biome), `side` (`"left"`, `"right"` or `"centre"` of the stage) and `x` (metres across the stage). A zone
+that does not allow the piece fails `TALE_BIOME_MISPLACED`. The planner places them by zone and, after
 planning, a **set dresser** looks through every shot's lens and adds your own pieces to shots that see too little
 (`src/core/paperTaleDress.ts`, numbers in `config/paper_tale_world.json` → `craft.dress`). It never puts a piece
 in front of the lens path, on a cast mark, straight behind a person or on top of another piece.
@@ -126,14 +169,21 @@ in front of the lens path, on a cast mark, straight behind a person or on top of
 What `qa_paper_craft` checks per shot, from the built scene (numbers in `craft.frame`):
 - **`TALE_FRAME_SPARSE` (law 8).** Unless actors fill at least `close_actor_share` of the frame, the lens must see
   at least `min_pieces` pieces of at least `min_kinds` kinds. Fix: add set entries in that shot's place with a
-  `zone` (`near`, `mid`, `far`, a biome band), a `side` (-1 left, 1 right of the action) or an `x`, `z` in metres.
+  `zone` (a band of the biome that allows the piece), a `side` (`"left"`, `"right"`, `"centre"`) or an `x` in metres.
   `plan_tale` prints `dresser left: <shot>:<reason>=<count>` when it could not fill a shot: `clones` (more copies of
-  one kind than `max_clones`), `hog` (the piece would fill too much), `lens`, `cast`, `piece` (no room). Give the
-  shot a different kind of piece, or a smaller one, at another depth.
+  one kind than `max_clones`), `hog` (the piece would fill too much), `tiny` (under `min_share` of the frame at
+  that depth: pieces under about 1 m vanish behind the action, so give the shot a piece over 2 m), `behind_actor`
+  (it would stand right behind a person), `lens`, `cast`, `piece` (no room), and `zone <z> has no own piece`
+  (that band's `allow` lists none of your pieces: allow more of your pieces in more bands). The quickest fix is
+  usually larger non-flora pieces allowed in more bands.
 - **`TALE_FRAME_CLONES`.** No more than `max_clones` copies of one building, boat, prop or creature in view.
 - **`TALE_FRAME_FOCUS` (law 6).** The sharp band (around the focus distance, `focus_k`) covers between
   `focus_min` and `focus_max` of the frame's rows: put ground and pieces at the action's distance, and layers in
   front of and behind it.
+
+The lens and the trio are solved from the staging, so some framing codes are fixed through the beat, not a
+field: `TALE_CAST_COVERS_CAST` and `TALE_TRIO_COVERS_CAST` (one body hides another face) clear when you change an
+actor's `actions` entry for that beat (a kneel, a weep or a point changes the body's outline) or the beat's cast.
 
 Moving a piece near a lens path shifts the solved camera: after adding pieces, rerun `qa_paper_tale` for
 `TALE_CAST_SEES_TRIO`, `TALE_TRIO_COVERS_CAST`, `TALE_LENS_BRUSH`, and move the piece deeper (further from the

@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-035_A_BLIND_PASS_NEEDS_THE_GEOMETRY_GATES",
+  "category": "pipeline",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-papercraft-blind-test"],
+  "status": "active",
+  "defect_class": "TALE_PIECE_UNCHECKED_GEOMETRY",
+  "enforced_by_gate": "plan_tale.mjs (planAndProbe) and qa_paper_craft.mjs run runRecipes on the tale's own pieces: [PAPER_PART_DETACHED] [PAPER_RECIPE_SIZE] [PAPER_RECIPE_BUDGET] [PAPER_RECIPE_TOO_SIMILAR] [PAPER_RECIPE_NONDETERMINISTIC]; set dresser [TALE_FRAME_CLONES] counts copies seen from every shot",
+  "rule": "A blind tale that passes only the data and frame laws can still have floating parts, a wrong size or a house that is a copy of a library one, because the recipe geometry gates ran only on library recipes. Run the same geometry gates on every piece a tale owns inside the one plan_tale verdict, measure size_m and budget from the built piece instead of asking the author, and keep the set dresser from adding a copy that another shot already sees max_clones times.",
+  "qa_evidence": "2026-12-13: blind round 1 passed 3/3 without geometry gates, then failed PART_DETACHED / SIZE / TOO_SIMILAR once they were added (MK and SW example pieces too, now fixed); blind round 2 (Si Lancang, La Dana, Batu Batangkup) 3/3 PASS from code; qa_paper_craft PASS + self-test; qa_paper_tale all modes PASS; recipe PASS + self-test; tsc clean; suite 29/37, the 8 failures all missing cv2/scipy in this cloud.",
+  "gate_change": "src/lab/paperworld/taleProbe.ts (measureTalePieces, runRecipes in planAndProbe), src/lab/paperworld/craftProbe.ts, src/core/paperTaleDress.ts (clonesElsewhere), tales malin_kundang + sawerigading piece fixes, PAPERCRAFT_METHOD.md anchors and part numbers"
+}

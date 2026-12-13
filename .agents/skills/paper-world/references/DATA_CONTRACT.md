@@ -111,7 +111,7 @@ A tale owns its world; nothing comes from a library or another tale. Method and 
 |---|---|---|
 | `world.palette_why` | string | who, where, what hour, what feeling: the reasons for the colours |
 | `world.palette` | `{ role: "#rrggbb" }` | required roles `ground, ground_dark, lead, lead_dark, accent, ink, shadow, haze, sky`; any extra roles |
-| `world.pieces.<id>` | recipe | `kind`, `real_h` (m), `mats` (`tale:<role>` or `print:<motif>`), `parts` (primitives), `brief {real_h, features, source}` for buildings and boats, optional `stand` (`far` / `sky`), `tags` |
+| `world.pieces.<id>` | recipe | `kind`, `real_h` (m), `mats` (`tale:<role>` or `print:<motif>`), `parts` (primitives), `brief {real_h, features, source}` for buildings and boats, optional `stand: "sky"`, `tags`; `size_m` and `budget` are measured by `plan_tale` when left out |
 | `world.biomes.<id>` | biome | `label, ground, sea, sky, bands, allow, fill, tufts, creepers, horizon, ambience`; allow and fill name only this tale's pieces |
 
 Places in the tale point at their biome with `places.<place>.biome`; `set[]` and `scatter[]` name only
