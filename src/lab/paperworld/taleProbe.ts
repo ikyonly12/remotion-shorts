@@ -8,6 +8,9 @@ const clone = <T,>(t: T): T => JSON.parse(JSON.stringify(t));
 import { resolvePaperLook } from "../../core/paperWorld";
 import { CAST } from "../../core/paperCharacter";
 import { TALES } from "./tales";
+import { checkTaleCraft, probeCraft } from "../../core/paperCraftLaws";
+import { dressTale } from "../../core/paperTaleDress";
+import { RECIPES } from "../../core/paperRecipe";
 
 export function runTale(id: string) {
   const tale = TALES[id];
@@ -29,13 +32,32 @@ export function taleFrames(id: string) {
 /** plan a brief and run the full tale gates on it (data + framing probe), without registering it */
 export function planAndProbe(brief: TaleBrief, probe = true) {
   const { tale: raw, notes } = planTale(brief);
-  const tale = scaleTaleSet(resolvePaperLook(), raw);
+  const scaled = scaleTaleSet(resolvePaperLook(), raw);
+  // law 8: groups of the tale's own pieces where each lens looks (the dresser re-probes the built scene)
+  const own = Object.keys((scaled as TaleDoc & { world?: { pieces?: Record<string, unknown> } }).world?.pieces ?? {});
+  const probeScale = scaleTaleSet(resolvePaperLook(), { ...scaled, set: own.map((recipe) => ({ recipe, pos: [0, 0, 0] as [number, number, number] })) });
+  const scaleOf = (rid: string) => probeScale.set.find((s) => s.recipe === rid)?.scale ?? 1;
+  const dressed = own.length ? dressTale(resolvePaperLook(), scaled, scaleOf) : { tale: scaled, added: 0, rounds: 0, why: {} as Record<string, number> };
+  if (dressed.added) notes.push({ level: "info", msg: `dresser: ${dressed.added} set piece(s) of the tale's own world placed where the lenses look (${dressed.rounds} round(s))` });
+  // why the dresser's last round left slots empty (shot:reason = count): lens / cast / piece = no room there, hog = too big
+  // for that depth, clones = that piece is already 3x in view, behind_actor = hidden by a tale actor
+  if (Object.keys(dressed.why).length) notes.push({ level: "info", msg: `dresser left: ${Object.entries(dressed.why).map(([k, n]) => `${k}=${n}`).join(" ")}` });
+  const tale = dressed.tale;
   const data = checkTale(tale);
   if (!probe || data.some((i) => i.code === "TALE_SCHEMA" || i.code === "TALE_CAST_UNKNOWN")) return { tale, notes, data, framing: [] as ReturnType<typeof checkTale> };
+  // papercraft laws: the tale's own world (palette, pieces, biome) and the frame laws on the built scene
+  const others = Object.values(TALES).filter((x) => x.id !== tale.id);
+  data.push(...checkTaleCraft(tale, others));
   const world = createTaleWorld(resolvePaperLook(), tale);
   const { issues } = probeTale(world, tale);
+  const craft = data.some((i) => i.code === "TALE_WORLD_MISSING" || i.code === "TALE_PIECE_SCHEMA") ? [] : probeCraft(world, tale).issues;
   world.dispose();
-  return { tale, notes, data, framing: issues };
+  return { tale, notes, data, framing: [...issues, ...craft] };
+}
+/** the example a new author starts from: a registered tale's brief WITH its own world (the planner's input in full) */
+export function exampleBrief(t: TaleDoc): TaleBrief {
+  const b = briefOf(t), w = (t as TaleDoc & { world?: TaleBrief["world"] }).world;
+  return { ...b, id: t.id, ...(w ? { world: w } : {}), set: t.set.filter((s) => RECIPES.recipes[s.recipe]?.kind !== "sky").map((s) => ({ recipe: s.recipe, ...(s.sig ? { sig: s.sig } : {}), ...(s.myth ? { myth: s.myth } : {}) })) };
 }
 /** a brief rebuilt from a registered tale's story facts (who / where / words / mode), for the planner self-test */
 export function briefOf(t: TaleDoc): TaleBrief {
@@ -129,9 +151,8 @@ export function runTaleVariety(selfTest = false) {
     ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(a); mut(t); return { name, want, got: checkTale(t).map((i) => i.code) }; }),
     // Paket 2: biomes are complete data; a tale's buildings are its own people's
     ...Object.keys(TALE_WORLD.biomes).filter((k) => !k.startsWith("_")).map((k) => ({ name: `biome ${k} is complete`, want: "", got: checkBiome(k, TALE_WORLD.biomes[k]).map((i) => i.code) })),
-    { name: "a biome with a gap between its bands", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.bands[1].from = 3; return checkBiome("broken", b).map((i) => i.code); })() },
-    { name: "a biome fill in a zone that forbids it", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.fill.push({ ...b.fill[0], recipe: "pinisi" }); return checkBiome("broken", b).map((i) => i.code); })() },
-    { name: "a riverside tale planned on hutan_sungai is clean", want: "", got: (() => { const br = clone(briefOf(TALES.sawerigading)); for (const p of Object.values(br.places)) { p.biome = "hutan_sungai"; delete (p as { landmarks?: unknown }).landmarks; } br.set = br.set.filter((s) => s.recipe !== "pinisi" && s.recipe !== "awan").map((s) => ({ ...s, zone: undefined })); return checkTale(planTale(br).tale).map((i) => i.code); })() },
+    { name: "a biome with a gap between its bands", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes[Object.values(TALES.sawerigading.places)[0].biome]); b.bands[1].from = b.bands[0].to + 2; return checkBiome("broken", b).map((i) => i.code); })() },
+    { name: "a biome fill in a zone that forbids it", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes[Object.values(TALES.sawerigading.places)[0].biome]); const ship = TALE_WORLD.biomes[Object.values(TALES.sawerigading.places)[0].biome].allow.sea[0]; b.fill.push({ ...b.fill[0], recipe: ship }); return checkBiome("broken", b).map((i) => i.code); })() },
     // Paket 3: characters adapt to the tale (actions exist and act, curses are rows, costumes are the people's own, extras are villagers)
     ...([
       ["an action the plan lacks", "TALE_ACTION_UNKNOWN", (t: TaleDoc) => { t.shots[1].cast.find((c) => c.layer === "mid")!.action = "salto"; }],
@@ -148,7 +169,7 @@ export function runTaleVariety(selfTest = false) {
     { name: "a Javanese print on a Minang mother", want: "TALE_COSTUME_FOREIGN", got: (() => { const o = CAST.characters.mande.axes.costume.options[0].patch as { motif?: string | null }; const k = o.motif; o.motif = "parang_rusak"; try { return checkTale(TALES.malin_kundang).map((i) => i.code); } finally { o.motif = k; } })() },
     { name: "a planned storm acts by mood", want: "", got: (() => { const br = clone(briefOf(TALES.malin_kundang)); br.beats.forEach((b) => { delete b.actions; }); return checkTale(planTale(br).tale).map((i) => i.code); })() },
     { name: "one actor in front of the other's face (stills 49007657315 f353)", want: "TALE_CAST_COVERS_CAST", got: (() => { const t = clone(TALES.sawerigading); const c5 = t.shots.find((x) => x.id === 5)!.cast, sw = c5.find((c) => c.who === "sawerigading")!.pos; c5.find((c) => c.who === "tenriabeng")!.pos = [sw[0] + 0.94, 0, sw[2] + 1.51]; const w = createTaleWorld(resolvePaperLook(), t); try { return [...new Set(probeTale(w, t).issues.map((i) => i.code))]; } finally { w.dispose(); } })() },
-    { name: "a Minang house as a Bugis palace", want: "TALE_RECIPE_SUBSTITUTE", got: (() => { const t = clone(TALES.sawerigading); t.set.find((s) => s.recipe === "rumah_bola_bugis")!.recipe = "rumah_gadang"; return checkTale(t).map((i) => i.code); })() },
+    { name: "a Minang house as a Bugis palace", want: "TALE_RECIPE_SUBSTITUTE", got: (() => { const t = clone(TALES.sawerigading); t.set.find((s) => s.sig === "istana_luwu")!.recipe = "rumah_gadang"; return checkTale(t).map((i) => i.code); })() },
     // framing gates on a built world (R3 still failures, Paket 2): each broken form must fire
     ...([
       ["a storm with no reflector floor", "TALE_ACTOR_DARK", (t: TaleDoc) => { t.shots.forEach((x) => { if (x.mode !== "witness") x.mood = "badai"; }); }, () => { const k = TALE_WORLD.probe.floor_k; TALE_WORLD.probe.floor_k = 0; return () => { TALE_WORLD.probe.floor_k = k; }; }],

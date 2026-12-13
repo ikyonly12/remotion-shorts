@@ -14,7 +14,8 @@ import * as THREE from "three";
 import { buildCharacter } from "./paperCharacter";
 import { createPaperKit, type PaperLook } from "./paperWorld";
 import type { TaleCastCue, TaleDoc, TaleExtras, TaleMode, TaleShotIn } from "./paperTale";
-import { autoFrame, SOLVER, SOLVER_TRIO, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
+import { autoFrame, pieceRadius, SOLVER, SOLVER_TRIO, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
+import { registerTaleWorld, type TaleOwnWorld } from "./paperTaleOwn";
 import { REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 
 type V3 = [number, number, number];
@@ -22,6 +23,8 @@ export type TaleBrief = {
   id: string; title: string; region: string; fps?: number;
   /** the people whose tale it is (minang, bugis...): buildings, cast and costumes must be theirs */
   culture?: string;
+  /** the tale's own world (palette, pieces, biomes): set pieces and biomes are named from it, never from the library */
+  world?: TaleOwnWorld;
   /** villagers behind the action: { place, who: a role "extra" character, n, action? } */
   extras?: TaleExtras[];
   /** places: biome + shoreline + the sun's world azimuth (centre default: 400 m apart along x) */
@@ -58,6 +61,7 @@ const zoneRange = (place: TalePlace, zone: string): [number, number] | null => {
 /** Brief -> skeleton tale (cameras solved at load from each shot's frame intent). notes = what the author still owes. */
 export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] } {
   const notes: PlanNote[] = [];
+  registerTaleWorld(brief);
   const W = TALE_WORLD, S = SOLVER, fps = brief.fps ?? 30;
   const placeIds = Object.keys(brief.places);
   const places: Record<string, TalePlace> = {};
@@ -85,7 +89,10 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
     // a stage-zone piece stands behind the actors (deeper than the stage) so it never covers them; a backshore piece far behind the lens (seen by witness shots)
     const stageZ = stageOf(first).z, behindStage = Math.min(rg[1], stageZ - 2.5);
     const z = zone === "sea" ? rg[0] + 8 : zone === "waterline" ? fp.shore_z + 0.2 : stageZ >= rg[0] && behindStage > rg[0] ? (rg[0] + behindStage) / 2 : rg[0] < stageZ ? (rg[0] + rg[1]) / 2 : Math.max(rg[0] + 4, 20);
-    const x = it.x ?? (zone === "sea" ? side * 3 : side * (it.sig ? 3.6 + (k % 2) : 5.5 + (k % 3)));
+    let x = it.x ?? (zone === "sea" ? side * 3 : side * (it.sig ? 3.6 + (k % 2) : 5.5 + (k % 3)));
+    // never two pieces on one footprint: step outward (a hand x stays as written)
+    const rad = pieceRadius(it.recipe);
+    for (let n = 0; it.x === undefined && n < 12 && set.some((q) => Math.hypot(q.pos[0] - fp.centre[0] - x, q.pos[2] - z) < rad + pieceRadius(q.recipe) + 0.3); n++) x += (side || 1) * 1.2;
     set.push({ recipe: it.recipe, pos: [r2(fp.centre[0] + x), 0, r2(z)], ...(it.sig ? { sig: it.sig } : {}), ...(it.myth ? { myth: true } : {}) });
   }
   // actors: order of first appearance = left to right on every stage (nobody walks through anybody)
@@ -139,7 +146,7 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
   const tale: TaleDoc = {
     id: brief.id, title: brief.title, region: brief.region, fps,
     host: { trio: [...SOLVER_TRIO] }, places, set, cast: brief.cast, shots,
-    ...(brief.culture ? { culture: brief.culture } : {}), ...(brief.extras ? { extras: brief.extras } : {}),
+    ...(brief.culture ? { culture: brief.culture } : {}), ...(brief.extras ? { extras: brief.extras } : {}), ...(brief.world ? { world: brief.world } : {}),
   };
   return { tale, notes };
 }

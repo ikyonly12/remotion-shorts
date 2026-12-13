@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-034_A_TALE_OWNS_ITS_WORLD_NO_TEMPLATE",
+  "category": "set_design",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-tale-system"],
+  "status": "active",
+  "defect_class": "TALE_SET_FROM_TEMPLATE",
+  "enforced_by_gate": "qa_paper_craft.mjs: data laws [TALE_WORLD_MISSING] [TALE_PALETTE_MISSING] [TALE_PALETTE_COPIED] [TALE_GROUND_NOT_MUTED] [TALE_ACCENT_FLAT] [TALE_BUILDING_FLAT] [TALE_ROUND_NOT_CROSSED] [TALE_PIECE_FOREIGN_COLOUR] [TALE_LIBRARY_PIECE] [TALE_BIOME_BORROWED]; frame laws per shot [TALE_FRAME_SPARSE] [TALE_FRAME_CLONES] [TALE_FRAME_FOCUS]; anti-template scan [PAPER_TEMPLATE_IN_CODE]; --self-test 14 cases; also run inside plan_tale.mjs",
+  "rule": "A tale built from a shared library of buildings, biomes and colours reads like every other tale and its culture drifts. Each tale owns world {palette, pieces, biomes}: the palette is derived from the script (who, where, hour, feeling) and never copied (dE check against the example and other tales), every piece is built from paper primitives and coloured only by tale:<role>, each place stands on its own biome, and no tale or place name may appear in engine code. The papercraft laws are checked before any still, from data and from what the lens sees in the built scene (rays per shot, see-through atmosphere excluded or every shot reads falsely sparse). A sparse shot is filled by the planner's set dresser with the tale's own pieces, kept off lens paths and cast marks, because a piece near a lens path moves the solved camera and the trio.",
+  "qa_evidence": "2026-12-13: qa_paper_craft PASS 2 tales + self-test 14/14; qa_paper_tale PASS (main, --self-test, --solved, --cues); suite 29/37 with the 8 failures all missing cv2/scipy in this cloud; tsc clean; lint PASS; recipe PASS + self-test.",
+  "gate_change": "src/core/paperCraftLaws.ts, src/core/paperTaleOwn.ts, src/core/paperTaleDress.ts, src/core/paperRecipe.ts (deck, stairs, layers, vfold), src/lab/paperworld/craftProbe.ts, scripts/qa_paper_craft.mjs, config/paper_tale_world.json craft + dress, tales malin_kundang + sawerigading rebuilt"
+}

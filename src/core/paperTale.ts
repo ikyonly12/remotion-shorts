@@ -14,6 +14,7 @@ import { createAtmosphere, type Impact } from "./paperAtmos";
 import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCamera";
 import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
+import type { TaleOwnWorld } from "./paperTaleOwn";
 import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 import type { CueShot } from "./paperSound";
 import { pieceRadius, resolveTale, timeLines as timeLinesOf, type TaleFrameIntent } from "./paperTaleSolve";
@@ -74,6 +75,9 @@ export type TaleDoc = {
   /** villagers behind the action ([TALE_EXTRAS_*]) */
   extras?: TaleExtras[];
   shots: TaleShotIn[];
+  /** the tale's own world: palette from its script, pieces built from structure primitives, the biome of each place
+   * (src/core/paperTaleOwn.ts; .agents/skills/paper-world/references/PAPERCRAFT_METHOD.md) */
+  world?: TaleOwnWorld;
   /** lens blur on the tale stage (x look.dof.c_inf): the trio in front stays readable (Nicomeetssiren: hosts sharp;
    * a blurred front read as 63 % empty tiles on run 48966834046). default TALE_DOF_SCALE */
   dof_scale?: number;
@@ -198,7 +202,7 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
   t.shots.forEach((s, i) => {
     const f0 = TL.starts[i];
     const air = (MOODS.moods[s.mood] as { atmos?: Record<string, number> } | undefined)?.atmos ?? {};
-    if (air.smoke && !t.set.some((x) => x.recipe === "api_unggun")) add("TALE_AIR_MISFIT", `shot ${s.id}: mood "${s.mood}" fills the air with smoke curls but the set has no fire — FIX: a mood without smoke, or the fire the smoke comes from`, f0);
+    if (air.smoke && !t.set.some((x) => (RECIPES.recipes[x.recipe]?.tags ?? []).includes("fire"))) add("TALE_AIR_MISFIT", `shot ${s.id}: mood "${s.mood}" fills the air with smoke curls but the set has no fire — FIX: a mood without smoke, or the fire the smoke comes from`, f0);
     if (!MOODS.moods[s.mood]) add("TALE_SCHEMA", `shot ${s.id}: mood "${s.mood}" — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`, f0);
     if (!t.places[s.place]) add("TALE_SCHEMA", `shot ${s.id}: place "${s.place}" is not in places`, f0);
     const ids = s.cast.map((c) => c.who);

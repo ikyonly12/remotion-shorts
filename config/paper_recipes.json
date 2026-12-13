@@ -3384,6 +3384,7 @@
   },
   "api_unggun": {
    "kind": "fx",
+   "tags": ["fire"],
    "size_m": [
     1.4,
     1.5,

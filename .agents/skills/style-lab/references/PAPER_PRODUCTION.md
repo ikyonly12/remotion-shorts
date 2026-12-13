@@ -32,8 +32,9 @@ Write a brief JSON in your scratch folder. A brief carries **only** story facts.
 {
   "id": "<tale_id>", "title": "<Title>", "region": "<region key>", "culture": "<people>", "fps": 30,
   "extras": [ { "place": "<place>", "who": "warga_<people>", "n": 3 } ],
-  "places": { "<place>": { "biome": "<config biomes key>", "shore_z": -16, "sun_az_deg": 190 } },
+  "places": { "<place>": { "biome": "<world.biomes key>", "shore_z": -16, "sun_az_deg": 190 } },
   "cast": { "<actor>": { "card": "NAME TAG", "sub": "one line who they are" } },
+  "world": { "palette_why": "...", "palette": { "ground": "#......", "...": "..." }, "pieces": { "<xx_piece>": { "...": "..." } }, "biomes": { "<place biome>": { "...": "..." } } },
   "set": [ { "recipe": "<recipe>", "sig": "<signature>" }, { "recipe": "<recipe>", "sig": "<signature>", "myth": true } ],
   "beats": [
     { "mode": "kancil_narrates", "mood": "<mood>", "cast": ["<actor>"], "lines": [{ "who": "kancil", "text": "..." }] },
@@ -45,7 +46,7 @@ Write a brief JSON in your scratch folder. A brief carries **only** story facts.
 ```
 
 Rules that the gates enforce:
-- **Set:** at least 2 story signatures (`sig`), meaning objects only THIS tale has. Recipes come from `config/paper_recipes.json`; they are placed in a biome zone that allows them, at real size.
+- **Set:** at least 2 story signatures (`sig`), meaning objects only THIS tale has. Every recipe is one of the tale's own `world.pieces` (never a library recipe or another tale's piece), placed in a zone of the tale's own biome that allows it, at real size. The planner's set dresser fills shots the lens finds sparse.
 - **Lines:**
   - Words set the shot length. Each line takes `max(line_min_s, words × word_s)`, the shot lasts its last line plus `hold_s`, and the length is clamped to `min_s..max_s` (`config/paper_tale_world.json` → `timing`).
   - A line too long for the band fails `[TALE_LINE_UNFIT]`. Fix it by cutting words or splitting the line over two beats. Never speed the voice up.
@@ -66,24 +67,24 @@ To see a complete example brief, rebuild one from a registered tale:
 node scripts/plan_tale.mjs --brief-of <registered_tale_id>
 ```
 
-## 1b. When the library lacks the story's place or building
+## 1b. The tale's world: palette, pieces, biomes (papercraft method)
 
-Never borrow another people's building, never reuse the nearest biome "because it is close", never paint a landmark as anonymous dressing. Each of these is a gate.
+There is no shared library of buildings or biomes to pick from. Each tale owns its whole world in `world`
+(palette from the script, its own pieces from paper primitives, its own biomes), and the craft gates check the
+12 papercraft laws from data and geometry before any still. The full method, the primitives table and every
+gate are in `.agents/skills/paper-world/references/PAPERCRAFT_METHOD.md`. The parts that matter most here:
 
-**Culture.** Put `"culture": "<people>"` in the brief and the tale (bugis, minang, toraja, sasak...). An architecture recipe from another island family, or from another culture when both declare one, fails `[TALE_RECIPE_SUBSTITUTE]` (`config/paper_tale_world.json` → `region_family`). A Minang rumah gadang is never a Bugis palace.
+**Culture.** Put `"culture": "<people>"` in the brief and the tale (bugis, minang, toraja, sasak...). A building
+must be the people's own: research the real one (real height, roof form, stilts, stair, carvings) and write
+`brief { real_h, features, source }` on the piece, with a named part for each feature (`TALE_BUILDING_FLAT`,
+`PAPER_RECIPE_FEATURE_MISSING`). A Minang rumah gadang is never a Bugis palace.
 
-**Building brief (a new recipe).** When the story's building is not in `config/paper_recipes.json`:
-1. Research the real building first: its real height, what makes it THAT building (roof form, stilts, gable tiers, horns, stair, carvings).
-2. Write the recipe with `"culture"`, `"region"` and `"brief": { "real_h": <m>, "features": ["<named_part>", ...], "source": "<what you checked>" }`.
-3. Compose it from the **parts library** (`part_*` recipes: `part_tiang_panggung` undercroft, `part_atap_pelana` gable roof, `part_tangga` stair) with `{"op": "use", "recipe": "part_..."}` plus your own cards/boxes, and put `"name": "<feature>"` on the part that builds each brief feature. A new reusable piece (a gonjong horn roof, a tongkonan saddle roof) becomes a new `part_*` recipe, so the next LLM inherits it.
-4. Add `scale.real_h.<recipe>` in `config/paper_tale_world.json` and the recipe to the biome `allow` zone where it stands.
-5. `node scripts/qa_paper_recipe.mjs --only <recipe>` then the full run. Gates: `[PAPER_RECIPE_BRIEF_MISSING]` (no brief), `[PAPER_RECIPE_FEATURE_MISSING]` (a brief feature with no named part), `[PAPER_RECIPE_TOO_SIMILAR]` (silhouette fingerprint >= `fingerprint.similar_max` like another building or vessel: a copy under a new name), plus the usual budget/size/one-piece/deterministic gates. Example: `rumah_bola_bugis` (timpa laja tiers, tall kolong, front stair).
-
-**Biome brief (a new place type).** When no biome in `config/paper_tale_world.json` → `biomes` fits the story place (riverbank forest, highland terraces, mangrove, savanna):
-1. Copy the fields every biome must carry (`biome_required`): label; ground `base/wet/dry/grass/grass_dark/edge`; sea `near/far/foam` (a river or lake uses the same keys); sky `horizon/zenith`; `bands` (zones by distance from the water line, each starting where the last ends); `allow` per zone (+ `sea`); `fill` (recipes with a real height, only in zones that allow them); `tufts`; `creepers`; `horizon` rings (at least one `land: true`); `ambience`.
-2. Colours come from the region's real light, not from another biome.
-3. The place bed sound resolves from `config/paper_sound.json` `biome_ambience` (explicit entry, else the biome id's tokens); `node scripts/qa_paper_tale.mjs --cues` fails `[TALE_PLACE_BED_MISSING]` when nothing resolves.
-4. Gate: `[TALE_BIOME_INCOMPLETE]` (in `checkTale` and the self-test, every biome). Example: `hutan_sungai`.
+**Biomes.** Each place stands on a biome in `world.biomes`, with every field a biome carries (label; ground
+`base/wet/dry/grass/grass_dark/edge`; sea `near/far/foam`; sky `horizon/zenith`; `bands`; `allow`; `fill`;
+`tufts`; `creepers`; `horizon` rings with at least one `land: true`; `ambience`), coloured from the region's real
+light (`TALE_BIOME_INCOMPLETE`, `TALE_BIOME_BORROWED`). The place bed sound resolves from
+`config/paper_sound.json` `biome_ambience`; `node scripts/qa_paper_tale.mjs --cues` fails
+`[TALE_PLACE_BED_MISSING]` when nothing resolves.
 
 **Named landmarks.** A far landmark the story points at (an islet, a holy mountain, a ruined fort) goes in the place as `"landmarks": [{ "name": "<real name>", "why": "<its role in the story>", "kind": "island|headland|hills|mountains|treeline", "real_h": <m>, "real_dist": <m>, "jag": 0.2, "land": false, "az": [<deg>, <deg>] }]`. A ring without a name, or the retired `horizon_extra`, fails `[TALE_LANDMARK_UNNAMED]`.
 

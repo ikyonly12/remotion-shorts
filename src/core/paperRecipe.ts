@@ -32,6 +32,18 @@ export type Part = Tf & (
   | { op: "prism"; w: number; h: number; d: number; mat: string; skirt?: number }   // folded gable roof (two cards)
   | { op: "repeat"; n: number; along: "x" | "z" | "ring"; span?: number; radius?: number; jitter?: number; yaw?: boolean; part: Part }
   | { op: "use"; recipe: string }
+  // ---- papercraft structure primitives: a tale builds its own buildings / boats / props from these, sized by its
+  // own numbers and coloured by its own palette roles (no prepared asset carries a story's look)
+  /** platform on a post grid: slab w x d at height h on nx x nz posts (stilt house, pier, jetty, stage, bed) */
+  | { op: "deck"; w: number; d: number; h: number; posts?: [number, number]; post_r?: number; slab?: number; mat: string; post_mat?: string }
+  /** a run of treads from the ground (z = 0) up to `rise` over `run` metres along +z, on two stringers */
+  | { op: "stairs"; w: number; rise: number; run: number; steps: number; mat: string; stringer_mat?: string }
+  /** paper laid in depth: n copies of one silhouette, each `dz` further back, scaled by `grow`, cycling mats
+   * (stepped sails, layered hills, wave rows, foliage planes: papercraft law 3, depth from layers not from blur) */
+  | { op: "layers"; shape: Shape2D; n: number; dz: number; grow?: number; dy?: number; mats: string[]; thick?: number }
+  /** a card folded once along a vertical crease into a V: the fold catches light on one wing and shade on the
+   * other (papercraft law 1, a flat card has one value) — screens, walls, folded rocks, boat hull halves */
+  | { op: "vfold"; w: number; h: number; angle: number; mat: string; mat_b?: string }
 );
 export type Recipe = {
   kind: "architecture" | "vehicle" | "flora" | "rock" | "water" | "sky" | "fx" | "creature" | "prop" | "part";
@@ -47,10 +59,18 @@ export type Recipe = {
   mats: Record<string, string>;
   parts: Part[];
   note?: string;
+  /** a tale-owned piece (tale.json world.pieces): its real height in metres (scale) */
+  real_h?: number;
+  /** a tale-owned piece that may stand only on the horizon (far) or in the sky (sky) */
+  stand?: "far" | "sky";
+  /** behaviour tags the engine reads instead of recipe ids ("fire": a flame / smoke source) */
+  tags?: string[];
+  /** set by registerTaleWorld: the tale that owns this piece (tales may not use each other's pieces) */
+  _owner?: string;
 };
 export type RecipeDoc = { recipes: Record<string, Recipe>; thickness_m: number; curve_seg: number; brief_legacy?: string[]; fingerprint?: { bands: number; similar_max: number; kinds: string[] } };
 export const RECIPES = recipesJson as unknown as RecipeDoc;
-export const RECIPE_OPS = ["box", "card", "stack", "cyl", "dome", "prism", "repeat", "use"] as const;
+export const RECIPE_OPS = ["box", "card", "stack", "cyl", "dome", "prism", "repeat", "use", "deck", "stairs", "layers", "vfold"] as const;
 const DEG = Math.PI / 180;
 
 // ---------------------------------------------------------------- colours by reference
@@ -133,7 +153,7 @@ export function shapeOf(s: Shape2D, seed: number): THREE.Shape {
 }
 
 // ---------------------------------------------------------------- build
-type Ctx = { kit: PaperKit; region: RegionPal; seed: number; mats: Record<string, string>; T: number; seg: number; depth: number; id: string };
+type Ctx = { kit: PaperKit; region: RegionPal; seed: number; mats: Record<string, string>; T: number; seg: number; depth: number; id: string; doc: RecipeDoc };
 function material(ctx: Ctx, role: string): { color?: string; print?: THREE.Material } {
   const ref = ctx.mats[role];
   if (ref.startsWith("print:")) return { print: printFace(ctx.kit, ref.slice(6), { tile_m: 0.5 }) };
@@ -232,7 +252,57 @@ function buildPart(ctx: Ctx, p: Part, seed: number): THREE.Object3D {
       break;
     }
     case "use": {
-      g.add(buildRecipe(ctx.kit, p.recipe, { seed: seed + 11, region: ctx.region, depth: ctx.depth + 1 }));
+      g.add(buildRecipe(ctx.kit, p.recipe, { seed: seed + 11, region: ctx.region, depth: ctx.depth + 1 }, ctx.doc));
+      break;
+    }
+    case "deck": {
+      const [nx, nz] = p.posts ?? [3, 2], pr = p.post_r ?? Math.min(p.w, p.d) * 0.035, sl = p.slab ?? Math.max(T * 3, 0.12);
+      const pf = face(ctx, p.post_mat ?? p.mat);
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+        const x = nx === 1 ? 0 : (i / (nx - 1) - 0.5) * (p.w - pr * 4), z = nz === 1 ? 0 : (k / (nz - 1) - 0.5) * (p.d - pr * 4);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.1, p.h, 6), pf);
+        m.position.set(x, p.h / 2, z);
+        g.add(m);
+      }
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(p.w, sl, p.d), face(ctx, p.mat));
+      slab.position.y = p.h + sl / 2;
+      g.add(slab);
+      break;
+    }
+    case "stairs": {
+      const n = Math.max(1, Math.round(p.steps)), tr = p.run / n, ri = p.rise / n, f = face(ctx, p.mat);
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(p.w, Math.max(T * 2, ri * 0.25), tr * 1.05), f);
+        m.position.set(0, (i + 1) * ri, (i + 0.5) * tr);
+        g.add(m);
+      }
+      const L = Math.hypot(p.rise, p.run), sf = face(ctx, p.stringer_mat ?? p.mat);
+      for (const s of [-1, 1]) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(T * 3, Math.max(0.08, ri * 0.6), L), sf);
+        m.rotation.x = -Math.atan2(p.rise, p.run);
+        m.position.set(s * (p.w / 2), p.rise / 2, p.run / 2);
+        g.add(m);
+      }
+      break;
+    }
+    case "layers": {
+      for (let i = 0; i < p.n; i++) {
+        const k = Math.pow(p.grow ?? 1, i);
+        const m = card(ctx, shapeOf(p.shape, seed + i * 0.53), p.thick ?? T, p.mats[i % p.mats.length]);
+        m.scale.set(k, k, 1);
+        m.position.set(0, i * (p.dy ?? 0), -i * p.dz);
+        g.add(m);
+      }
+      break;
+    }
+    case "vfold": {
+      const half = p.angle * DEG / 2;
+      for (const s of [-1, 1]) {
+        const m = card(ctx, shapeOf({ poly: [[0, 0], [p.w / 2, 0], [p.w / 2, p.h], [0, p.h]] }, seed), T, s < 0 ? p.mat : (p.mat_b ?? p.mat));
+        m.scale.x = s;
+        m.rotation.y = s * (Math.PI / 2 - half);
+        g.add(m);
+      }
       break;
     }
   }
@@ -247,7 +317,7 @@ export function buildRecipe(kit: PaperKit, id: string, opts: { seed?: number; re
   const r = doc.recipes[id];
   if (!r) throw new Error(`[PAPER_RECIPE_SCHEMA] unknown recipe "${id}"`);
   if ((opts.depth ?? 0) > 4) throw new Error(`[PAPER_RECIPE_SCHEMA] recipe "${id}": use-nesting deeper than 4 (cycle?)`);
-  const ctx: Ctx = { kit, region: opts.region ?? {}, seed: opts.seed ?? 1, mats: r.mats, T: doc.thickness_m, seg: doc.curve_seg ?? 8, depth: opts.depth ?? 0, id };
+  const ctx: Ctx = { kit, region: opts.region ?? {}, seed: opts.seed ?? 1, mats: r.mats, T: doc.thickness_m, seg: doc.curve_seg ?? 8, depth: opts.depth ?? 0, id, doc };
   const g = new THREE.Group();
   g.name = `recipe:${id}`;
   r.parts.forEach((p, i) => g.add(buildPart(ctx, p, (opts.seed ?? 1) + i * 0.731)));
@@ -358,7 +428,11 @@ export function validateRecipes(doc: RecipeDoc, motifs: Record<string, unknown> 
       if (p.op === "dome") { if (!isNum(p.r)) bad(`${where}: dome r`); role(p.mat); }
       if (p.op === "prism") { if (![p.w, p.h, p.d].every(isNum)) bad(`${where}: prism w h d`); role(p.mat); }
       if (p.op === "repeat") { if (!isNum(p.n) || p.n < 1) bad(`${where}: repeat n >= 1`); if (!["x", "z", "ring"].includes(p.along)) bad(`${where}: along x | z | ring`); walk(p.part, `${where}.part`); }
-      if (p.op === "use") { if (!ids.has(p.recipe)) bad(`${where}: use "${p.recipe}" is not a recipe`); if (p.recipe === id) bad(`${where}: uses itself`); }
+      if (p.op === "use") { if (!ids.has(p.recipe)) bad(`${where}: use "${p.recipe}" is not a recipe`); if (p.recipe === id) bad(`${where}: uses itself`); else if (doc.recipes[p.recipe]?._owner && doc.recipes[p.recipe]._owner !== r._owner) bad(`${where}: uses "${p.recipe}", a piece of tale ${doc.recipes[p.recipe]._owner} — FIX: build this tale's own`); }
+      if (p.op === "deck") { if (![p.w, p.d, p.h].every(isNum) || p.w <= 0 || p.d <= 0 || p.h < 0) bad(`${where}: deck w d h`); role(p.mat); if (p.post_mat) role(p.post_mat); }
+      if (p.op === "stairs") { if (![p.w, p.rise, p.run, p.steps].every(isNum) || p.steps < 1) bad(`${where}: stairs w rise run steps>=1`); role(p.mat); if (p.stringer_mat) role(p.stringer_mat); }
+      if (p.op === "layers") { const e = shapeIssue(p.shape); if (e) bad(`${where}: ${e}`); if (!isNum(p.n) || p.n < 1 || !isNum(p.dz)) bad(`${where}: layers n>=1 dz`); (p.mats ?? []).forEach(role); if (!p.mats?.length) bad(`${where}: layers mats`); }
+      if (p.op === "vfold") { if (![p.w, p.h, p.angle].every(isNum) || p.angle <= 0 || p.angle >= 180) bad(`${where}: vfold w h angle (0..180)`); role(p.mat); if (p.mat_b) role(p.mat_b); }
     };
     if (!Array.isArray(r.parts) || !r.parts.length) bad("parts must be a non-empty list");
     else r.parts.forEach((p, i) => walk(p, `parts[${i}]`));

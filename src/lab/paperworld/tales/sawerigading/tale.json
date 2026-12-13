@@ -19,7 +19,7 @@
         0,
         0
       ],
-      "biome": "pesisir_sawah",
+      "biome": "pesisir_sawah_luwu",
       "shore_z": -18,
       "_sun": "Luwu lies on the Gulf of Bone, the sea to the east: the morning sun rises over the water (-z)",
       "sun_az_deg": 164
@@ -27,58 +27,58 @@
   },
   "set": [
     {
-      "recipe": "beringin",
+      "recipe": "sw_welenreng",
       "pos": [
         -6.5,
         0,
         -11.5
       ],
       "yaw": 0.4,
-      "scale": 1.6,
+      "scale": 1.53,
       "sig": "pohon_welenreng",
       "myth": true
     },
     {
-      "recipe": "rumah_bola_bugis",
+      "recipe": "sw_saoraja",
       "pos": [
         3.2,
         0,
         -11.5
       ],
       "yaw": -0.55,
-      "scale": 0.97,
-      "sig": "istana_luwu"
+      "sig": "istana_luwu",
+      "scale": 0.92
     },
     {
-      "recipe": "pinisi",
+      "recipe": "sw_wakka_welenreng",
       "pos": [
         -1.5,
         0,
         -54
       ],
       "yaw": 0.9,
-      "scale": 1.33,
-      "sig": "pinisi_welenreng"
+      "sig": "pinisi_welenreng",
+      "scale": 1.29
     },
     {
-      "recipe": "bambu",
+      "recipe": "sw_bambu",
       "pos": [
         6.5,
         0,
         -12
       ],
       "yaw": 0.2,
-      "scale": 1.65
+      "scale": 1.6
     },
     {
-      "recipe": "pisang",
+      "recipe": "sw_pisang",
       "pos": [
         -5.6,
         0,
         -8.5
       ],
       "yaw": 1.1,
-      "scale": 1.19
+      "scale": 1.38
     },
     {
       "recipe": "awan",
@@ -101,56 +101,121 @@
       "seed": 15
     },
     {
-      "recipe": "pisang",
+      "recipe": "sw_pisang",
       "pos": [
         5.6,
         0,
         -8
       ],
       "yaw": -0.8,
-      "scale": 1.19
+      "scale": 1.38
     },
     {
-      "recipe": "pisang",
+      "recipe": "sw_pisang",
       "pos": [
         1.8,
         0,
         -9.5
       ],
       "yaw": 0.4,
-      "scale": 1.19,
-      "seed": 71
+      "seed": 71,
+      "scale": 1.38
     },
     {
-      "recipe": "bambu",
+      "recipe": "sw_bambu",
       "pos": [
         -4.6,
         0,
         -11
       ],
-      "scale": 1.65,
-      "seed": 72
+      "seed": 72,
+      "scale": 1.6
     },
     {
-      "recipe": "bambu",
+      "recipe": "sw_bambu",
       "pos": [
         6.0,
         0,
         12.0
       ],
-      "scale": 1.65,
-      "seed": 85
+      "seed": 85,
+      "scale": 1.6
     },
     {
-      "recipe": "bambu",
+      "recipe": "sw_bambu",
       "pos": [
         -3.6,
         0,
         10
       ],
       "yaw": 2.6,
-      "scale": 1.65,
-      "seed": 87
+      "seed": 87,
+      "scale": 1.6
+    },
+    {
+      "recipe": "sw_dangau",
+      "pos": [
+        12.5,
+        0,
+        12.5
+      ],
+      "yaw": -2.4,
+      "scale": 1
+    },
+    {
+      "recipe": "sw_bambu",
+      "pos": [
+        9.5,
+        0,
+        9.0
+      ],
+      "yaw": 1.2,
+      "seed": 89,
+      "scale": 1.6
+    },
+    {
+      "recipe": "sw_dangau",
+      "pos": [
+        -0.6,
+        0,
+        16.5
+      ],
+      "yaw": 0.5,
+      "seed": 93,
+      "scale": 1.0
+    },
+    {
+      "recipe": "sw_bambu",
+      "pos": [
+        -2.4,
+        0,
+        14.0
+      ],
+      "yaw": -0.7,
+      "seed": 95,
+      "scale": 1.6
+    },
+    {
+      "recipe": "sw_lepa",
+      "pos": [
+        -0.8,
+        0,
+        -15.4
+      ],
+      "yaw": 1.3,
+      "seed": 97,
+      "scale": 1.0
+    },
+    {
+      "recipe": "sw_bambu",
+      "pos": [
+        1.6,
+        0,
+        15.0
+      ],
+      "yaw": 0.5,
+      "seed": 99,
+      "scale": 1.6
     }
   ],
   "cast": {
@@ -387,5 +452,1750 @@
       "n": 3,
       "action": "cheer"
     }
-  ]
+  ],
+  "world": {
+    "_doc": "this tale's own world (PAPERCRAFT_METHOD.md): palette derived from the script, pieces assembled from structure primitives, the biome of its place. Nothing here is shared with another tale.",
+    "palette_why": "Luwu on the Gulf of Bone at sunrise: a pale dry-grass ground and a teal sea; the lead is the magenta of Bugis lipa' sabbe silk the prince wears, with royal gold; his ship is cut from the Welenreng tree, so hull and tree share one wood; green sawah behind the village",
+    "palette": {
+      "ground": "#d9d6bd",
+      "ground_dark": "#a09d7c",
+      "ground_wet": "#b9b096",
+      "grass": "#a7b07a",
+      "grass_dark": "#7b8752",
+      "sawah": "#8ea456",
+      "dike": "#8c7a52",
+      "lead": "#8e3a6e",
+      "lead_dark": "#5a2346",
+      "accent": "#e0b23c",
+      "accent_2": "#2e6b5e",
+      "ink": "#221c26",
+      "shadow": "#3f4a63",
+      "haze": "#ece8d4",
+      "sky": "#b6d0da",
+      "sky_top": "#86b2c6",
+      "sea": "#3d8580",
+      "sea_far": "#7fb0aa",
+      "foam": "#f1ede0",
+      "leaf": "#5f8f4e",
+      "leaf_dark": "#3e6a3c",
+      "bamboo": "#a9a45a",
+      "trunk": "#6b4b33",
+      "trunk_dark": "#46301f",
+      "wood": "#9a6a45",
+      "wood_dark": "#563826",
+      "wall": "#d8b98c",
+      "roof": "#4e3b30",
+      "sail": "#ece0c4",
+      "stone": "#8c877c",
+      "stone_dark": "#5d5a54"
+    },
+    "pieces": {
+      "sw_welenreng": {
+        "kind": "flora",
+        "real_h": 22,
+        "size_m": [
+          8.8,
+          9.44,
+          8.8
+        ],
+        "budget": {
+          "tris": 2300,
+          "draws": 10
+        },
+        "mats": {
+          "trunk": "tale:trunk",
+          "trunk2": "tale:trunk_dark",
+          "leaf": "tale:leaf",
+          "leaf2": "tale:leaf_dark",
+          "bloom": "tale:accent"
+        },
+        "parts": [
+          {
+            "op": "cyl",
+            "r": [
+              0.55,
+              0.95
+            ],
+            "h": 5.6,
+            "seg": 10,
+            "mat": "trunk"
+          },
+          {
+            "op": "repeat",
+            "n": 6,
+            "along": "ring",
+            "radius": 0.85,
+            "part": {
+              "op": "vfold",
+              "w": 1.4,
+              "h": 1.9,
+              "angle": 70,
+              "mat": "trunk",
+              "mat_b": "trunk2"
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "ring",
+            "radius": 1.2,
+            "at": [
+              0,
+              4.6,
+              0
+            ],
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.18,
+                0.3
+              ],
+              "h": 2.4,
+              "rot": [
+                0,
+                0,
+                -38
+              ],
+              "mat": "trunk2"
+            }
+          },
+          {
+            "op": "dome",
+            "r": 3.4,
+            "seg": 12,
+            "squash": 0.75,
+            "at": [
+              0,
+              5.6,
+              0
+            ],
+            "mat": "leaf2"
+          },
+          {
+            "op": "repeat",
+            "n": 4,
+            "along": "ring",
+            "radius": 2.3,
+            "at": [
+              0,
+              5.9,
+              0
+            ],
+            "part": {
+              "op": "dome",
+              "r": 2.1,
+              "seg": 10,
+              "squash": 0.8,
+              "mat": "leaf"
+            }
+          },
+          {
+            "op": "dome",
+            "r": 2.4,
+            "seg": 10,
+            "squash": 0.85,
+            "at": [
+              0,
+              7.4,
+              0
+            ],
+            "mat": "leaf"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "puffs": {
+                "w": 8.6,
+                "h": 3.2,
+                "n": 5,
+                "jitter": 0.5
+              }
+            },
+            "mat": "leaf2",
+            "at": [
+              0,
+              6.0,
+              0
+            ],
+            "cross": 3
+          },
+          {
+            "op": "repeat",
+            "n": 9,
+            "along": "ring",
+            "radius": 3.0,
+            "jitter": 0.5,
+            "at": [
+              0,
+              6.6,
+              0
+            ],
+            "part": {
+              "op": "dome",
+              "r": 0.28,
+              "seg": 6,
+              "mat": "bloom"
+            }
+          }
+        ]
+      },
+      "sw_saoraja": {
+        "kind": "architecture",
+        "real_h": 10,
+        "size_m": [
+          7.66,
+          8.98,
+          10.69
+        ],
+        "budget": {
+          "tris": 1200,
+          "draws": 12
+        },
+        "mats": {
+          "floor": "tale:wood",
+          "post": "tale:wood_dark",
+          "wall": "tale:wall",
+          "roof": "tale:roof",
+          "gable": "tale:accent",
+          "gable2": "tale:lead",
+          "frame": "tale:accent_2",
+          "door": "tale:wood_dark",
+          "step": "tale:wood"
+        },
+        "parts": [
+          {
+            "op": "deck",
+            "w": 6.4,
+            "d": 8.0,
+            "h": 2.6,
+            "posts": [
+              4,
+              5
+            ],
+            "mat": "floor",
+            "post_mat": "post",
+            "name": "kolong_tinggi"
+          },
+          {
+            "op": "box",
+            "size": [
+              6.0,
+              2.6,
+              7.6
+            ],
+            "at": [
+              0,
+              2.75,
+              0
+            ],
+            "mat": "wall"
+          },
+          {
+            "op": "prism",
+            "w": 8.6,
+            "h": 2.7,
+            "d": 7.0,
+            "skirt": 0.4,
+            "at": [
+              0,
+              5.35,
+              0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "mat": "roof",
+            "name": "atap_pelana"
+          },
+          {
+            "op": "layers",
+            "shape": {
+              "poly": [
+                [
+                  -3.1,
+                  0
+                ],
+                [
+                  3.1,
+                  0
+                ],
+                [
+                  2.5,
+                  0.55
+                ],
+                [
+                  -2.5,
+                  0.55
+                ]
+              ]
+            },
+            "n": 5,
+            "dz": -0.03,
+            "dy": 0.55,
+            "grow": 0.8,
+            "mats": [
+              "gable",
+              "gable2"
+            ],
+            "at": [
+              0,
+              5.4,
+              3.86
+            ],
+            "name": "timpa_laja"
+          },
+          {
+            "op": "layers",
+            "shape": {
+              "poly": [
+                [
+                  -3.1,
+                  0
+                ],
+                [
+                  3.1,
+                  0
+                ],
+                [
+                  2.5,
+                  0.55
+                ],
+                [
+                  -2.5,
+                  0.55
+                ]
+              ]
+            },
+            "n": 5,
+            "dz": -0.03,
+            "dy": 0.55,
+            "grow": 0.8,
+            "mats": [
+              "gable",
+              "gable2"
+            ],
+            "at": [
+              0,
+              5.4,
+              -3.86
+            ],
+            "rot": [
+              0,
+              180,
+              0
+            ]
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -0.55,
+                  0
+                ],
+                [
+                  0.55,
+                  0
+                ],
+                [
+                  0.55,
+                  1.9
+                ],
+                [
+                  -0.55,
+                  1.9
+                ]
+              ]
+            },
+            "mat": "door",
+            "at": [
+              1.4,
+              2.8,
+              3.82
+            ],
+            "name": "pintu"
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "z",
+            "span": 4.8,
+            "part": {
+              "op": "card",
+              "shape": {
+                "poly": [
+                  [
+                    -0.45,
+                    0
+                  ],
+                  [
+                    0.45,
+                    0
+                  ],
+                  [
+                    0.45,
+                    1.0
+                  ],
+                  [
+                    -0.45,
+                    1.0
+                  ]
+                ]
+              },
+              "mat": "frame",
+              "at": [
+                3.02,
+                3.4,
+                0
+              ],
+              "rot": [
+                0,
+                90,
+                0
+              ]
+            },
+            "name": "jendela"
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "z",
+            "span": 4.8,
+            "part": {
+              "op": "card",
+              "shape": {
+                "poly": [
+                  [
+                    -0.45,
+                    0
+                  ],
+                  [
+                    0.45,
+                    0
+                  ],
+                  [
+                    0.45,
+                    1.0
+                  ],
+                  [
+                    -0.45,
+                    1.0
+                  ]
+                ]
+              },
+              "mat": "frame",
+              "at": [
+                -3.02,
+                3.4,
+                0
+              ],
+              "rot": [
+                0,
+                90,
+                0
+              ]
+            }
+          },
+          {
+            "op": "stairs",
+            "w": 1.2,
+            "rise": 2.7,
+            "run": 2.4,
+            "steps": 7,
+            "mat": "step",
+            "stringer_mat": "post",
+            "at": [
+              1.4,
+              0,
+              6.3
+            ],
+            "rot": [
+              0,
+              180,
+              0
+            ],
+            "name": "tangga_depan"
+          },
+          {
+            "op": "vfold",
+            "w": 0.9,
+            "h": 0.9,
+            "angle": 60,
+            "mat": "gable",
+            "at": [
+              0,
+              8.0,
+              4.2
+            ]
+          },
+          {
+            "op": "vfold",
+            "w": 0.9,
+            "h": 0.9,
+            "angle": 60,
+            "mat": "gable",
+            "at": [
+              0,
+              8.0,
+              -4.2
+            ],
+            "rot": [
+              0,
+              180,
+              0
+            ]
+          }
+        ],
+        "brief": {
+          "real_h": 10,
+          "features": [
+            "kolong_tinggi",
+            "atap_pelana",
+            "timpa_laja",
+            "tangga_depan",
+            "jendela",
+            "pintu"
+          ],
+          "source": "the script: the palace of Luwu where the prince and his twin grew up; a Bugis saoraja, timpa laja tiers count the rank, both gable ends, windows on both sides"
+        }
+      },
+      "sw_wakka_welenreng": {
+        "kind": "vehicle",
+        "real_h": 26,
+        "size_m": [
+          14.6,
+          12.8,
+          3.1
+        ],
+        "budget": {
+          "tris": 450,
+          "draws": 12
+        },
+        "mats": {
+          "hull": "tale:trunk",
+          "band": "tale:accent",
+          "mast": "tale:trunk_dark",
+          "sail": "tale:sail",
+          "sail_b": "tale:lead",
+          "cabin": "tale:roof",
+          "silk": "print:lipa_sabbe"
+        },
+        "parts": [
+          {
+            "op": "card",
+            "shape": {
+              "path": [
+                [
+                  "M",
+                  -7.2,
+                  3.4
+                ],
+                [
+                  "Q",
+                  -6.4,
+                  0.6,
+                  -3.6,
+                  0
+                ],
+                [
+                  "L",
+                  3.6,
+                  0
+                ],
+                [
+                  "Q",
+                  6.4,
+                  0.6,
+                  7.4,
+                  3.8
+                ],
+                [
+                  "L",
+                  6.6,
+                  2.2
+                ],
+                [
+                  "L",
+                  -6.4,
+                  2.0
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            },
+            "mat": "hull",
+            "thick": 3.0,
+            "name": "lambung_welenreng"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "path": [
+                [
+                  "M",
+                  -7.0,
+                  3.3
+                ],
+                [
+                  "Q",
+                  -6.2,
+                  2.3,
+                  -5.4,
+                  2.05
+                ],
+                [
+                  "L",
+                  -6.0,
+                  2.4
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            },
+            "mat": "band",
+            "thick": 3.1,
+            "name": "ukiran_haluan"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -6.2,
+                  1.9
+                ],
+                [
+                  6.4,
+                  2.1
+                ],
+                [
+                  6.4,
+                  2.4
+                ],
+                [
+                  -6.2,
+                  2.2
+                ]
+              ]
+            },
+            "mat": "band",
+            "thick": 3.1
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -5.8,
+                  1.3
+                ],
+                [
+                  5.9,
+                  1.4
+                ],
+                [
+                  5.9,
+                  1.6
+                ],
+                [
+                  -5.8,
+                  1.5
+                ]
+              ]
+            },
+            "mat": "silk",
+            "thick": 3.05
+          },
+          {
+            "op": "box",
+            "size": [
+              2.6,
+              1.3,
+              2.4
+            ],
+            "at": [
+              -3.8,
+              2.1,
+              0
+            ],
+            "mat": "cabin"
+          },
+          {
+            "op": "cyl",
+            "r": [
+              0.08,
+              0.14
+            ],
+            "h": 10.2,
+            "at": [
+              -0.8,
+              2.1,
+              0.7
+            ],
+            "rot": [
+              -6,
+              0,
+              0
+            ],
+            "mat": "mast",
+            "name": "tiang_kembar"
+          },
+          {
+            "op": "cyl",
+            "r": [
+              0.08,
+              0.14
+            ],
+            "h": 10.2,
+            "at": [
+              -0.8,
+              2.1,
+              -0.7
+            ],
+            "rot": [
+              6,
+              0,
+              0
+            ],
+            "mat": "mast"
+          },
+          {
+            "op": "cyl",
+            "r": [
+              0.07,
+              0.12
+            ],
+            "h": 8.0,
+            "at": [
+              3.4,
+              2.1,
+              0
+            ],
+            "mat": "mast"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  4.2,
+                  0.6
+                ],
+                [
+                  5.0,
+                  6.6
+                ],
+                [
+                  0.8,
+                  6.0
+                ]
+              ]
+            },
+            "mat": "sail",
+            "at": [
+              -2.8,
+              4.4,
+              0.25
+            ],
+            "name": "layar_tanja"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  4.2,
+                  0.6
+                ],
+                [
+                  4.4,
+                  1.0
+                ],
+                [
+                  0.2,
+                  0.4
+                ]
+              ]
+            },
+            "mat": "sail_b",
+            "at": [
+              -2.8,
+              7.2,
+              0.3
+            ]
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  3.0,
+                  0.4
+                ],
+                [
+                  3.6,
+                  5.0
+                ],
+                [
+                  0.6,
+                  4.6
+                ]
+              ]
+            },
+            "mat": "sail",
+            "at": [
+              2.2,
+              3.6,
+              0.25
+            ]
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1.4,
+                  0.2
+                ],
+                [
+                  1.2,
+                  0.7
+                ],
+                [
+                  0,
+                  0.5
+                ]
+              ]
+            },
+            "mat": "sail_b",
+            "at": [
+              -0.8,
+              12.1,
+              0
+            ]
+          }
+        ],
+        "brief": {
+          "real_h": 26,
+          "features": [
+            "lambung_welenreng",
+            "ukiran_haluan",
+            "tiang_kembar",
+            "layar_tanja"
+          ],
+          "source": "the script: Sawerigading fells the giant Welenreng tree and its wood becomes the ship that carries him to We Cudai; tanja sails, carved prow"
+        }
+      },
+      "sw_bambu": {
+        "kind": "flora",
+        "real_h": 12,
+        "size_m": [
+          5.5,
+          7.87,
+          5.54
+        ],
+        "budget": {
+          "tris": 2500,
+          "draws": 9
+        },
+        "mats": {
+          "culm": "tale:bamboo",
+          "node": "tale:wood_dark",
+          "leaf": "tale:leaf_dark",
+          "leaf2": "tale:leaf"
+        },
+        "parts": [
+          {
+            "op": "repeat",
+            "n": 7,
+            "along": "ring",
+            "radius": 0.35,
+            "jitter": 0.2,
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.06,
+                0.09
+              ],
+              "h": 7.0,
+              "seg": 6,
+              "rot": [
+                0,
+                0,
+                9
+              ],
+              "mat": "culm"
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 4,
+            "along": "ring",
+            "radius": 0.38,
+            "at": [
+              0,
+              2.6,
+              0
+            ],
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.1,
+                0.1
+              ],
+              "h": 0.08,
+              "mat": "node"
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 10,
+            "along": "ring",
+            "radius": 0.7,
+            "jitter": 0.3,
+            "at": [
+              0,
+              6.2,
+              0
+            ],
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 2.0,
+                  "w": 0.28,
+                  "bend": 0.6
+                }
+              },
+              "mat": "leaf",
+              "rot": [
+                0,
+                90,
+                -70
+              ],
+              "cross": 2
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 6,
+            "along": "ring",
+            "radius": 0.4,
+            "at": [
+              0,
+              6.8,
+              0
+            ],
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 1.4,
+                  "w": 0.22,
+                  "bend": 0.3
+                }
+              },
+              "mat": "leaf2",
+              "rot": [
+                0,
+                90,
+                -30
+              ]
+            }
+          }
+        ]
+      },
+      "sw_pisang": {
+        "kind": "flora",
+        "real_h": 4,
+        "size_m": [
+          3.79,
+          3.27,
+          3.77
+        ],
+        "budget": {
+          "tris": 1450,
+          "draws": 9
+        },
+        "mats": {
+          "stem": "tale:grass_dark",
+          "leaf": "tale:leaf",
+          "leaf2": "tale:leaf_dark",
+          "heart": "tale:lead_dark"
+        },
+        "parts": [
+          {
+            "op": "cyl",
+            "r": [
+              0.13,
+              0.17
+            ],
+            "h": 2.0,
+            "seg": 8,
+            "mat": "stem"
+          },
+          {
+            "op": "repeat",
+            "n": 7,
+            "along": "ring",
+            "radius": 0.1,
+            "jitter": 0.2,
+            "at": [
+              0,
+              1.9,
+              0
+            ],
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 1.9,
+                  "w": 0.55,
+                  "bend": 0.5
+                }
+              },
+              "mat": "leaf",
+              "rot": [
+                0,
+                90,
+                -55
+              ],
+              "cross": 2
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "ring",
+            "radius": 0.1,
+            "at": [
+              0,
+              2.0,
+              0
+            ],
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 1.4,
+                  "w": 0.45,
+                  "bend": 0.2
+                }
+              },
+              "mat": "leaf2",
+              "rot": [
+                0,
+                90,
+                -18
+              ]
+            }
+          },
+          {
+            "op": "dome",
+            "r": 0.16,
+            "seg": 8,
+            "squash": 1.6,
+            "at": [
+              0.35,
+              1.5,
+              0
+            ],
+            "mat": "heart"
+          }
+        ]
+      },
+      "sw_padi": {
+        "kind": "flora",
+        "real_h": 1.0,
+        "size_m": [
+          0.6,
+          0.62,
+          0.66
+        ],
+        "budget": {
+          "tris": 1200,
+          "draws": 8
+        },
+        "mats": {
+          "blade": "tale:sawah",
+          "blade2": "tale:grass",
+          "grain": "tale:accent"
+        },
+        "parts": [
+          {
+            "op": "repeat",
+            "n": 5,
+            "along": "ring",
+            "radius": 0.2,
+            "jitter": 0.3,
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 0.62,
+                  "w": 0.07,
+                  "bend": 0.15
+                }
+              },
+              "mat": "blade",
+              "cross": 2
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "ring",
+            "radius": 0.12,
+            "part": {
+              "op": "card",
+              "shape": {
+                "leaf": {
+                  "len": 0.5,
+                  "w": 0.06,
+                  "bend": 0.25
+                }
+              },
+              "mat": "blade2",
+              "rot": [
+                0,
+                0,
+                12
+              ]
+            }
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "ring",
+            "radius": 0.18,
+            "at": [
+              0,
+              0.5,
+              0
+            ],
+            "part": {
+              "op": "dome",
+              "r": 0.05,
+              "seg": 5,
+              "squash": 1.8,
+              "mat": "grain"
+            }
+          }
+        ]
+      },
+      "sw_karang": {
+        "kind": "rock",
+        "real_h": 1.2,
+        "size_m": [
+          1.62,
+          0.87,
+          1.11
+        ],
+        "budget": {
+          "tris": 350,
+          "draws": 8
+        },
+        "mats": {
+          "a": "tale:stone",
+          "b": "tale:stone_dark",
+          "moss": "tale:leaf"
+        },
+        "parts": [
+          {
+            "op": "stack",
+            "shape": {
+              "ring": {
+                "r": 0.85,
+                "n": 8,
+                "wobble": 0.3,
+                "k": 2
+              }
+            },
+            "layers": 3,
+            "step": 0.26,
+            "shrink": 0.2,
+            "mats": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "vfold",
+            "w": 0.9,
+            "h": 0.8,
+            "angle": 100,
+            "mat": "b",
+            "mat_b": "a",
+            "at": [
+              -0.3,
+              0,
+              0.2
+            ],
+            "rot": [
+              0,
+              -40,
+              6
+            ]
+          },
+          {
+            "op": "repeat",
+            "n": 3,
+            "along": "ring",
+            "radius": 0.5,
+            "at": [
+              0,
+              0.5,
+              0
+            ],
+            "part": {
+              "op": "dome",
+              "r": 0.14,
+              "seg": 6,
+              "squash": 0.5,
+              "mat": "moss"
+            }
+          }
+        ]
+      },
+      "sw_lepa": {
+        "kind": "vehicle",
+        "real_h": 1.2,
+        "size_m": [
+          4.8,
+          1.16,
+          3.2
+        ],
+        "budget": {
+          "tris": 450,
+          "draws": 9
+        },
+        "mats": {
+          "hull": "tale:wood",
+          "band": "tale:lead",
+          "beam": "tale:wood_dark",
+          "float": "tale:bamboo"
+        },
+        "parts": [
+          {
+            "op": "card",
+            "shape": {
+              "path": [
+                [
+                  "M",
+                  -2.4,
+                  0.6
+                ],
+                [
+                  "Q",
+                  -1.8,
+                  0,
+                  -1.0,
+                  0
+                ],
+                [
+                  "L",
+                  1.0,
+                  0
+                ],
+                [
+                  "Q",
+                  1.8,
+                  0,
+                  2.4,
+                  0.6
+                ],
+                [
+                  "L",
+                  2.2,
+                  0.55
+                ],
+                [
+                  "L",
+                  -2.2,
+                  0.55
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            },
+            "mat": "hull",
+            "thick": 0.8,
+            "name": "lambung"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -2.1,
+                  0.45
+                ],
+                [
+                  2.1,
+                  0.45
+                ],
+                [
+                  2.1,
+                  0.58
+                ],
+                [
+                  -2.1,
+                  0.58
+                ]
+              ]
+            },
+            "mat": "band",
+            "thick": 0.85
+          },
+          {
+            "op": "repeat",
+            "n": 2,
+            "along": "x",
+            "span": 2.0,
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.03,
+                0.03
+              ],
+              "h": 3.2,
+              "center": true,
+              "at": [
+                0,
+                0.6,
+                0
+              ],
+              "rot": [
+                90,
+                0,
+                0
+              ],
+              "mat": "beam"
+            },
+            "name": "cadik"
+          },
+          {
+            "op": "repeat",
+            "n": 2,
+            "along": "z",
+            "span": 3.0,
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.07,
+                0.07
+              ],
+              "h": 3.4,
+              "center": true,
+              "at": [
+                0,
+                0.25,
+                0
+              ],
+              "rot": [
+                0,
+                0,
+                90
+              ],
+              "mat": "float"
+            }
+          },
+          {
+            "op": "cyl",
+            "r": [
+              0.03,
+              0.03
+            ],
+            "h": 2.0,
+            "center": true,
+            "at": [
+              0.6,
+              0.7,
+              0.2
+            ],
+            "rot": [
+              60,
+              0,
+              -30
+            ],
+            "mat": "beam",
+            "name": "dayung"
+          }
+        ],
+        "brief": {
+          "real_h": 1.2,
+          "features": [
+            "lambung",
+            "cadik",
+            "dayung"
+          ],
+          "source": "the script: fishermen of Luwu cheer the prince off; small outrigger canoes on the beach"
+        }
+      },
+      "sw_dangau": {
+        "kind": "architecture",
+        "real_h": 4.2,
+        "mats": {
+          "floor": "tale:bamboo",
+          "post": "tale:wood_dark",
+          "wall": "tale:wall",
+          "roof": "tale:roof",
+          "ridge": "tale:lead",
+          "step": "tale:wood"
+        },
+        "parts": [
+          {
+            "op": "deck",
+            "w": 2.6,
+            "d": 2.4,
+            "h": 1.3,
+            "posts": [
+              2,
+              2
+            ],
+            "mat": "floor",
+            "post_mat": "post",
+            "name": "kolong"
+          },
+          {
+            "op": "box",
+            "size": [
+              2.4,
+              0.7,
+              0.06
+            ],
+            "at": [
+              0,
+              1.75,
+              -1.15
+            ],
+            "mat": "wall",
+            "name": "dinding_separuh"
+          },
+          {
+            "op": "box",
+            "size": [
+              0.06,
+              0.7,
+              2.2
+            ],
+            "at": [
+              -1.2,
+              1.75,
+              0
+            ],
+            "mat": "wall"
+          },
+          {
+            "op": "repeat",
+            "n": 2,
+            "along": "x",
+            "span": 2.3,
+            "part": {
+              "op": "cyl",
+              "r": [
+                0.05,
+                0.05
+              ],
+              "h": 1.6,
+              "at": [
+                0,
+                1.4,
+                1.1
+              ],
+              "mat": "post"
+            }
+          },
+          {
+            "op": "prism",
+            "w": 3.4,
+            "h": 1.3,
+            "d": 3.0,
+            "skirt": 0.25,
+            "at": [
+              0,
+              3.0,
+              0
+            ],
+            "mat": "roof",
+            "name": "atap_rumbia"
+          },
+          {
+            "op": "box",
+            "size": [
+              3.5,
+              0.12,
+              0.12
+            ],
+            "at": [
+              0,
+              4.3,
+              0
+            ],
+            "mat": "ridge"
+          },
+          {
+            "op": "stairs",
+            "w": 0.6,
+            "rise": 1.3,
+            "run": 1.0,
+            "steps": 4,
+            "mat": "step",
+            "stringer_mat": "post",
+            "at": [
+              0.6,
+              0,
+              2.2
+            ],
+            "rot": [
+              0,
+              180,
+              0
+            ],
+            "name": "tangga"
+          }
+        ],
+        "brief": {
+          "real_h": 4.2,
+          "features": [
+            "kolong",
+            "dinding_separuh",
+            "atap_rumbia",
+            "tangga"
+          ],
+          "source": "the script: the prince grew up between the palace and the rice fields of Luwu; a small Bugis field hut on stilts where farmers rest and guard the ripening padi"
+        },
+        "size_m": [
+          3.5,
+          4.48,
+          3.98
+        ],
+        "budget": {
+          "tris": 450,
+          "draws": 11
+        }
+      }
+    },
+    "biomes": {
+      "pesisir_sawah_luwu": {
+        "label": "pesisir Teluk Bone di Luwu: pantai sempit, kampung panggung, sawah hijau di belakang",
+        "ground": {
+          "base": "tale:grass",
+          "wet": "tale:ground_wet",
+          "dry": "tale:ground",
+          "grass": "tale:grass",
+          "grass_dark": "tale:grass_dark",
+          "sawah": "tale:sawah",
+          "dike": "tale:dike",
+          "edge": "tale:ground_dark"
+        },
+        "sea": {
+          "near": "tale:sea",
+          "far": "tale:sea_far",
+          "foam": "tale:foam"
+        },
+        "sky": {
+          "horizon": "tale:haze",
+          "zenith": "tale:sky_top"
+        },
+        "bands": [
+          {
+            "zone": "waterline",
+            "from": -1.0,
+            "to": 1.4,
+            "ground": "wet"
+          },
+          {
+            "zone": "beach",
+            "from": 1.4,
+            "to": 4.5,
+            "ground": "dry"
+          },
+          {
+            "zone": "village",
+            "from": 4.5,
+            "to": 17,
+            "ground": "grass"
+          },
+          {
+            "zone": "sawah",
+            "from": 17,
+            "to": 70,
+            "ground": "sawah"
+          }
+        ],
+        "allow": {
+          "sea": [
+            "sw_wakka_welenreng",
+            "sw_lepa"
+          ],
+          "waterline": [
+            "sw_lepa",
+            "sw_karang"
+          ],
+          "beach": [
+            "sw_lepa",
+            "sw_karang",
+            "sw_pisang"
+          ],
+          "village": [
+            "sw_pisang",
+            "sw_bambu",
+            "sw_welenreng",
+            "sw_saoraja",
+            "sw_karang"
+          ],
+          "sawah": [
+            "sw_padi",
+            "sw_bambu",
+            "sw_dangau"
+          ]
+        },
+        "fill": [
+          {
+            "recipe": "sw_pisang",
+            "zone": "village",
+            "per_100m2": 0.5,
+            "real": [
+              0.75,
+              1.0
+            ],
+            "r": 1.8,
+            "motion": "sway"
+          },
+          {
+            "recipe": "sw_bambu",
+            "zone": "village",
+            "per_100m2": 0.2,
+            "real": [
+              0.75,
+              1.0
+            ],
+            "r": 2.0,
+            "motion": "sway"
+          },
+          {
+            "recipe": "sw_padi",
+            "zone": "sawah",
+            "per_100m2": 4.0,
+            "real": [
+              0.8,
+              1.1
+            ],
+            "r": 0.4,
+            "motion": "sway"
+          },
+          {
+            "recipe": "sw_karang",
+            "zone": "waterline",
+            "per_100m2": 0.4,
+            "real": [
+              0.7,
+              1.3
+            ],
+            "r": 1.2
+          },
+          {
+            "recipe": "sw_lepa",
+            "zone": "beach",
+            "per_100m2": 0.12,
+            "real": [
+              0.85,
+              1.0
+            ],
+            "r": 2.6
+          }
+        ],
+        "tufts": {
+          "zones": [
+            "village",
+            "beach"
+          ],
+          "per_m2": {
+            "village": 3.5,
+            "beach": 0.2
+          },
+          "h": [
+            0.14,
+            0.34
+          ],
+          "blades": 4,
+          "width": 0.09
+        },
+        "horizon": [
+          {
+            "kind": "treeline",
+            "real_h": 18,
+            "real_dist": 450,
+            "jag": 0.5,
+            "land": true
+          },
+          {
+            "kind": "hills",
+            "real_h": 600,
+            "real_dist": 8000,
+            "jag": 0.3,
+            "land": true
+          },
+          {
+            "kind": "mountains",
+            "real_h": 3000,
+            "real_dist": 45000,
+            "jag": 0.4,
+            "land": true
+          },
+          {
+            "kind": "headland",
+            "real_h": 200,
+            "real_dist": 9000,
+            "jag": 0.3,
+            "land": false,
+            "az": [
+              150,
+              200
+            ]
+          }
+        ],
+        "ambience": {
+          "gulls": 3,
+          "foam": true,
+          "sway": 1.0,
+          "dragonflies": 4
+        },
+        "creepers": {
+          "zones": [
+            "beach",
+            "village"
+          ],
+          "per_m2": {
+            "beach": 0.5,
+            "village": 0.5
+          },
+          "leaf": "tale:leaf",
+          "leaf_dark": "tale:leaf_dark"
+        }
+      }
+    }
+  }
 }

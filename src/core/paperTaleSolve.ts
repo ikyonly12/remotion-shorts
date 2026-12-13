@@ -11,6 +11,7 @@ import * as THREE from "three";
 import type { ResolvedTale, TaleCastCue, TaleDoc, TaleLine, TaleMode, TaleShot, TaleShotIn } from "./paperTale";
 import { TALE_WORLD } from "./paperTaleWorld";
 import recipesJson from "../../config/paper_recipes.json";
+import { registerTaleWorld } from "./paperTaleOwn";
 
 const FOOT = (recipesJson as unknown as { recipes: Record<string, { size_m?: number[] }> }).recipes;
 
@@ -174,6 +175,7 @@ const cache = new WeakMap<object, ResolvedTale>();
 export function resolveTale(t: TaleDoc): ResolvedTale {
   const hit = cache.get(t);
   if (hit) return hit;
+  registerTaleWorld(t);
   const shots: TaleShot[] = [];
   OBST = (t.set ?? []).filter((p) => p.pos[1] < 3 && !TALE_WORLD.scale.far_only.includes(p.recipe)).map((p) => {
     const sz = FOOT[p.recipe]?.size_m ?? [1, 1, 1];

@@ -115,7 +115,7 @@ export function checkTaleWorld(places: Record<string, TalePlace>, set: TaleSetPi
   const add = (code: string, msg: string) => out.push({ code, msg });
   const place = Object.values(places)[0];
   const b = place && W.biomes[place.biome];
-  if (!place || !b) { add("TALE_BIOME_UNKNOWN", `place biome "${place?.biome}" is not in config/paper_tale_world.json — FIX: one of ${Object.keys(W.biomes).join(", ")}, or a new biome row`); return out; }
+  if (!place || !b) { add("TALE_BIOME_UNKNOWN", `place biome "${place?.biome}" is not a biome of this tale — FIX: build it in tale.json world.biomes (ground, sea, sky, bands, allow, fill, horizon: biome_required)`); return out; }
   for (const id of new Set(Object.values(places).map((p) => p.biome))) out.push(...checkBiome(id, W.biomes[id], W));
   for (const [pid, p] of Object.entries(places)) {
     if ((p as { horizon_extra?: unknown }).horizon_extra) add("TALE_LANDMARK_UNNAMED", `place ${pid}: horizon_extra is retired — FIX: landmarks [{name, why, kind, real_h, real_dist, az}] (the story names it, so name it)`);

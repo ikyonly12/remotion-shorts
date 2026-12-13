@@ -8,7 +8,8 @@
  *   and every gate is clean.
  * Usage:
  *   node scripts/plan_tale.mjs --brief <brief.json> [--write] [--out <tale.json>] [--no-probe]
- *   node scripts/plan_tale.mjs --brief-of <registered tale id>     print a brief rebuilt from a registered tale (example)
+ *   node scripts/plan_tale.mjs --brief-of <registered tale id>     print a brief rebuilt from a registered tale, its own world included (example)
+ *   The papercraft laws run too (checkTaleCraft + probeCraft: own world, palette, frame density / focus).
  * After --write: register the tale in src/lab/paperworld/tales/index.ts, then node scripts/qa_paper_tale.mjs --tale <id>.
  * Exit 1 on any gate issue ([PLAN_TALE FAIL]).
  */
@@ -25,7 +26,7 @@ const mod = await loadBundledPaperModule("src/lab/paperworld/taleProbe.ts", {
 if (arg("--brief-of")) {
   const t = mod.TALES[arg("--brief-of")];
   if (!t) { console.error(`[PLAN_TALE] unknown tale "${arg("--brief-of")}" — one of ${Object.keys(mod.TALES).join(", ")}`); process.exit(1); }
-  console.log(JSON.stringify(mod.briefOf(t), null, 2));
+  console.log(JSON.stringify(mod.exampleBrief(t), null, 2));
   process.exit(0);
 }
 const briefPath = arg("--brief");

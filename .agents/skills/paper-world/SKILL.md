@@ -7,7 +7,7 @@ description: >-
   to make a video. Any model can follow it: files + commands only.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   cross_llm_portable: "true"
   scope: "production of paper-world journeys from data (the process of developing the style itself is skill style-lab)"
 ---
@@ -71,6 +71,14 @@ do not move the camera. Only shots in the landing set and the tale frame the cam
 A `[PAPER_JOURNEY_SCHEMA]` line means the sheet is missing a block or names a word that does not exist: compare
 with `references/DATA_CONTRACT.md` and the vocabulary.
 
+## Tales: build the world from the script (papercraft method)
+
+A tale (tier C) is built from its own script, never from a template set. Read `references/PAPERCRAFT_METHOD.md`
+before writing a tale brief: you derive the palette from the script, build every building, boat, tree and prop
+from paper primitives (`box`, `card`, `stack`, `cyl`, `dome`, `prism`, `deck`, `stairs`, `layers`, `vfold`), give
+each place its own biome, and run `node scripts/plan_tale.mjs --brief <brief>` until every craft and tale gate
+passes. The 12 laws there each have a gate that reads data and geometry; no still is needed to judge them.
+
 ## What the gates check (so you can write it right the first time)
 
 | area | codes | the usual fix |
@@ -94,6 +102,7 @@ user asked, and do not register compositions in `src/Root.tsx` (it is shared and
 
 ## Files
 
-- `references/DATA_CONTRACT.md`: every field of the beat sheet, its type, meaning and limits.
+- `references/DATA_CONTRACT.md`: every field of the beat sheet and of a tale's `world`, its type, meaning and limits.
+- `references/PAPERCRAFT_METHOD.md`: how a tale's palette, pieces and biomes are built from its script, the 12 laws and their gates.
 - `src/lab/paperworld/scene_journey.json`: the working example (Jawa to Malin Kundang, 23 s, 6 beats).
 - `docs/style_lab/paperworld/travel/MASTER_PLAN.md`: why each gate exists (finding ids like A5, I7, K7).

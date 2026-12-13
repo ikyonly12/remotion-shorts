@@ -70,6 +70,7 @@ Ditulis oleh Claude (Opus 5.5), 2026-12-13. Untuk agent mana pun (claude, muse, 
 | Paket 2 (12-12) | Dunia adaptif: kedua tale diframe solver; gate lensa tertutup tanaman/bangunan (per-mesh), aktor gelap (+ reflektor), semua membelakangi lensa; biome sebagai data lengkap + `hutan_sungai`; building brief + pustaka `part_*` + `rumah_bola_bugis`; gate budaya bangunan; landmark bernama; cue sheet tale dari biome. | `0c1a190`, lesson L-CLA-032 |
 | Paket 3 (12-13) | Karakter adaptif: 6 aksi baru (kneel_pray, kneel_plead, refuse, weep, sembah, arms_open); gate aksi tak dikenal + akting datar; transformasi sebagai data (batu/emas/kayu/garam/menjadi); budaya + kostum per keluarga motif (Mande & Sawerigading diperbaiki); figuran `warga_minang`/`warga_bugis`; planner menyimpan culture + extras + akting per mood. | `86a06aa`, still run 49007657315 |
 | Paket 3 ronde 2 (12-13) | Lihat §7: hasil verdict still dan perbaikan. | (lihat §7) |
+| Papercraft (12-13) | Tanpa template: tiap tale punya `world {palette, pieces, biomes}` sendiri (`paperTaleOwn.ts`); primitif `deck/stairs/layers/vfold`; 12 hukum papercraft jadi gate pra-render dari data + geometri (`paperCraftLaws.ts`, `qa_paper_craft.mjs`, uji-diri 14/14); gate anti-template (nama tale di kode = gagal); penata set otomatis di `plan_tale` (`paperTaleDress.ts`); MK + SW dibangun ulang; SKILL `references/PAPERCRAFT_METHOD.md`; audit `PAPERCRAFT_AUDIT.md`. | (lihat comms/claude.md) |
 
 ## 5. Alur produksi dongeng baru (ringkas; detail di PAPER_PRODUCTION.md)
 
@@ -158,6 +159,8 @@ Gate setelah ronde 3: qa_paper_tale PASS (2 tale, 4 open debt), --self-test PASS
 Sisa setelah 6516972: adegan pembuka studio ep 1, ketebalan garis tinta/detail, still untuk dinilai iky (render di komputernya), narasi (ditunda iky).
 
 ## 8. Sisa pekerjaan (urut nilai tertinggi)
+
+-1. (Papercraft, 12-13) Penata set masih best-effort: di brief contoh SW dua shot tersisa `TALE_FRAME_SPARSE` (3 benda, kurang 1) bila dressing tale.json dibuang; penulis menambah entri `set` dengan `zone/side/x`. `TALE_CAST_COVERS_CAST` f429 di brief contoh MK sudah ada sebelum papercraft (planner). 8 gate python suite gagal di cloud ini karena cv2/scipy tidak terpasang (lingkungan, bukan kode). Tale lama yang berdiri di biome config sudah dipindah; biome config sekarang kosong (`_doc`).
 
 0. (Ronde 3) Bridge otomatis untuk pembalikan witness ↔ tale (menutup `TALE_MOVE_EMPTY` + Mande f194), planner keepClear set piece di garis lensa → aktor (menutup `TALE_SET_COVERS_CAST`), lalu hapus dari `probe.open_codes` dan ambil still board P23 (perlu izin user untuk jalur render: user melarang render GitHub Actions sejak 2026-12-11 kecuali sekali).
 

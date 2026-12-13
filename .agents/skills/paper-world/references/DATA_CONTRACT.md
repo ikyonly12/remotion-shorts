@@ -102,6 +102,21 @@ inside the landing set (`duration_s` .. `duration_s + land_s`), held 1.6-4.5 s. 
 A tale shot may be no longer than one fixture shot (fixture C: 2 s each). Fixture C is a generic village (the
 vocabulary lists its shots with place and mood); shot 5 (`gerbang`, the gate) suits the step into the tale.
 
+## A tale's `world` (tale.json and the tale brief)
+
+A tale owns its world; nothing comes from a library or another tale. Method and laws:
+`references/PAPERCRAFT_METHOD.md`.
+
+| field | type | meaning |
+|---|---|---|
+| `world.palette_why` | string | who, where, what hour, what feeling: the reasons for the colours |
+| `world.palette` | `{ role: "#rrggbb" }` | required roles `ground, ground_dark, lead, lead_dark, accent, ink, shadow, haze, sky`; any extra roles |
+| `world.pieces.<id>` | recipe | `kind`, `real_h` (m), `mats` (`tale:<role>` or `print:<motif>`), `parts` (primitives), `brief {real_h, features, source}` for buildings and boats, optional `stand` (`far` / `sky`), `tags` |
+| `world.biomes.<id>` | biome | `label, ground, sea, sky, bands, allow, fill, tufts, creepers, horizon, ambience`; allow and fill name only this tale's pieces |
+
+Places in the tale point at their biome with `places.<place>.biome`; `set[]` and `scatter[]` name only
+`world.pieces` ids. Piece ids carry the tale's short prefix so two tales never clash.
+
 ## Reading the gate output
 
 - `title card up A/B frames, min width W`: of the B frames the banner stands, A have all four corners in the safe

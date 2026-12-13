@@ -12,7 +12,10 @@
     "scripts/qa_paper_tale.mjs",
     "scripts/qa_paper_suite.mjs",
     ".agents/skills/paper-world/**",
-    "docs/style_lab/paperworld/**"
+    "docs/style_lab/paperworld/**",
+    "scripts/plan_tale.mjs",
+    "scripts/qa_paper_sound.py",
+    ".agents/skills/style-lab/references/PAPER_PRODUCTION.md"
   ],
   "since": "2026-12-13T12:32:43Z",
   "expires": "2026-12-14T00:32:43Z",

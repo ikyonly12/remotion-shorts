@@ -271,12 +271,14 @@ def tales_main() -> int:
     tw = json.loads((REPO / "config/paper_tale_world.json").read_text(encoding="utf-8"))
     mp = json.loads((REPO / "config/paper_map.json").read_text(encoding="utf-8"))
     tales = load_tales()
-    f, wanted = check_tales(SCORE, PALETTE, mp, MOODS, tw.get("biomes", {}), tales)
+    # biomes are tale-owned (tale.json world.biomes); the config keeps none
+    biomes = {**tw.get("biomes", {}), **{k: v for _, d in tales for k, v in (d.get("world") or {}).get("biomes", {}).items()}}
+    f, wanted = check_tales(SCORE, PALETTE, mp, MOODS, biomes, tales)
     for w in wanted:
         print(f"[PAPER_SOUND_WANTED] {w}")
     for x in f:
         print(f"[{x['code']}] {x['where']}: {x['what']} — FIX: {x['fix']}")
-    nb = len([b for b in tw.get("biomes", {}) if not b.startswith("_")])
+    nb = len([b for b in biomes if not b.startswith("_")])
     print(f"[PAPER SOUND TALES {'FAIL' if f else 'PASS'}] {len(mp['regions'])} regions, {len(mp['pins'])} pins, {len(tales)} tale file(s), {len(MOODS)} moods, {nb} biome(s); {len(wanted)} wanted sound(s), no download made")
     return 1 if f else 0
 

@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 21:30 WIB — paper world papercraft method: each tale owns its world, craft laws as pre-render gates
+
+This commit. BREAKING for tale authors: a tale needs `world {palette, pieces, biomes}`; set/scatter/biome entries may
+name only its own pieces; config/paper_tale_world.json biomes is empty (each tale owns its biomes). New:
+src/core/paperTaleOwn.ts (registerTaleWorld: tale pieces, palette, biomes, real_h), paperCraftLaws.ts (12 papercraft
+laws: data + per-shot lens probes + anti-template code scan), paperTaleDress.ts (plan_tale set dresser),
+paperRecipe.ts ops deck/stairs/layers/vfold, scripts/qa_paper_craft.mjs (+ suite tasks paper_craft, paper_tale and
+their self-tests), plan_tale --brief-of prints the full example brief incl. world. Tales malin_kundang and
+sawerigading rebuilt with their own pieces and biomes. SKILL: .agents/skills/paper-world/references/PAPERCRAFT_METHOD.md,
+DATA_CONTRACT world block, PAPER_PRODUCTION §1/1b rewritten. Lock paper-papercraft (claimed 2e8e463, extended).
+Lesson L-CLA-034. Verification: qa_paper_craft PASS + self-test 14/14; qa_paper_tale PASS (main, self-test, solved,
+cues); recipe PASS + self-test; lint PASS; tsc clean; suite 29/37, the 8 failures are missing cv2/scipy in this cloud.
+Left: blind test (3 new tales from the SKILL only); HANDOFF §8 item -1.
+
 ## 2026-12-13 18:45 WIB — paper ronde 3b: reversal bridge, PaperLabTale + PaperEpisode, colour script gate
 
 Commits b5b25ef + this one. src/core/paperTale.ts (flow.reversal implicit occluder bridge; taleGrade gain; taleColorSpread + data gate TALE_COLOR_SCRIPT_FLAT), paperTaleWorld.ts, config/paper_tale_world.json (color_script, flow.reversal, open_codes []), paperJourney.ts (planEpisode), JourneyLab.tsx (episode prop, paperTaleFrames), src/Root.tsx (PaperLabTale, PaperEpisode; Root edit approved by iky in chat 2026-12-13 "Boleh edit"), sawerigading tale.json shot 5 marks, taleProbe self-test cases. Verification: qa_paper_tale main/--self-test/--solved PASS (both tales 0 issues), qa_paper_journey PASS, tsc clean, suite 14/17 (3 fails = missing python scipy/cv2 in this cloud, unrelated). No render. Left: studio ep 1 scene, ink line/detail, still render route, ElevenLabs (iky later). HANDOFF §7 Ronde 3b.

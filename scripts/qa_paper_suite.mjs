@@ -39,6 +39,10 @@ const tasks = [
   // phase 6: the cast (config/paper_characters.json) — every variant x acting action framed T0 close-up: face toward
   // camera, printed face legible, joints moving, no loose parts; an unpicked cast is PENDING, not a failure.
   { name: "paper_character", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", ...(wantQuality ? ["--all-actions"] : [])] },
+  // papercraft (2026-12-13): every tale on its own world (pieces, palette, biome), the frame laws on the built scene and
+  // the anti-template scan of engine code; the tale gates (scale, staging, lens, occlusion) beside it. Code only, no render.
+  { name: "paper_craft", cmd: process.execPath, args: ["scripts/qa_paper_craft.mjs"] },
+  { name: "paper_tale", cmd: process.execPath, args: ["scripts/qa_paper_tale.mjs"] },
 ];
 
 if (!wantQuick) {
@@ -61,6 +65,8 @@ if (wantSelfTests) {
     { name: "paper_print_selftest", cmd: process.execPath, args: ["scripts/qa_paper_print.mjs", "--self-test"] },
     { name: "paper_chunks_selftest", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs", "--self-test"] },
     { name: "paper_recipe_selftest", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs", "--self-test"] },
+    { name: "paper_craft_selftest", cmd: process.execPath, args: ["scripts/qa_paper_craft.mjs", "--self-test"] },
+    { name: "paper_tale_selftest", cmd: process.execPath, args: ["scripts/qa_paper_tale.mjs", "--self-test"] },
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
     { name: "paper_light_selftest", cmd: process.execPath, args: ["scripts/qa_paper_light.mjs", "--self-test"] },
     { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
