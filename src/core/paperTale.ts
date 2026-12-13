@@ -447,10 +447,16 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   // centred on the boundary; moods ease across it, the cast walks from one shot's mark to the next
   const nS = tale.shots.length, FL = TALE_WORLD.flow;
   // a move's length grows with how far the lens turns and travels (a 180 deg swing to the trio needs more than a nudge)
+  // a lens reversal between the tale and the watching trio (witness <-> tale, swing >= flow.reversal.min_deg) gets an implicit
+  // bridge (flow.reversal.kind, a paper card sweeping the lens): the even swing sweeps bare ground (still 49012078030
+  // f412, [TALE_MOVE_EMPTY]) and any lens pull on top of it whips (TALE_CAMERA_CUT, tried 5x 2026-12-13)
+  const autoBk: (typeof TALE_WORLD.bridges.kinds[string] | undefined)[] = [];
   const HBs = tale.shots.slice(0, -1).map((s, i) => {
     const n = tale.shots[i + 1], da = new THREE.Vector3(...s.camera.to.look).sub(new THREE.Vector3(...s.camera.to.pos)).setY(0).normalize(), db = new THREE.Vector3(...n.camera.from.look).sub(new THREE.Vector3(...n.camera.from.pos)).setY(0).normalize();
     const ang = THREE.MathUtils.radToDeg(da.angleTo(db)), dist = new THREE.Vector3(...s.camera.to.pos).distanceTo(new THREE.Vector3(...n.camera.from.pos));
-    const bk = n.bridge ? TALE_WORLD.bridges.kinds[n.bridge.kind] : undefined;
+    const RV = FL.reversal, flip = (s.mode === "witness") !== (n.mode === "witness");
+    autoBk[i] = !n.bridge && RV && flip && ang >= RV.min_deg ? TALE_WORLD.bridges.kinds[RV.kind] : undefined;
+    const bk = n.bridge ? TALE_WORLD.bridges.kinds[n.bridge.kind] : autoBk[i];
     // the cast walks mark to mark across the move on a smoothstep (peak speed 1.5x the mean): long enough that nobody
     // outruns teleport_m per frame (a solved trio re-forms around every lens, so its walk can outgrow the lens move)
     const walk = Math.max(0, ...s.cast.map((c) => { const m = n.cast.find((x) => x.who === c.who); return m ? new THREE.Vector3(...c.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; }));
@@ -486,7 +492,7 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
     }
     return null;
   };
-  const bridgeOf = (i: number) => { const b = tale.shots[i + 1]?.bridge; return b ? TALE_WORLD.bridges.kinds[b.kind] : undefined; };
+  const bridgeOf = (i: number) => { const b = tale.shots[i + 1]?.bridge; return b ? TALE_WORLD.bridges.kinds[b.kind] : autoBk[i]; };
   const trioAt = (i: number) => {
     const fr = tale.shots[i].cast.filter((c) => TALE_HOST_TRIO.includes(c.who));
     return fr.length ? fr.reduce((v, c) => v.add(new THREE.Vector3(c.pos[0], c.pos[1] + 0.6, c.pos[2])), new THREE.Vector3()).multiplyScalar(1 / fr.length) : null;

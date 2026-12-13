@@ -324,9 +324,9 @@
         {
           "who": "sawerigading",
           "pos": [
-            -0.54,
+            -1.14,
             0,
-            -8.51
+            -7.51
           ],
           "yaw": 2.1,
           "layer": "mid",
@@ -340,9 +340,9 @@
         {
           "who": "tenriabeng",
           "pos": [
-            0.7,
+            0.1,
             0,
-            -8.6
+            -7.6
           ],
           "yaw": 2.6,
           "action": "wave",
