@@ -1,5 +1,5 @@
 {
- "_doc": "Timun Mas board visual (user 2026-12-13: frame board dulu, video setelah ACC). PaperLabJourney, frames journey 45,135,216,397,472,474,548,623.",
+ "_doc": "Timun Mas board visual (user 2026-12-13: frame board dulu, video setelah ACC). PaperLabJourney, frames journey 45,135,216,397,472,474,548,623. travel.from explicit [110.4,-5.4] (real last_pos) because TravelLab Inner defaults fixture ws.",
  "frames": [
   45,
   135,
@@ -20,7 +20,10 @@
      "world_state": "config/paper_world_state.json",
      "opening": "studio",
      "travel": {
-      "from": "@world_state",
+      "from": [
+       110.4,
+       -5.4
+      ],
       "to": "timun_mas",
       "duration_s": 12,
       "land_s": 5,
@@ -43,7 +46,10 @@
        "id": 1,
        "kind": "travel",
        "place": "map",
-       "from": "@world_state",
+       "from": [
+        110.4,
+        -5.4
+       ],
        "to": "timun_mas"
       },
       {
