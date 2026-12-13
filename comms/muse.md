@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 22:54 WIB — Timun Mas frame board visual
+
+- HEAD at writing: `758210d`
+
+- commits: 87ed718 sweep, 758210d explicit Java Sea start
+- files: docs/style_lab/paperworld/sweeps/timun_mas_board.json
+- locks: claimed+releasing paper-timun-mas-board
+- verification: qa_paper_journey PASS; --quality 2 blocking PAPER_DEPTH_LAYERS+PAPER_FAR_EMPTY reveal map (known, user-override board); cloud lab-stills run 49130092324 success 8 frames scale0.5; media gate local fail cv2 missing
+- handoff: contact sheet workspace viral-kampung/timun-mas-board/contact-sheet.jpg; NO full video, NO real voice, waiting user ACC
+
 ## 2026-12-13 21:44 WIB — Timun Mas paper episode: tale + journey board, no full render
 
 - HEAD at writing: `084b370`
