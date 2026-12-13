@@ -1,0 +1,291 @@
+{
+ "_doc": "Timun Mas board visual (user 2026-12-13: frame board dulu, video setelah ACC). PaperLabJourney, frames journey 45,135,216,397,472,474,548,623.",
+ "frames": [
+  45,
+  135,
+  216,
+  397,
+  472,
+  474,
+  548,
+  623
+ ],
+ "variants": [
+  {
+   "id": "timun_mas",
+   "props": {
+    "journey": {
+     "_doc": "Paper-world JOURNEY Timun Mas: pesawat kertas dari Jawa Tengah ke ladang tepi hutan Timun Mas, kartu judul di set pendaratan, lalu masuk tale Timun Mas (dunia sendiri dari primitif kertas, brief out/muse/timun-mas/brief.json).",
+     "fps": 30,
+     "world_state": "config/paper_world_state.json",
+     "opening": "studio",
+     "travel": {
+      "from": "@world_state",
+      "to": "timun_mas",
+      "duration_s": 12,
+      "land_s": 5,
+      "reveal": "auto",
+      "mood_from": "hangat_kampung",
+      "mood_keys": [
+       {
+        "t": 3.0,
+        "mood": "bahaya"
+       },
+       {
+        "t": "ta_cut",
+        "mood": "tenang_pagi"
+       }
+      ],
+      "seed": 12
+     },
+     "shots": [
+      {
+       "id": 1,
+       "kind": "travel",
+       "place": "map",
+       "from": "@world_state",
+       "to": "timun_mas"
+      },
+      {
+       "id": 2,
+       "kind": "land",
+       "place": "timun_mas",
+       "transition": "land"
+      }
+     ],
+     "probes": [
+      {
+       "probe": "J1_depart",
+       "t": 1.5
+      },
+      {
+       "probe": "J2_bahaya",
+       "t": 4.5
+      },
+      {
+       "probe": "J3_ladang",
+       "t": 10.0
+      },
+      {
+       "probe": "J4_turun",
+       "t": 13.2
+      },
+      {
+       "probe": "J5_title",
+       "t": 15.8
+      }
+     ],
+     "title_card": {
+      "text": "Timun Mas",
+      "sub": "Jawa Tengah",
+      "t": [
+       14.6,
+       17.0
+      ]
+     },
+     "beats": [
+      {
+       "id": "b1",
+       "role": "depart",
+       "event": "pesawat kertas lepas landas menuju ladang Timun Mas",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Pesawat kertas melintasi Laut Jawa.",
+         "emotion": "neutral_narration"
+        }
+       ],
+       "shots": [
+        {
+         "id": "1",
+         "t": [
+          0,
+          3
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b2",
+       "role": "danger",
+       "event": "awan gelap dan bayangan buto menghadang di depan",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Awan gelap menghadang di depan.",
+         "emotion": "tense"
+        }
+       ],
+       "shots": [
+        {
+         "id": "2",
+         "t": [
+          3,
+          6
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b3",
+       "role": "climax",
+       "event": "ladang timun tepi hutan terbuka di bawah pesawat",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Ladang timun terbuka di bawah.",
+         "emotion": "excited"
+        }
+       ],
+       "shots": [
+        {
+         "id": "3",
+         "t": [
+          6,
+          8.4
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        },
+        {
+         "id": "4",
+         "t": [
+          8.4,
+          12
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle",
+         "transition": "cloud_sweep"
+        }
+       ]
+      },
+      {
+       "id": "b4",
+       "role": "arrive",
+       "event": "pesawat turun rendah dan mendarat di tepi ladang",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Mereka turun di tepi hutan.",
+         "emotion": "calm"
+        }
+       ],
+       "shots": [
+        {
+         "id": "5",
+         "t": [
+          12,
+          14.5
+         ],
+         "tier": "B",
+         "angle": "low",
+         "size": "medium",
+         "move": "follow",
+         "anchor": "center",
+         "place": "timun_mas",
+         "subject": "vehicle",
+         "transition": "cloud_sweep"
+        }
+       ]
+      },
+      {
+       "id": "b5",
+       "event": "banner kertas berdiri: Timun Mas, Jawa Tengah",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Selamat datang di ladang Timun Mas.",
+         "emotion": "elder_wise"
+        }
+       ],
+       "shots": [
+        {
+         "id": "6",
+         "t": [
+          14.5,
+          17
+         ],
+         "tier": "B",
+         "angle": "low",
+         "size": "medium",
+         "move": "follow",
+         "anchor": "center",
+         "place": "timun_mas",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b6",
+       "role": "resolve",
+       "event": "Buto Ijo menagih janji di ladang, dongeng dimulai",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Dongeng pun dimulai.",
+         "emotion": "elder_wise"
+        }
+       ],
+       "shots": [
+        {
+         "id": "7",
+         "t": [
+          17,
+          19.5
+         ],
+         "tier": "C",
+         "size": "medium",
+         "move": "push_in",
+         "anchor": "center",
+         "place": "ladang_tepi_hutan",
+         "subject": "landscape",
+         "transition": "title_card"
+        },
+        {
+         "id": "8",
+         "t": [
+          19.5,
+          22
+         ],
+         "tier": "C",
+         "size": "close",
+         "move": "push_in",
+         "anchor": "center",
+         "place": "ladang_tepi_hutan",
+         "subject": "landscape"
+        }
+       ]
+      }
+     ],
+     "tale": {
+      "fixture": "tale:timun_mas",
+      "shots": {
+       "7": 1,
+       "8": 2
+      }
+     }
+    }
+   }
+  }
+ ]
+}
