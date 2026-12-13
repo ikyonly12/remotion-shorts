@@ -4,7 +4,10 @@
  "world_state": "config/paper_world_state.json",
  "opening": "studio",
  "travel": {
-  "from": "110.4,-5.4",
+  "from": [
+   110.4,
+   -5.4
+  ],
   "to": "timun_mas",
   "duration_s": 4.5,
   "land_s": 2.5,
