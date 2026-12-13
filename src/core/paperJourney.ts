@@ -15,7 +15,7 @@ import sceneC from "../lab/paperworld/scene_c.json";
 import mapJson from "../../config/paper_map.json";
 import worldStateFixture from "../lab/paperworld/world_state_fixture.json";
 import { TALES } from "../lab/paperworld/tales";
-import { taleTimeline } from "./paperTale";
+import { lineSpan, taleTimeline, timeLines } from "./paperTale";
 
 export const JOURNEY = journeyJson;
 export type JourneyBands = typeof journeyJson;
@@ -113,6 +113,31 @@ export function planJourney(j: JourneyScene, b: JourneyBands = JOURNEY): Journey
   const subtitles = chunkWords(words.map((w) => ({ word: w.word, s: w.s, e: w.e, speaker: w.speaker })), S.max_words, S.max_chars)
     .map((c) => ({ text: c.words.map((w) => w.word).join(" "), s: c.start, e: c.end, speaker: c.words[0].speaker ?? "" }));
   return { fps, frames: ex.frames, runtimeS: ex.frames / fps, ex, travelScene, segments, words, subtitles };
+}
+
+/** The episode path (T-A -> T-B -> the WHOLE tale): the journey plan, with the last tale segment carried on to the
+ * tale's own end, so the episode plays the full oner instead of the journey fixture's tale glimpse. Only a "tale:<id>"
+ * oner can be carried on; a legacy fixture keeps the journey's windows. The opening (studio / depart) is the sheet's. */
+export function planEpisode(j: JourneyScene, b: JourneyBands = JOURNEY): JourneyPlan & { taleFrames: number } {
+  const p = planJourney(j, b), fx = talePlayable(j.tale?.fixture ?? "");
+  const last = [...p.segments].reverse().find((s) => s.kind === "tale");
+  if (!fx?.oner || !last || last.kind !== "tale") return { ...p, taleFrames: 0 };
+  const left = Math.max(0, Math.round((fx.total - last.fixtureF0) * (p.fps / fx.fps)));
+  const seg = { ...last, f1: last.f0 + left };
+  const segments = p.segments.map((s) => (s === last ? seg : s));
+  const frames = Math.max(p.frames, seg.f1);
+  // the tale's own lines join the subtitles / voice words on the episode clock (journey words stop where the tale starts)
+  const t = TALES[(j.tale?.fixture ?? "").slice(5)], tl = taleTimeline(t), ep0 = seg.f0 / p.fps - last.fixtureF0 / fx.fps;
+  const taleWords: BeatWord[] = [];
+  t.shots.forEach((sh, i) => timeLines(sh.lines ?? []).forEach((l, li) => {
+    const [a, z] = lineSpan(l), ws = l.text.trim().split(/\s+/), s0 = ep0 + tl.starts[i] / fx.fps + a, d = (z - a) / ws.length;
+    ws.forEach((w, k) => { const s = s0 + k * d; if (s * p.fps >= seg.f0) taleWords.push({ word: w, s, e: s + d, speaker: l.who, emotion: sh.mood, line: 1000 + i * 100 + li }); });
+  }));
+  const words = [...p.words.filter((w) => w.s * p.fps < seg.f0), ...taleWords];
+  const S = b.subtitles;
+  const subtitles = chunkWords(words.map((w) => ({ word: w.word, s: w.s, e: w.e, speaker: w.speaker })), S.max_words, S.max_chars)
+    .map((c) => ({ text: c.words.map((w) => w.word).join(" "), s: c.start, e: c.end, speaker: c.words[0].speaker ?? "" }));
+  return { ...p, segments, frames, runtimeS: frames / p.fps, words, subtitles, taleFrames: left };
 }
 
 /** Which segment plays at frame f (JourneyLab): the travel lab frame, or the tale fixture's frame. */

@@ -61,6 +61,7 @@ export type TaleWorldDoc = {
     situations: Record<string, { place: "same" | "change" | "any"; allow: string[] }>;
     kinds: Record<string, TaleBridgeKind>;
   };
+  color_script: { gain: { tint: number; exposure: number; sat: number }; paper_rgb: number[]; min_de: number };
   flow: { settle_frames: number; blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number; reversal?: { kind: string; min_deg: number } };
   /** shot length from the words (paperTale taleTimeline) */
   timing: { hold_s: number; min_s: number; max_s: number; word_s: number; line_min_s: number; first_at: number; gap_s: number };

@@ -116,11 +116,40 @@ export function taleCueShots(tIn: TaleDoc): CueShot[] {
 }
 export const TALE_HOST_TRIO = ["kirana", "bangau", "kancil"];
 
+// ------------------------------------------------------------------ colour script (A4/E10)
+type Grade = PaperMood["grade"];
+/** a mood grade pushed away from neutral by config color_script.gain (T-C: each beat reads as its own colour) */
+export function taleGrade(g: Grade): Grade {
+  const G = TALE_WORLD.color_script.gain;
+  return { ...g, exposure_mul: 1 + (g.exposure_mul - 1) * G.exposure, sat_mul: Math.max(0.2, 1 + (g.sat_mul - 1) * G.sat), tint: g.tint.map((v) => v * G.tint) };
+}
+const srgbLab = (c: number[]): number[] => {
+  const lin = (v: number) => { v = Math.min(1, Math.max(0, v)); return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = c.map(lin), f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+};
+/** the predicted colour spread of a tale: the paper colour under each shot's (gained) grade, largest CIE76 distance */
+export function taleColorSpread(t: TaleDoc): number {
+  const P = TALE_WORLD.color_script.paper_rgb;
+  const labs = [...new Set(t.shots.map((s) => s.mood))].filter((m) => MOODS.moods[m]).map((m) => {
+    const g = taleGrade((MOODS.moods[m] as PaperMood).grade), c = P.map((v) => v * g.exposure_mul), l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return srgbLab(c.map((v, i) => l + (v - l) * g.sat_mul + (g.tint[i] ?? 0)));
+  });
+  let best = 0;
+  for (const a of labs) for (const b of labs) best = Math.max(best, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+  return best;
+}
+
 // ------------------------------------------------------------------ data gates
 export function checkTale(tIn: TaleDoc): TaleIssue[] {
   const t = resolveTale(tIn), TL = taleTimeline(t), T = TALE_WORLD.timing;
   const out: TaleIssue[] = [];
   const add = (code: string, msg: string, frame?: number) => out.push({ code, msg, frame });
+  {
+    const de = taleColorSpread(t), min = TALE_WORLD.color_script.min_de;
+    if (de < min) add("TALE_COLOR_SCRIPT_FLAT", `the beats' moods grade the paper only ${de.toFixed(1)} dE apart (< ${min}): the tale reads as one colour (A4/E10) — FIX: moods further apart per beat (night / storm / gold...), or config/paper_tale_world.json color_script.gain`);
+  }
   // scene bridges: a place change / time skip inside the oner is a bridge fit for the story situation, never a cut
   {
     const BR = TALE_WORLD.bridges, uses: Record<string, number> = {};
@@ -724,7 +753,7 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       if (d >= 0 && d < (im.hold ?? 3) + 4) { const f = 0.55 * (im.strength ?? 1) * (1 - Math.max(0, d - (im.hold ?? 3)) / 4); if (f > flash) { flash = f; flashColor = PAL.tale.impact_flash; } }
     }
     const dofMid = bl && bkNow?.dof_mid ? 1 + (bkNow.dof_mid - 1) * Math.sin(Math.PI * bl.k) : 1;
-    return { focus, dofScale: (tale.dof_scale ?? TALE_DOF_SCALE) * dofMid, flash, night: false, flashColor, mood: { ...mood.grade } };
+    return { focus, dofScale: (tale.dof_scale ?? TALE_DOF_SCALE) * dofMid, flash, night: false, flashColor, mood: taleGrade(mood.grade) };
   };
   return { root, look, update, actors, cards, sigs, ratio, pieces, env, timeline: TL, shotAt, blendAt, coveredAt: (f: number) => coverAt(f).covered, dispose: () => { if (!kitIn) kit.dispose(); } };
 }

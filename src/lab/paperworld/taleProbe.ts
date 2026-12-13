@@ -90,6 +90,7 @@ export function runTaleVariety(selfTest = false) {
       return off.every((d) => d < 0.06) ? [] : [`TRIO_LAYOUT_DRIFT ${off.map((d) => d.toFixed(2)).join("/")} m`];
     })() },
     // the planner: Malin's story facts alone (no coordinates) -> a skeleton that passes the data gate
+    { name: "one mood for every beat", want: "TALE_COLOR_SCRIPT_FLAT", got: checkTale({ ...clone(a), shots: clone(a).shots.map((s) => ({ ...s, mood: "hangat_kampung" })) }).map((i) => i.code).filter((c) => c === "TALE_COLOR_SCRIPT_FLAT") },
     { name: "planned skeleton is clean", want: "", got: checkTale(planTale(briefOf(a)).tale).map((i) => i.code) },
     { name: "every hand camera solved instead", want: "", got: checkTale({ ...clone(a), shots: clone(a).shots.map((s, i) => { const { camera: _c, ...r } = s; return { ...r, cast: r.cast.filter((c) => c.layer === "mid"), frame: planTale(briefOf(a)).tale.shots[i].frame }; }) }).map((i) => i.code) },
     // a HAND camera that copies an earlier lens still fires (the solver only re-picks its own lenses)

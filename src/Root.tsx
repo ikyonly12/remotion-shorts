@@ -59,7 +59,7 @@ import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
-import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames } from "./lab/paperworld/JourneyLab";
+import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames, paperTaleFrames, PAPER_TALE_DEFAULT } from "./lab/paperworld/JourneyLab";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -582,6 +582,28 @@ export const RemotionRoot: React.FC = () => {
 				width={1080}
 				height={1920}
 				defaultProps={{}}
+			/>
+			{/* paper-world T-C on its own: one tale.json oner, its length from the tale timeline (props.fixture = "tale:<id>") */}
+			<Composition
+				id="PaperLabTale"
+				component={PaperLabFixture}
+				durationInFrames={paperTaleFrames({ fixture: PAPER_TALE_DEFAULT })}
+				calculateMetadata={({ props }) => ({ durationInFrames: paperTaleFrames(props) })}
+				fps={30}
+				width={1080}
+				height={1920}
+				defaultProps={{ fixture: PAPER_TALE_DEFAULT as `tale:${string}` }}
+			/>
+			{/* paper-world EPISODE path: T-A flight -> T-B landing + title card -> the whole tale (planEpisode); props.journey = any sheet */}
+			<Composition
+				id="PaperEpisode"
+				component={PaperLabJourney}
+				durationInFrames={paperJourneyFrames({ episode: true })}
+				calculateMetadata={({ props }) => ({ durationInFrames: paperJourneyFrames(props) })}
+				fps={30}
+				width={1080}
+				height={1920}
+				defaultProps={{ episode: true }}
 			/>
 		</>
 	);

@@ -6,6 +6,10 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 18:45 WIB — paper ronde 3b: reversal bridge, PaperLabTale + PaperEpisode, colour script gate
+
+Commits b5b25ef + this one. src/core/paperTale.ts (flow.reversal implicit occluder bridge; taleGrade gain; taleColorSpread + data gate TALE_COLOR_SCRIPT_FLAT), paperTaleWorld.ts, config/paper_tale_world.json (color_script, flow.reversal, open_codes []), paperJourney.ts (planEpisode), JourneyLab.tsx (episode prop, paperTaleFrames), src/Root.tsx (PaperLabTale, PaperEpisode; Root edit approved by iky in chat 2026-12-13 "Boleh edit"), sawerigading tale.json shot 5 marks, taleProbe self-test cases. Verification: qa_paper_tale main/--self-test/--solved PASS (both tales 0 issues), qa_paper_journey PASS, tsc clean, suite 14/17 (3 fails = missing python scipy/cv2 in this cloud, unrelated). No render. Left: studio ep 1 scene, ink line/detail, still render route, ElevenLabs (iky later). HANDOFF §7 Ronde 3b.
+
 ## 2026-12-13 18:15 WIB — paper ronde 3: gate TALE_SET_COVERS_CAST + TALE_MOVE_EMPTY (open debt), probe Mande f194
 
 - HEAD at writing: `1493ada`

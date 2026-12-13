@@ -144,6 +144,17 @@ Percobaan yang DIBATALKAN: memutar lensa otomatis supaya pasangan aktor terpisah
 
 Gate setelah ronde 3: qa_paper_tale PASS (2 tale, 4 open debt), --self-test PASS, --solved PASS (1 open), --cues PASS, lint/travel/journey ×2 PASS, sound --tales PASS, tsc bersih.
 
+**Ronde 3b (2026-12-13 18:45 WIB, Claude; tanpa render):**
+
+| Item | Hasil |
+|---|---|
+| Ayunan kamera witness ↔ tale | `flow.reversal` (occluder, ≥100°): bridge otomatis bila tak dideklarasikan. `TALE_MOVE_EMPTY` tertutup di kedua dongeng. |
+| Rumah bola menutupi Tenriabeng | Marka cast Sawerigading shot 5 digeser (−0.6, +1.0). `probe.open_codes` kosong; kedua dongeng 0 issue. |
+| Panjang dongeng | Komposisi `PaperLabTale` (props fixture `tale:<id>`), durasi = `taleTimeline` (MK 472 f, SW 479 f). PaperLabFixtureC tetap 420 f (itu scene C generik). |
+| Jalur episode | `planEpisode()` di paperJourney.ts + komposisi `PaperEpisode` (props episode, journey): T-A → T-B → dongeng penuh sampai habis, subtitle dongeng ikut di jam episode. MK 1102 f, SW 1109 f. Opening studio ep 1 BELUM ada scene-nya (gate opening tetap menuntut). |
+| Colour script | `color_script` di config: gain grade mood per beat (tint ×3, exposure ×1.5) + gate data `TALE_COLOR_SCRIPT_FLAT` (prediksi ΔE ≥ 15, kalibrasi di batch still berikut). Garis tinta/detail tipis belum disentuh. |
+| Jalur render still | Belum: cloud Chrome diblok proxy; instal Chromium dari npm ditolak auto mode. Butuh keputusan iky. Suara ElevenLabs ditunda (iky). |
+
 ## 8. Sisa pekerjaan (urut nilai tertinggi)
 
 0. (Ronde 3) Bridge otomatis untuk pembalikan witness ↔ tale (menutup `TALE_MOVE_EMPTY` + Mande f194), planner keepClear set piece di garis lensa → aktor (menutup `TALE_SET_COVERS_CAST`), lalu hapus dari `probe.open_codes` dan ambil still board P23 (perlu izin user untuk jalur render: user melarang render GitHub Actions sejak 2026-12-11 kecuali sekali).

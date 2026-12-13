@@ -724,6 +724,12 @@
   "_lens_clear": "fill / tufts stay this far off every lens (a bamboo / grass clump on the lens filled the frame, run 48975175779); tufts keep 0.6x",
   "bounce": 0.45,
   "_bounce": "reflector from the lens side x key intensity, 0.35 + 0.65 x how much the sun is behind the action",
+  "color_script": {
+    "_doc": "T-C colour script per beat (finding A4/E10, media gate PAPER_COLOR_SCRIPT_FLAT 0.50x ref on the round-2 stills): every shot's mood grade is pushed away from neutral by these gains (tint x tint, exposure x exposure, saturation x sat), and the data gate TALE_COLOR_SCRIPT_FLAT predicts the colour spread (largest CIE76 distance between the shots' graded paper colour) before any render. min_de is a pre-render estimate: calibrate it on the next still batch against the media gate.",
+    "gain": { "tint": 3, "exposure": 1.5, "sat": 1 },
+    "paper_rgb": [0.62, 0.55, 0.45],
+    "min_de": 15
+  },
   "flow": {
     "_doc": "seamless oner inside a T (user 2026-12-12: no cuts, the camera moves from shot A to shot B): each boundary is a move of blend_frames centred on it, the path bulges sideways (bulge x distance) and lifts, to the side clear of the cast; gates: a frame-to-frame jump > cut_m / cut_deg = a cut [TALE_CAMERA_CUT], an actor moving > teleport_m in one frame [TALE_ACTOR_TELEPORT], the lens within through_m of an actor [TALE_CAMERA_THROUGH]",
     "blend_frames": 30,
