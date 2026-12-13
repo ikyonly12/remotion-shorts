@@ -15,7 +15,10 @@
     "sawerigading": "sawerigading-A",
     "tenriabeng": "tenriabeng-A",
     "warga_minang": null,
-    "warga_bugis": null
+    "warga_bugis": null,
+    "timun": "timun-A",
+    "mbok": "mbok-A",
+    "raksasa": "raksasa-A"
   },
   "probe": {
     "_doc": "T0 close-up the gate frames each variant x action with (3/4 front, like the reference's character shots): head share of frame height, azimuth / elevation of the camera from the face, sampled frames per action loop",
@@ -4446,6 +4449,450 @@
                   "eye_rx": 0.085,
                   "eye_ry": 0.06,
                   "iris_r": 0.046
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "timun": {
+      "plan": "biped",
+      "role": "tale",
+      "gender": "f",
+      "name": "Timun Mas",
+      "brief": "anak perempuan Jawa dari biji timun emas, dikejar Buto Ijo (tokoh dongeng Timun Mas)",
+      "culture": "jawa",
+      "base": {
+        "height": 1.32,
+        "colors": {
+          "skin": "#d9a878",
+          "hair": "#1e1410",
+          "top": "#4c7a2e",
+          "bottom": "#7a4a26",
+          "legs": "#d9a878",
+          "shoes": "#5a3a22",
+          "cheek": "#e08a6a",
+          "accent": "#d9822b",
+          "hat": "#d9822b",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#1a100a",
+          "mouth": "#7a3428"
+        },
+        "hair": "braid",
+        "hat": "none",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": "kawung",
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.085,
+          "eye_ry": 0.08,
+          "iris_r": 0.052,
+          "lash": true,
+          "brow_w": 0.12,
+          "brow_t": 0.026,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.07,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "kebaya_hijau",
+              "label": "kebaya hijau timun, kain kawung coklat",
+              "patch": {
+                "colors": {
+                  "top": "#4c7a2e",
+                  "bottom": "#7a4a26"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "kawung"
+              }
+            },
+            {
+              "id": "kebaya_kuning",
+              "label": "kebaya kuning kunyit, kain parang rusak",
+              "patch": {
+                "colors": {
+                  "top": "#d9a441",
+                  "bottom": "#5a3a5e"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "parang_rusak"
+              }
+            },
+            {
+              "id": "kebaya_merah",
+              "label": "kebaya merah bata, kain truntum",
+              "patch": {
+                "colors": {
+                  "top": "#a8432c",
+                  "bottom": "#3a4a6a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "truntum"
+              }
+            }
+          ]
+        },
+        "hair": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "kepang",
+              "label": "rambut dikepang",
+              "patch": {
+                "hair": "braid"
+              }
+            },
+            {
+              "id": "kuncir",
+              "label": "rambut dikuncir",
+              "patch": {
+                "hair": "ponytail"
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "berani",
+              "label": "mata bulat berani",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.088,
+                  "eye_ry": 0.09,
+                  "iris_r": 0.056,
+                  "brow_t": 0.028
+                }
+              }
+            },
+            {
+              "id": "lembut",
+              "label": "mata lembut",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.075,
+                  "iris_r": 0.048,
+                  "brow_t": 0.02
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "mbok": {
+      "plan": "biped",
+      "role": "tale",
+      "gender": "f",
+      "name": "Mbok Rondo",
+      "brief": "janda tua petani Jawa, ibu Timun Mas yang berhutang janji pada Buto Ijo (tokoh dongeng Timun Mas)",
+      "culture": "jawa",
+      "base": {
+        "height": 1.42,
+        "colors": {
+          "skin": "#b98460",
+          "hair": "#8a8480",
+          "top": "#6b5a44",
+          "bottom": "#4a3a2a",
+          "legs": "#3a2a1e",
+          "shoes": "#3a2416",
+          "cheek": "#c4806a",
+          "accent": "#d9822b",
+          "hat": "#e0d6ae",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#6a625c",
+          "mouth": "#6a2a22"
+        },
+        "hair": "bob",
+        "hat": "kerudung",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": "lurik",
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.075,
+          "eye_ry": 0.06,
+          "iris_r": 0.045,
+          "lash": true,
+          "brow_w": 0.12,
+          "brow_t": 0.016,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.065,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "kebaya_lurik",
+              "label": "kebaya coklat lusuh, kain lurik",
+              "patch": {
+                "colors": {
+                  "top": "#6b5a44",
+                  "bottom": "#4a3a2a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lurik"
+              }
+            },
+            {
+              "id": "kebaya_sidomukti",
+              "label": "kebaya hijau tua, kain sidomukti",
+              "patch": {
+                "colors": {
+                  "top": "#3d5a34",
+                  "bottom": "#6a4a30"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "sidomukti"
+              }
+            },
+            {
+              "id": "kebaya_hitam",
+              "label": "kebaya hitam pudar, kain ceplok",
+              "patch": {
+                "colors": {
+                  "top": "#3a3434",
+                  "bottom": "#5a4632"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "ceplok_grompol"
+              }
+            }
+          ]
+        },
+        "headwear": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "kerudung_krem",
+              "label": "kerudung krem",
+              "patch": {
+                "hat": "kerudung",
+                "colors": {
+                  "hat": "#e0d6ae"
+                }
+              }
+            },
+            {
+              "id": "kerudung_coklat",
+              "label": "kerudung coklat",
+              "patch": {
+                "hat": "kerudung",
+                "colors": {
+                  "hat": "#8a6a4a"
+                }
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "tua_lembut",
+              "label": "mata tua lembut",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.075,
+                  "eye_ry": 0.06,
+                  "iris_r": 0.045,
+                  "brow_t": 0.016
+                }
+              }
+            },
+            {
+              "id": "tua_tegas",
+              "label": "alis tegas",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.065,
+                  "iris_r": 0.048,
+                  "brow_t": 0.024
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "raksasa": {
+      "plan": "biped",
+      "role": "tale",
+      "gender": "m",
+      "name": "Buto Ijo",
+      "brief": "raksasa hijau penagih janji yang mengejar Timun Mas (tokoh dongeng Timun Mas)",
+      "culture": "jawa",
+      "base": {
+        "height": 2.25,
+        "colors": {
+          "skin": "#4c7a3a",
+          "hair": "#14200f",
+          "top": "#2e4d1f",
+          "bottom": "#3a2a1a",
+          "legs": "#3d6128",
+          "shoes": "#2a1a12",
+          "cheek": "#5d8a3c",
+          "accent": "#d9822b",
+          "hat": "#2e4d1f",
+          "goggles": "#9fc6d8",
+          "iris": "#1a0f08",
+          "brow": "#0f180a",
+          "mouth": "#4a1a12"
+        },
+        "hair": "short",
+        "hat": "ikat",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": "parang_rusak",
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.095,
+          "eye_ry": 0.07,
+          "iris_r": 0.05,
+          "lash": true,
+          "brow_w": 0.12,
+          "brow_t": 0.04,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.05,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "buto_hijau",
+              "label": "kulit hijau buto, kain parang rusak",
+              "patch": {
+                "colors": {
+                  "skin": "#4c7a3a",
+                  "top": "#2e4d1f",
+                  "bottom": "#3a2a1a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "parang_rusak"
+              }
+            },
+            {
+              "id": "buto_gelap",
+              "label": "kulit hijau gelap, kain mega mendung",
+              "patch": {
+                "colors": {
+                  "skin": "#3d6128",
+                  "top": "#243d18",
+                  "bottom": "#2a3a4a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "mega_mendung"
+              }
+            },
+            {
+              "id": "buto_kuning",
+              "label": "kulit hijau kekuningan, kain lereng pesisir",
+              "patch": {
+                "colors": {
+                  "skin": "#6d8a3a",
+                  "top": "#4a5a22",
+                  "bottom": "#5a3a26"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lereng_pesisir"
+              }
+            }
+          ]
+        },
+        "headwear": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "ikat_hijau",
+              "label": "ikat kepala hijau tua",
+              "patch": {
+                "hat": "ikat",
+                "colors": {
+                  "hat": "#2e4d1f"
+                }
+              }
+            },
+            {
+              "id": "ikat_emas",
+              "label": "ikat kepala emas",
+              "patch": {
+                "hat": "ikat",
+                "colors": {
+                  "hat": "#d9822b"
+                }
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "galak",
+              "label": "alis tebal galak",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.095,
+                  "eye_ry": 0.065,
+                  "iris_r": 0.048,
+                  "brow_t": 0.045
+                }
+              }
+            },
+            {
+              "id": "sombong",
+              "label": "mata menyipit sombong",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.09,
+                  "eye_ry": 0.05,
+                  "iris_r": 0.045,
+                  "brow_t": 0.035
                 }
               }
             }

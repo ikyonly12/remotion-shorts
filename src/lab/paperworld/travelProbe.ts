@@ -15,7 +15,7 @@ import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, cloudOf, countSpecks, markCloud, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, checkTierContinuity, checkTierTransitions, measureTierThreads, tierSelfTest, tierTimeline } from "../../core/paperTiers";
-import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
+import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, worldStateFor, travelFixturePlan, travelProbes } from "./TravelLab";
 import { type BeatIssue, type BoardFrame, type Expanded, beatsSelfTest, checkBeats, expandBeats } from "../../core/paperBeats";
 import { type Lens, type ShotIssue, type ShotMeasure, type SubjectBox, GRAMMAR, checkShot, measureShot, shotSelfTest } from "../../core/paperShot";
 import { type JourneyScene, checkJourney, journeySelfTest, journeyShape, planJourney } from "../../core/paperJourney";
@@ -463,7 +463,7 @@ export function checkTitleCard(plan: TravelPlan, world: ReturnType<typeof create
 /** Phase 9 (K7 / A5 / I7): the journey gate. The journey's own data rules (paperJourney checkJourney), the whole beat
  * sheet's rules once (arc, A>B>C transitions, dialogue), then every travel gate on the travel segment (motion, ink,
  * tiers, shots, the in-set title card). Returns the plan's frames for the board (one per beat, the title card, the tale). */
-export function runJourney(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE) {
+export function runJourney(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = worldStateFor(j)) {
   const jp = planJourney(j);
   const seen = new Set<string>();
   const issues: Issue[] = [];
@@ -487,7 +487,7 @@ export const SHEET_CODES = /^PAPER_(JOURNEY_|NO_TITLE_CARD|TITLE_CARD_|SUBTITLE_
 
 /** the route's own marks in seconds (what mood_keys[].t and probes[].t may name), from the sheet's travel block
  * alone: the mood keys are left out so a wrong mark does not stop the listing */
-export function journeyMarks(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE) {
+export function journeyMarks(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = worldStateFor(j)) {
   const ts = JSON.parse(JSON.stringify(planJourney(j).travelScene)) as TravelScene;
   delete (ts.travel as { mood_keys?: unknown }).mood_keys;
   delete (ts as { title_card?: unknown }).title_card;
@@ -505,14 +505,14 @@ export function journeyMarks(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = T
  * sheet's (runJourney), so the segment's own missing roles are not reported here. */
 /** the per-frame rows of the last runJourneyQuality (qa_paper_journey --quality --rows) */
 export const JOURNEY_ROWS: ReturnType<typeof runQuality>["rows"] = [];
-export function runJourneyQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): Issue[] {
+export function runJourneyQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, j: JourneyScene = JOURNEY_SCENE, ws: WorldState = worldStateFor(j)): Issue[] {
   const r = runQuality(bands, story, bench, planJourney(j).travelScene as unknown as TravelScene, ws);
   JOURNEY_ROWS.length = 0; JOURNEY_ROWS.push(...r.rows);
   return r.issues.filter((i) => i.code !== "PAPER_NO_ARC").map((i) => ({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` }));
 }
 
 /** Sound cue sheet of the fixture flight (plan 3b) + its travel sync check. */
-export function runCues(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): { sheet: TravelCueSheet; issues: Issue[] } {
+export function runCues(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = worldStateFor(scene)): { sheet: TravelCueSheet; issues: Issue[] } {
   const world = createTravelWorld(resolvePaperLook(), travelFixturePlan(scene, ws));
   const sheet = buildTravelCues(world);
   world.dispose();

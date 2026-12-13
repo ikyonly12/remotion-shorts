@@ -17,6 +17,7 @@ import QUALITY from "../../../config/paper_quality.json";
 import REF_BENCH from "../../../docs/style_lab/paperworld/travel/ref_bench_odyssey.json";
 import sceneTravel from "./scene_travel.json";
 import worldStateFixture from "./world_state_fixture.json";
+import worldStateReal from "../../../config/paper_world_state.json";
 
 export type TravelScene = {
   fps: number; world_state: string;
@@ -30,6 +31,12 @@ export type TravelScene = {
 export type WorldState = { last_region: string | null; last_pos: LonLat; visited: string[]; episodes: { slug: string; from: string | LonLat; to: string }[] };
 export const TRAVEL_SCENE = sceneTravel as unknown as TravelScene;
 export const TRAVEL_WORLD_STATE = worldStateFixture as unknown as WorldState;
+/** The channel's real running position (config/paper_world_state.json): a sheet naming it flies from there;
+ * a lab sheet naming the fixture flies from the fixture. The sheet's world_state field decides (Timun Mas is
+ * episode 1, so its journey starts over the Java Sea, not at the fixture's pretend Timun Mas landing). */
+export const REAL_WORLD_STATE = worldStateReal as unknown as WorldState;
+export const worldStateFor = (scene: { world_state?: string }): WorldState =>
+  scene.world_state === "config/paper_world_state.json" ? REAL_WORLD_STATE : TRAVEL_WORLD_STATE;
 
 const CLIP = (QUALITY as unknown as { clip: Record<string, { min_ratio?: number; max_ratio?: number }> }).clip;
 const BENCH = REF_BENCH as unknown as { motion?: { camera_tex_pct_w_s?: number; camera_pct_w_s?: number } };

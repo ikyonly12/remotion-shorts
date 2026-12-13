@@ -14,6 +14,7 @@ import journeyJson from "../../config/paper_journey.json";
 import sceneC from "../lab/paperworld/scene_c.json";
 import mapJson from "../../config/paper_map.json";
 import worldStateFixture from "../lab/paperworld/world_state_fixture.json";
+import worldStateReal from "../../config/paper_world_state.json";
 import { TALES } from "../lab/paperworld/tales";
 import { lineSpan, taleTimeline, timeLines } from "./paperTale";
 
@@ -186,7 +187,7 @@ export function checkOpening(j: JourneyScene, ws: OpeningWorld): JourneyIssue[] 
   return out;
 }
 
-export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY, ws: OpeningWorld = worldStateFixture as unknown as OpeningWorld): JourneyIssue[] {
+export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY, ws: OpeningWorld = (j.world_state === "config/paper_world_state.json" ? worldStateReal : worldStateFixture) as unknown as OpeningWorld): JourneyIssue[] {
   const out: JourneyIssue[] = [];
   const add = (code: string, finding: string[], msg: string, frame?: number) => out.push({ code, finding, msg, frame });
   for (const m of journeyShape(j)) add("PAPER_JOURNEY_SCHEMA", ["K7", "L1"], m);
