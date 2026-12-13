@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 21:44 WIB — Timun Mas paper episode: tale + journey board, no full render
+
+- HEAD at writing: `084b370`
+
+Commit 084b370 pushed. Own tm_* world from primitives (15 pieces, palette, biome tm_ladang_hutan), cast timun/mbok/raksasa Jawa + voice casting, tale registered. Root fix: journey sheet world_state selects real vs fixture ws (episode 1 Timun Mas flies from Java Sea; fixture pretended Timun Mas already aired). Gates PASS: PLAN_TALE, PAPER_TALE (+solved/cues), PAPER_CRAFT, PAPER_CHARACTER phase5a, PAPER_VOICE CAST, PAPER_VOICE scene proxy, PAPER_JOURNEY + board (out/muse/timun-mas/board.json, journey.json, brief.json). Residual: journey --quality 2 blocking PAPER_DEPTH_LAYERS/PAPER_FAR_EMPTY on sea reveal map shot (engine dressing, route from Java Sea); tale/journey/board gates pass. NO full render before user sees board.
+
 ## 2026-12-13 00:59 WIB — STOP produksi Rumah Emak Ep5-10 (user 2026-12-13 00:58 WIB)
 
 - HEAD at writing: `9de1a8f`
