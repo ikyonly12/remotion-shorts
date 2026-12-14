@@ -50,7 +50,7 @@ export type TaleWorldDoc = {
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number; repeat_m: number; repeat_deg: number };
   culture_family: Record<string, string>;
-  transforms: Record<string, { tint?: string; freeze?: boolean; becomes?: boolean }>;
+  transforms: Record<string, { tint?: string; freeze?: boolean; becomes?: boolean; sink_m?: number }>;
   acting: { strong_moods: string[]; plain: string[]; by_mood: Record<string, { speaker: string; listener: string }>; extras_r: [number, number]; extras_gap: number; extras_max: number };
   lens_clear_m: number; bounce: number;
   region_family: Record<string, string[] | string>;
@@ -67,13 +67,25 @@ export type TaleWorldDoc = {
   timing: { hold_s: number; min_s: number; max_s: number; word_s: number; line_min_s: number; first_at: number; gap_s: number };
   /** camera + trio solver (paperTaleSolve) */
   solver: {
-    fov_deg: number; aspect: number; size_m: Record<"wide" | "medium" | "close", number>;
+    fov_deg: number; aspect: number; size_m: Record<"wide" | "medium" | "close", number> & { close_solo?: number };
     angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number; clear_pad_m: number; clear_turn_deg: number; max_side_back_deg: number; face_pad: number;
     trio: Record<string, { d: number; x: number; yaw: number; action: string; head_m: number; flip_x?: number }>;
     head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number;
     witness: { dist_m: number; y: number; look_y: number; push_m: number; trio: Record<string, { d: number; x: number; yaw: number }> };
     stage_s: number; spacing_m: number; actor_yaw: number;
   };
+  /** director layer (paperTaleDirect): beat functions, the emotion curve, pov, words that must be shown, sizes, UI safe area */
+  direction: TaleDirectionConfig;
+};
+export type TaleDirectionConfig = {
+  functions: string[]; rank: Record<string, number>; pov_share_min: number; hook_s: number; climax_pause_s: number; climax_feel_min: number;
+  first_person: string[]; first_person_suffix: string[]; narrators: string[];
+  show_skip: string[];
+  show_words: Record<string, { gait?: string[]; action?: string[]; transform?: string[]; env?: string[] }>;
+  size_words: Record<string, string>; sizes: Record<string, number>; size_h: Record<"wide" | "medium" | "close", [number, number]>;
+  ui_safe: { top: number; bottom: number; left: number; right: number }; modes_required: string[];
+  moves: { walk_window: [number, number]; gap_m: number; dirs: Record<string, number> };
+  env: { rise_n_max: number; flood_r: number; level_max_m: number };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */
@@ -83,7 +95,7 @@ export const REAL_ADULT_M = 1.65;
 /** a far landmark the story names (Air Manis's offshore islet, a sacred mountain): a horizon ring with a name, never anonymous dressing */
 export type TaleLandmark = Ring & { name: string; why?: string };
 export type TalePlace = { centre: V3; biome: string; shore_z: number; sun_az_deg: number; landmarks?: TaleLandmark[]; /** an indoor place: the T-C world builds open-air places only ([TALE_INTERIOR_UNBUILT]) */ interior?: boolean };
-export type TaleSetPiece = { recipe: string; pos: V3; yaw?: number; scale?: number; seed?: number; sig?: string; myth?: boolean };
+export type TaleSetPiece = { recipe: string; pos: V3; yaw?: number; scale?: number; seed?: number; sig?: string; myth?: boolean; /** the place it stands at (default: the first place); pos stays in world metres */ place?: string };
 
 export function zoneAt(b: TaleBiome, s: number): string {
   if (s < b.bands[0].from) return "sea";

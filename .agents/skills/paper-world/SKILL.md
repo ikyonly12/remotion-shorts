@@ -7,7 +7,7 @@ description: >-
   to make a video. Any model can follow it: files + commands only.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   cross_llm_portable: "true"
   scope: "production of paper-world journeys from data (the process of developing the style itself is skill style-lab)"
 ---
@@ -79,6 +79,27 @@ from paper primitives (`box`, `card`, `stack`, `cyl`, `dome`, `prism`, `deck`, `
 each place its own biome, and run `node scripts/plan_tale.mjs --brief <brief>` until every craft and tale gate
 passes. The 12 laws there each have a gate that reads data and geometry; no still is needed to judge them.
 
+## Tales: direct them (the director layer)
+
+A tale is directed before it is staged. Read `references/DIRECTING.md` before writing the beats: the brief carries
+`direction` (logline, theme, question, whose story, setups that pay off) and every beat its job (`fn`), intensity
+(`feel`) and reason (`why`). Then the staging that shows it: what each actor does, who moves or chases, how big a
+giant is, where each place is, how the world changes. The gates hold for any tale (nothing in them names one):
+
+| code | what it catches |
+|---|---|
+| `TALE_DIRECTION_MISSING`, `TALE_BEAT_FN_UNKNOWN` | no director layer, a beat without a job |
+| `TALE_STRUCTURE`, `TALE_EMOTION_CURVE`, `TALE_CLIMAX_TOLD` | hook first, one climax that peaks and is acted, resolve last |
+| `TALE_POV`, `TALE_SETUP_PAYOFF` | whose story it is stays on the stage; what is planted is shown paying off |
+| `TALE_SPEAKER_PERSON` | the narrator speaking a character's line as "aku" |
+| `TALE_WORDS_UNSHOWN` | a word names an act (lari, lempar, tenggelam, jadi...) the beat does not show |
+| `TALE_SIZE_WORDS`, `TALE_ENV_SCHEMA` | a "raksasa" the size of a person; a world change that cannot be built |
+| `TALE_HOOK_LATE`, `TALE_CLIMAX_NO_PAUSE`, `TALE_VOICE_UNTIMED` | the first word late, no breath after the climax, lines not timed from the voice |
+| `TALE_SIZE_LABEL`, `TALE_UI_SAFE` | a "close" that is wide; name cards under the platform UI |
+
+`node scripts/qa_paper_tale.mjs --production --tale <id>` must PASS before an episode is made. An episode is data
+(a tale + a journey sheet), never a per-tale TSX composition: a story written into code cannot be gated or reused.
+
 ## What the gates check (so you can write it right the first time)
 
 | area | codes | the usual fix |
@@ -103,6 +124,7 @@ user asked, and do not register compositions in `src/Root.tsx` (it is shared and
 ## Files
 
 - `references/DATA_CONTRACT.md`: every field of the beat sheet and of a tale's `world`, its type, meaning and limits.
+- `references/DIRECTING.md`: the director layer of a tale brief (structure, emotion, pov, show-don't-tell, staging, camera, voice) and its gates.
 - `references/PAPERCRAFT_METHOD.md`: how a tale's palette, pieces and biomes are built from its script, the 12 laws and their gates.
 - `src/lab/paperworld/scene_journey.json`: the working example (Jawa to Malin Kundang, 23 s, 6 beats).
 - `docs/style_lab/paperworld/travel/MASTER_PLAN.md`: why each gate exists (finding ids like A5, I7, K7).

@@ -12,6 +12,7 @@
  *            a repeated solved lens / a never-flipped trio still fire the framing gates
  *   solved   --solved: the tale with every hand camera + trio cue dropped must frame clean from the solver (also a --self-test case)
  * Usage: node scripts/qa_paper_tale.mjs [--tale malin_kundang] [--rows] [--solved] [--cues]   (default: every tale in src/lab/paperworld/tales)
+ *        node scripts/qa_paper_tale.mjs --production [--tale id]   director gates block every tale + every line needs its voice length (dur): required before an episode
  *        node scripts/qa_paper_tale.mjs --frames [--tale id]   per-shot start / length / mid frame (stills sweep frames)
  */
 import { installPaperCanvasStub, loadBundledPaperModule } from "./lib/paper_bundle.mjs";
@@ -54,8 +55,13 @@ if (process.argv.includes("--frames")) {
 }
 let bad = 0, open = 0;
 for (const i of mod.runTaleVariety()) { console.error(`[${i.code}] ${i.msg}`); bad++; }
+const PROD = process.argv.includes("--production");
+let legacyN = 0;
 for (const id of ids) {
-  const { issues, rows } = mod.runTale(id);
+  const { issues, rows, legacy } = mod.runTale(id, PROD);
+  // a tale written before the director layer: its director findings print as [LEGACY] (non-blocking); --production blocks them
+  for (const i of legacy) console.error(`[LEGACY] [${i.code}] ${id}${i.frame !== undefined ? ` f${i.frame}` : ""}: ${i.msg}`);
+  legacyN += legacy.length;
   if (process.argv.includes("--rows")) for (const r of rows) console.log("  " + JSON.stringify(r));
   for (const i of issues) console.error(`${OPEN.has(i.code) ? "[OPEN] " : ""}[${i.code}] ${id}${i.frame !== undefined ? ` f${i.frame}` : ""}: ${i.msg}`);
   const o = issues.filter((i) => OPEN.has(i.code)).length;
@@ -64,4 +70,5 @@ for (const id of ids) {
 }
 if (bad) { console.error(`[PAPER_TALE FAIL] ${bad} issue(s)`); process.exit(1); }
 if (open) console.log(`[PAPER_TALE OPEN] ${open} known defect(s) in probe.open_codes: ${[...OPEN].join(", ")}`);
-console.log(`[PAPER_TALE PASS] ${ids.length} tale(s)`);
+if (legacyN) console.log(`[PAPER_TALE LEGACY] ${legacyN} director finding(s) on tale(s) written before the director layer: not production-ready (node scripts/qa_paper_tale.mjs --production --tale <id> must pass before an episode is made)`);
+console.log(`[PAPER_TALE PASS] ${ids.length} tale(s)${PROD ? " (production)" : ""}`);

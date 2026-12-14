@@ -18,10 +18,13 @@ import type { TaleOwnWorld } from "./paperTaleOwn";
 import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 import type { CueShot } from "./paperSound";
 import { pieceRadius, resolveTale, timeLines as timeLinesOf, type TaleFrameIntent } from "./paperTaleSolve";
+import { checkDirection } from "./paperTaleDirect";
 export { resolveTale, solveShotCamera, trioMarks, timeLines, pieceRadius, type TaleFrameIntent } from "./paperTaleSolve";
 
 type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean;
+  /** the action played while the cue walks (walk window): walk (default), run... (config actions of the rig) */
+  gait?: string;
   /** the actor changes over u0..u1 of the shot: to = a config transforms row (batu, emas, menjadi...); into = the cast character it becomes (menjadi) */
   transform?: TaleTransform };
 export type TaleTransform = { to: string; at: [number, number]; into?: string };
@@ -34,10 +37,10 @@ export type TaleExtras = { place: string; who: string; n: number; action?: strin
 export const TALE_MODES = ["tale", "witness", "kancil_narrates"] as const;
 export type TaleMode = (typeof TALE_MODES)[number];
 /** at: seconds from the shot start (absent = right after the line before: paperTaleSolve timeLines) */
-export type TaleLine = { who: string; text: string; at: number };
+export type TaleLine = { who: string; text: string; at: number; /** the spoken length from the real voice (s, scripts/paper_sync_lines.mjs); absent = estimated from the words */ dur?: number };
 export const TALE_NARRATOR = "kancil";
 /** a line's time in its shot: max(timing.line_min_s, words x timing.word_s) from its at */
-export const lineSpan = (l: TaleLine): [number, number] => [l.at ?? 0, (l.at ?? 0) + Math.max(TALE_WORLD.timing.line_min_s, l.text.trim().split(/\s+/).length * TALE_WORLD.timing.word_s)];
+export const lineSpan = (l: TaleLine): [number, number] => [l.at ?? 0, (l.at ?? 0) + (typeof l.dur === "number" && l.dur > 0 ? l.dur : Math.max(TALE_WORLD.timing.line_min_s, l.text.trim().split(/\s+/).length * TALE_WORLD.timing.word_s))];
 /** a tale shot as written: camera is optional (solved from frame, paperTaleSolve), trio cues too */
 export type TaleShotIn = {
   id: number | string; name: string; mood: string; place: string; mode: TaleMode; lines: TaleLine[];
@@ -52,6 +55,26 @@ export type TaleShotIn = {
   cast: TaleCastCue[];
   cards?: { who: string; u: [number, number] }[];
   impacts?: { u: number; hold?: number; strength?: number; kind?: Impact["kind"]; pos?: V3 }[];
+  /** director layer (paperTaleDirect): the beat's dramatic function, its emotional intensity 0..1 and why it is there */
+  fn?: string; feel?: number; why?: string;
+  /** false = no eyewitness trio in this tale / narration shot (the story fills the frame); witness shots always have it */
+  trio?: boolean;
+  /** the world changes over this shot (things grow, water rises) and stays changed at this place */
+  env?: TaleEnvCue[];
+  /** the beat says a show-word it deliberately does not show: stem -> the director's reason ([TALE_WORDS_UNSHOWN]) */
+  said_not_shown?: Record<string, string>;
+};
+/** a world change over a shot window: rise = n pieces grow out of the ground; flood = a paper sheet rises to level_m */
+export type TaleEnvCue = { kind: "rise" | "flood"; recipe?: string; tint?: string; at: [number, number]; n?: number; spread_m?: number;
+  /** around / behind this cast id; between = along the line between two cast ids (where they stand at the window's end) */
+  near?: string; between?: [string, string]; level_m?: number; scale?: number };
+/** the director's intent for the whole tale (paperTaleDirect; skill references/DIRECTING.md) */
+export type TaleDirection = {
+  logline: string; theme: string; question: string;
+  /** whose story it is: a cast id */
+  pov: string;
+  /** something shown early that pays off later: beats are 1-based shot indices */
+  setups?: { what: string; setup: number; payoff: number }[];
 };
 /** a resolved shot: camera and the trio's marks filled */
 export type TaleShot = TaleShotIn & { camera: NonNullable<TaleShotIn["camera"]> };
@@ -71,7 +94,9 @@ export type TaleDoc = {
   /** small props strewn over an area (seeded, this tale's own): rocks / shells / rice on the ground between the layers */
   scatter?: { recipe: string; area: [number, number, number, number]; count: number; scale: [number, number]; seed?: number }[];
   /** the tale's own characters (role "tale"): name tag text */
-  cast: Record<string, { card: string; sub: string; /** a stranger from another people (allowed a foreign culture / costume) */ outsider?: boolean }>;
+  cast: Record<string, { card: string; sub: string; /** a stranger from another people (allowed a foreign culture / costume) */ outsider?: boolean; /** config direction.sizes: adult (default), child, baby, giant */ size?: string }>;
+  /** the director layer (required for production: qa_paper_tale --production) */
+  direction?: TaleDirection;
   /** villagers behind the action ([TALE_EXTRAS_*]) */
   extras?: TaleExtras[];
   shots: TaleShotIn[];
@@ -208,14 +233,16 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const ids = s.cast.map((c) => c.who);
     const lines = s.lines ?? [], who = new Set(lines.map((l) => l.who));
     if (!TALE_MODES.includes(s.mode)) add("TALE_MODE_SCHEMA", `shot ${s.id}: mode "${String(s.mode)}" — FIX: one of ${TALE_MODES.join(", ")}`, f0);
-    if (!lines.length) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines — FIX: every tale shot is driven by its words (who speaks decides where the lens looks)`, f0);
+    // a wordless shot is allowed when it SHOWS something (a move, an acting action, a transform, a world change): shown, not told
+    const shows = (s.env?.length ?? 0) > 0 || s.cast.some((c) => !!c.transform || (!!c.walk && !TALE_HOST_TRIO.includes(c.who)) || (!TALE_HOST_TRIO.includes(c.who) && !!c.action && !TALE_WORLD.acting.plain.includes(c.action)));
+    if (!lines.length && !(s.mode !== "witness" && shows)) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines and nothing shown — FIX: words, or a silent beat that shows an action / move / transform / env change`, f0);
     for (const l of lines) if (!ids.includes(l.who) && !(s.mode === "kancil_narrates" && l.who === TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who} speaks but is not in the shot`, f0);
     // shot length follows the words: a line must end inside its shot (the max_s clamp or a frames override can cut it)
     for (const l of lines) if (lineSpan(l)[1] > TL.lens[i] / t.fps + 1e-6) add("TALE_LINE_UNFIT", `shot ${s.id}: ${l.who}'s line "${l.text}" ends at ${lineSpan(l)[1].toFixed(2)} s, the shot lasts ${(TL.lens[i] / t.fps).toFixed(2)} s (band ${T.min_s}-${T.max_s} s) — FIX: fewer words, an earlier at, or split it over two shots`, f0);
     if (typeof s.frames === "number" && (s.frames < T.min_s * t.fps - 1e-6 || s.frames > T.max_s * t.fps + 1e-6)) add("TALE_SHOT_BAND", `shot ${s.id}: frames ${s.frames} (${(s.frames / t.fps).toFixed(2)} s) is outside the shot band ${T.min_s}-${T.max_s} s — FIX: drop frames (the words set the length) or keep it inside config timing`, f0);
     if (s.mode === "tale") {
       if ([...who].some((w) => TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (tale): the trio speaks in a tale shot — FIX: mode "witness" for their reaction`, f0);
-      for (const h of TALE_HOST_TRIO) if (!ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching — FIX: the trio stands at the edges of every tale shot as eyewitnesses`, f0);
+      for (const h of TALE_HOST_TRIO) if (s.trio !== false && !ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching — FIX: the trio stands at the edges of every tale shot as eyewitnesses`, f0);
     }
     if (s.mode === "witness" && [...who].some((w) => !TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (witness): a tale character speaks — FIX: only the trio talks in a witness shot`, f0);
     if (s.mode === "kancil_narrates") {
@@ -253,8 +280,24 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const sides = new Set(t.shots.filter((s) => s.mode !== "witness").map(side).filter((x) => x));
     if (sides.size < 2) add("TALE_FRAMING_MONOTONE", `${TALE_HOST_TRIO[0]} stands on the same side of every tale / narration frame — FIX: flip the trio's arrangement in at least one shot (a new eyeline, not a template)`);
   }
-  for (const m of TALE_MODES) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the tale alternates the tale acting, the trio reacting and Kancil narrating`);
+  // the modes a tale must have come from config (direction.modes_required): the story is SHOWN; witness / narration
+  // beats are the director's choice per beat, never a quota (audit Timun Mas: the quota forced narration over action)
+  for (const m of TALE_WORLD.direction.modes_required) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the series format (config direction.modes_required) alternates the tale acting, the trio reacting and the narrator`);
   out.push(...checkTaleCharacters(t));
+  // the director layer blocks any tale that carries one (every new brief: plan_tale requires it); a tale written
+  // before the layer is listed as LEGACY by qa_paper_tale and blocks only under --production
+  // staging data the director layer added: a world change names a built recipe / a known kind, a gait a built action
+  for (const s of t.shots) {
+    for (const e of s.env ?? []) {
+      const ok = (e.kind === "rise" && !!e.recipe && !!RECIPES.recipes[e.recipe]) || (e.kind === "flood" && !e.recipe);
+      if (!ok) add("TALE_ENV_SCHEMA", `shot ${s.id}: env ${JSON.stringify({ kind: e.kind, recipe: e.recipe })} — FIX: kind "rise" with a built recipe, or kind "flood" (tint)`);
+      if (!Array.isArray(e.at) || e.at[0] < 0 || e.at[1] > 1 || e.at[0] >= e.at[1]) add("TALE_ENV_SCHEMA", `shot ${s.id}: env at ${JSON.stringify(e.at)} — FIX: [start, end] inside 0..1 of the shot`);
+      for (const w of [...(e.between ?? []), ...(e.near ? [e.near] : [])]) if (!s.cast.some((c) => c.who === w)) add("TALE_ENV_SCHEMA", `shot ${s.id}: env names ${w}, who is not in the shot`);
+    }
+    for (const c of s.cast) if (c.gait) { const d = CAST.characters[c.who]; if (d && !CAST.actions[d.plan]?.[c.gait]) add("TALE_ACTION_UNKNOWN", `shot ${s.id}: ${c.who} moves with gait "${c.gait}", which its body (${d.plan}) has no action for — FIX: one of ${Object.keys(CAST.actions[d.plan] ?? {}).join(", ")}`); }
+  }
+  for (const [id, c] of Object.entries(t.cast)) if (c.size && TALE_WORLD.direction.sizes[c.size] === undefined) add("TALE_SCHEMA", `cast ${id}: size "${c.size}" — FIX: one of ${Object.keys(TALE_WORLD.direction.sizes).join(", ")}`);
+  if (tIn.direction) out.push(...checkDirection(tIn));
   return out;
 }
 
@@ -419,6 +462,11 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   // the world's metres per real metre: the tale's own adults are REAL_ADULT_M tall
   const taleIds = Object.keys(tale.cast);
   const ratio = taleIds.length ? taleIds.reduce((k, id) => k + actors[id].height, 0) / taleIds.length / REAL_ADULT_M : 1;
+  // cast size (config direction.sizes): a giant is a giant against the adults, a baby is small; the world's metres stay
+  // the adults' (ratio above is from the unscaled cast) [TALE_SIZE_WORDS]
+  const baseScale: Record<string, number> = {};
+  for (const id of Object.keys(actors)) { baseScale[id] = TALE_WORLD.direction.sizes[tale.cast[id]?.size ?? "adult"] ?? 1; actors[id].root.scale.setScalar(baseScale[id]); }
+  const heightOf = (id: string) => actors[id].height * (baseScale[id] ?? 1);
   // places: biome ground / sea / sky / horizon / fill / ambience, off the stage and every lens sightline
   const places: Record<string, THREE.Group> = {};
   const env: Record<string, TaleEnv> = {};
@@ -439,12 +487,14 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   const pieces: TaleWorld["pieces"] = env[firstPlace].fill.map((o) => o.userData.tale);
   tale.set.forEach((s, k) => {
     const o = buildRecipe(kit, s.recipe, { seed: s.seed ?? 101 + k * 17 });
-    o.position.set(...s.pos);
+    // a piece of another place: pos is world metres, the place group sits at its centre
+    const pl = s.place && s.place !== firstPlace && places[s.place] ? s.place : firstPlace, c0 = pl === firstPlace ? [0, 0, 0] : tale.places[pl].centre;
+    o.position.set(s.pos[0] - c0[0], s.pos[1] - c0[1], s.pos[2] - c0[2]);
     o.rotation.y = s.yaw ?? 0;
     o.scale.setScalar(s.scale ?? 1);
     o.name = `set:${s.recipe}${s.sig ? `:${s.sig}` : ""}`;
     o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    places[firstPlace].add(o);
+    places[pl].add(o);
     if (s.sig) sigs[s.sig] = o;
     pieces.push({ recipe: s.recipe, h: recipeHeightOf(kit, hCache, s.recipe) * (s.scale ?? 1), sig: s.sig, myth: s.myth });
   });
@@ -462,6 +512,47 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       pieces.push({ recipe: sc.recipe, h: recipeHeightOf(kit, hCache, sc.recipe) * o.scale.x });
     }
   }
+  // world changes (shot.env, config direction.env): built hidden at load, grown over their shot window, kept at their
+  // place for the rest of the tale (what the words say turns into something is SHOWN turning) [TALE_WORDS_UNSHOWN]
+  type EnvBuilt = { shot: number; at: [number, number]; kind: "rise" | "flood"; objs: THREE.Object3D[]; level: number };
+  const envBuilt: EnvBuilt[] = [];
+  const EV = TALE_WORLD.direction.env;
+  const cueEnd = (sh: TaleShot, who: string, u: number) => {
+    const c = sh.cast.find((x) => x.who === who);
+    if (!c) return null;
+    const w = c.walk ? smooth((u - c.walk[0]) / Math.max(1e-3, c.walk[1] - c.walk[0])) * (c.walk_m ?? 1.2) : 0;
+    return new THREE.Vector3(c.pos[0] + Math.sin(c.yaw) * w, 0, c.pos[2] + Math.cos(c.yaw) * w);
+  };
+  tale.shots.forEach((sh, si) => (sh.env ?? []).forEach((e, ei) => {
+    const pl = places[sh.place] ? sh.place : firstPlace, c0 = new THREE.Vector3(...(pl === firstPlace ? [0, 0, 0] as V3 : tale.places[pl].centre));
+    const mids = sh.cast.filter((c) => c.layer === "mid"), half = (e.spread_m ?? 4) / 2;
+    const stage = mids.length ? mids.reduce((v, c) => v.add(new THREE.Vector3(c.pos[0], 0, c.pos[2])), new THREE.Vector3()).multiplyScalar(1 / mids.length) : new THREE.Vector3(...tale.places[sh.place].centre);
+    let a = stage.clone().add(new THREE.Vector3(-half, 0, -1.5)), b = stage.clone().add(new THREE.Vector3(half, 0, -1.5));
+    if (e.between) { const p = cueEnd(sh, e.between[0], e.at[1]), q = cueEnd(sh, e.between[1], e.at[1]); if (p && q) { a = p.clone().lerp(q, 0.3); b = p.clone().lerp(q, 0.7); } }
+    else if (e.near) { const p = cueEnd(sh, e.near, e.at[1]); if (p) { a = p.clone().add(new THREE.Vector3(-half, 0, -1.2)); b = p.clone().add(new THREE.Vector3(half, 0, -1.2)); } }
+    const objs: THREE.Object3D[] = [];
+    if (e.kind === "rise" && e.recipe) {
+      const n = Math.max(1, Math.min(EV.rise_n_max, e.n ?? 5));
+      for (let q = 0; q < n; q++) {
+        const o = buildRecipe(kit, e.recipe, { seed: 4441 + si * 97 + ei * 13 + q * 7 });
+        const p = a.clone().lerp(b, n > 1 ? q / (n - 1) : 0.5);
+        p.x += (((q * 37) % 5) - 2) * 0.12; p.z += (((q * 53) % 5) - 2) * 0.18;
+        o.position.copy(p.sub(c0)); o.rotation.y = q * 1.7;
+        o.userData.s = e.scale ?? 1; o.scale.setScalar(1e-3); o.visible = false;
+        o.name = `env:${e.recipe}`;
+        o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+        places[pl].add(o); objs.push(o);
+      }
+    } else if (e.kind === "flood") {
+      const ref = e.tint ?? "pal:tale.stone";
+      const col = ref.startsWith("tale:") ? String(palPath(`tales.${tale.id}.${ref.slice(5)}`)) : ref.startsWith("pal:") ? String(palPath(ref.slice(4))) : ref;
+      const m = new THREE.Mesh(new THREE.CircleGeometry(EV.flood_r, 40), new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.9 }));
+      const mid = a.clone().lerp(b, 0.5).sub(c0);
+      m.rotation.x = -Math.PI / 2; m.position.set(mid.x, -0.05, mid.z); m.visible = false; m.name = "env:flood"; m.receiveShadow = true;
+      places[pl].add(m); objs.push(m);
+    }
+    envBuilt.push({ shot: si, at: e.at, kind: e.kind, objs, level: Math.min(EV.level_max_m, e.level_m ?? 0.6) });
+  }));
   // name tags: a paper card on a stick that pops up beside the character the first time it is on screen
   const cards: Record<string, THREE.Object3D> = {};
   for (const [id, cc] of Object.entries(tale.cast)) {
@@ -682,10 +773,14 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       if (bf && (first < 0 || first > (bl ? bl.i + 1 : i))) {
         // a character born of a transform stands at its source's mark, unfolding as the source folds away
         const src = actors[bf.from];
-        if (bf.k > 0.5 && src) { a.root.visible = true; a.root.position.copy(src.root.position); a.root.rotation.y = src.root.rotation.y; a.root.scale.set(Math.max(0.02, 2 * bf.k - 1), 1, 1); a.pose({ action: "idle", t: ts }); }
+        if (bf.k > 0.5 && src) { const bs = baseScale[id] ?? 1; a.root.visible = true; a.root.position.copy(src.root.position); a.root.rotation.y = src.root.rotation.y; a.root.scale.set(Math.max(0.02, 2 * bf.k - 1) * bs, bs, bs); a.pose({ action: "idle", t: ts }); }
         continue;
       }
       if (first < 0 || first > (bl ? bl.i + 1 : i)) continue;
+      // who is in the frame = who is in the shot's cast (audit: an actor of a later beat stood in an earlier one);
+      // across a move both shots' casts may be seen
+      const inShot = (j: number) => !!tale.shots[j]?.cast.some((c) => c.who === id);
+      if (!(inShot(i) || (bl && (inShot(bl.i) || inShot(bl.i + 1))))) continue;
       let at = castAt(id, bl ? bl.i : i, bl ? 1 : us), walking = false;
       if (bl) {
         const nx = tale.shots[bl.i + 1].cast.find((c) => c.who === id);
@@ -709,10 +804,24 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       const xNow = c?.transform, xDone = doneBy(id, i), xr = xNow ? XF[xNow.to] : xDone ? XF[xDone.to] : undefined;
       const xk = xNow ? smooth((u - xNow.at[0]) / Math.max(1e-3, xNow.at[1] - xNow.at[0])) : xDone ? 1 : 0;
       const frozenT = xNow && xr?.freeze && xk > 0 ? (st[i] + xNow.at[0] * (ln[i] - 1)) / tale.fps : xDone && xr?.freeze ? 0 : null;
-      a.pose({ action: walking || cueWalk ? "walk" : c?.action ?? "idle", t: frozenT ?? ts + (id.length % 5) * 0.37, talking: speaking.has(id) && xk === 0 });
-      a.root.scale.set(1, 1, 1);
-      if (xr?.becomes) { if (xk >= 0.5) a.root.visible = false; else a.root.scale.set(Math.max(0.02, 1 - 2 * xk), 1, 1); }
+      a.pose({ action: walking ? "walk" : cueWalk ? c?.gait ?? "walk" : c?.action ?? "idle", t: frozenT ?? ts + (id.length % 5) * 0.37, talking: speaking.has(id) && xk === 0 });
+      const bs = baseScale[id] ?? 1;
+      a.root.scale.setScalar(bs);
+      if (xr?.becomes) { if (xk >= 0.5) a.root.visible = false; else a.root.scale.set(Math.max(0.02, 1 - 2 * xk) * bs, bs, bs); }
       if (stone[id]) stone[id](xr?.tint ? xk : 0, xr?.tint);
+      // sinking (transform sink_m): down into the ground / water by sink_m of its own height over the window
+      if (xr?.sink_m) a.root.position.y -= xr.sink_m * heightOf(id) * xk;
+    }
+    // world changes: hidden before their shot, growing over its window, grown after it
+    for (const e of envBuilt) {
+      const k = i < e.shot ? -1 : i > e.shot ? 1 : smooth((u - e.at[0]) / Math.max(1e-3, e.at[1] - e.at[0]));
+      e.objs.forEach((o, q) => {
+        if (k <= 0) { o.visible = false; return; }
+        if (e.kind === "flood") { o.visible = true; o.position.y = -0.05 + e.level * k; return; }
+        const kq = Math.min(1, Math.max(0, k * 1.4 - (q / Math.max(1, e.objs.length)) * 0.4)), s = o.userData.s ?? 1;
+        o.visible = kq > 0.001;
+        o.scale.set(s * (0.6 + 0.4 * kq), Math.max(1e-3, s * kq), s * (0.6 + 0.4 * kq));
+      });
     }
     // name tags: pop up beside their character, facing the lens
     for (const [id, g] of Object.entries(cards)) {
@@ -722,13 +831,15 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       const k = Math.min(smooth((u - cue.u[0]) / 0.08), smooth((cue.u[1] - u) / 0.06));
       g.visible = k > 0.01;
       const d = cam.position.distanceTo(a.root.position), sc = Math.max(1.2, d / 6);
-      g.position.copy(a.root.position).add(new THREE.Vector3(0, a.height + 0.3 + 0.21 * sc, 0));
+      g.position.copy(a.root.position).add(new THREE.Vector3(0, heightOf(id) + 0.3 + 0.21 * sc, 0));
       g.quaternion.copy(cam.quaternion);
       g.scale.setScalar(Math.max(1e-3, k) * sc);
       // keep the whole tag inside the safe frame: slide it toward the frame centre along the lens' right vector
       const pc = g.position.clone().project(cam), tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
-      const halfNdc = (0.75 * sc) / Math.max(0.1, d * tanH), lim = 0.9 - halfNdc;
-      if (Math.abs(pc.x) > lim) g.position.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), -(pc.x - Math.sign(pc.x) * lim) * d * tanH);
+      // inside the platform's UI-safe frame (config direction.ui_safe: the right edge holds the like / share buttons)
+      const UI = TALE_WORLD.direction.ui_safe, halfNdc = (0.75 * sc) / Math.max(0.1, d * tanH), limR = 1 - 2 * UI.right - halfNdc, limL = -(1 - 2 * UI.left) + halfNdc;
+      const over = pc.x > limR ? pc.x - limR : pc.x < limL ? pc.x - limL : 0;
+      if (over) g.position.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), -over * d * tanH);
     }
     applyPaperMotion(root, t, mlook, places[shot.place]);
     const fwd = new THREE.Vector3();
@@ -909,6 +1020,19 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       if (m.b.behind || h / 2 < bands.mid_min_h) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}`, `shot ${shot.id} f${f}: ${m.id} is ${(h / 2 * 100).toFixed(0)} % of the frame tall (< ${bands.mid_min_h * 100} %): the story's actor reads as a speck — FIX: bring the actor / lens closer`, f);
       if (Math.abs(cx) > bands.mid_max_x) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}:x`, `shot ${shot.id} f${f}: ${m.id} stands at x ${cx.toFixed(2)} (|x| > ${bands.mid_max_x}): the action is off the stage centre — FIX: the tale actors play between the trio`, f);
     }
+    // the size a shot's label promises (frame.size) is the size its subject has on screen (audit: a "close" read as a
+    // long shot and passed) [TALE_SIZE_LABEL] — config direction.size_h
+    const fsz = shot.frame?.size;
+    if (fsz && mode !== "witness" && midBoxes.length) {
+      const subj = shot.frame?.subject?.length ? shot.frame.subject : speaker && midBoxes.some((m) => m.id === speaker) ? [speaker] : midBoxes.map((m) => m.id);
+      const hs = midBoxes.filter((m) => subj.includes(m.id) && !m.b.behind).map((m) => (Math.min(1, m.b.y1) - Math.max(-1, m.b.y0)) / 2);
+      const band = TALE_WORLD.direction.size_h[fsz];
+      if (hs.length && band) {
+        const h = Math.max(...hs);
+        row.size = `${fsz} ${(h * 100).toFixed(0)}%h`;
+        if (h < band[0] || h > band[1]) add("TALE_SIZE_LABEL", String(shot.id), `shot ${shot.id} f${f}: labelled "${fsz}" but its subject is ${(h * 100).toFixed(0)} % of the frame tall (band ${band[0] * 100}-${band[1] * 100} %) — FIX: the solver's size_m for "${fsz}", the subject, or the label the shot really is`, f);
+      }
+    }
     if (mids.length) {
       cam.updateMatrixWorld(true);
       const vis = occl.filter((m) => shownP(m));
@@ -947,6 +1071,9 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       if (!g.visible) continue;
       const b = ndcBox(g, cam), h = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2;
       if (!b.behind && b.x0 > -1 && b.x1 < 1 && b.y0 > -1 && b.y1 < 1 && h >= bands.card_min_h) cardSeen[id] = Math.min(cardSeen[id] ?? Infinity, f);
+      // the platform UI covers the frame edges (like / share column right, caption bottom, status top) [TALE_UI_SAFE]
+      const UI = TALE_WORLD.direction.ui_safe;
+      if (!b.behind && h >= bands.card_min_h && (b.x1 > 1 - 2 * UI.right + 0.01 || b.x0 < -(1 - 2 * UI.left) - 0.01 || b.y1 > 1 - 2 * UI.top + 0.01 || b.y0 < -(1 - 2 * UI.bottom) - 0.01)) add("TALE_UI_SAFE", `${id}`, `${id}'s name card reaches into the platform UI area (x ${b.x0.toFixed(2)}..${b.x1.toFixed(2)}, y ${b.y0.toFixed(2)}..${b.y1.toFixed(2)}; safe x ${(-(1 - 2 * UI.left)).toFixed(2)}..${(1 - 2 * UI.right).toFixed(2)}, y ${(-(1 - 2 * UI.bottom)).toFixed(2)}..${(1 - 2 * UI.top).toFixed(2)}) — FIX: a lens that leaves room above the actor, or the card's cue later`, f);
       row[`card:${id}`] = `${(h * 100).toFixed(1)}%h`;
     }
     for (const [sig, o] of Object.entries(world.sigs)) {

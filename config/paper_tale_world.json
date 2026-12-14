@@ -139,7 +139,8 @@
     "size_m": {
       "wide": 16,
       "medium": 11,
-      "close": 9
+      "close": 9,
+      "close_solo": 5
     },
     "angle": {
       "low": {
@@ -583,7 +584,7 @@
     "ambon": "papua_maluku"
   },
   "transforms": {
-    "_doc": "what a tale actor can become over a cue window (cast cue transform {to, at:[u0,u1], into?}): tint = the paper colour it turns to (style-pack path), freeze = the pose stops at the start of the change, becomes = a paper flip into another cast character at the same mark. A new curse is a row here, never code ([TALE_TRANSFORM_UNKNOWN])",
+    "_doc": "what a tale actor can become over a cue window (cast cue transform {to, at:[u0,u1], into?}): tint = the paper colour it turns to (style-pack path), freeze = the pose stops at the start of the change, becomes = a paper flip into another cast character at the same mark. A new curse is a row here, never code ([TALE_TRANSFORM_UNKNOWN]) sink_m = the actor goes down into the ground / water by that many of its own heights over the window (tenggelam), keeping its action.",
     "batu": {
       "tint": "pal:tale.stone",
       "freeze": true
@@ -602,7 +603,8 @@
     },
     "menjadi": {
       "becomes": true
-    }
+    },
+    "tenggelam": { "sink_m": 1.2, "freeze": false }
   },
   "acting": {
     "_doc": "tale acting (TALE_ACTING_FLAT): in a tale / kancil_narrates shot under a strong mood, at least one tale actor must ACT (an action that is acting and not talk / walk / idle); by_mood = what the planner gives the speaker / the listeners when the brief names no action",
@@ -660,5 +662,233 @@
     ],
     "extras_gap": 1.5,
     "extras_max": 3
+  },
+  "direction": {
+    "_doc": "Director layer (claude 2026-12-14, audit Timun Mas 126 findings): every tale brief carries direction {logline, theme, pov, question, setups[]} and every beat fn / feel / why. paperTaleDirect.checkDirection reads them and the words, for ANY tale: nothing here names a tale, a place or a character. functions = the dramatic job of a beat, in story order (rank); one climax, then release / resolve. feel = the beat's emotional intensity 0..1 (the curve the edit, music and camera follow). pov = the cast id whose story it is: in >= pov_share_min of the non-witness beats and in the climax and the last beat. hook_s = the tale's first line starts by then. climax_pause_s = silence after the climax's last line before the next word (the audience breathes). first_person = pronoun forms that make a line belong to its speaker: a narrator never says them outside quotes, and a planner never moves such a line to another speaker. show_words = word stems that, when said in a beat, must be SHOWN in that beat: one of the actions, a move gait, a transform or an env change listed (words vs picture). size_words = words in a cast card / sub that demand a size (cast.size). sizes = the scale of a cast size against an adult. size_h = the subject's frame height band a size label promises (probe). ui_safe = the 9:16 frame fractions platform UI covers (name cards and subtitles stay out).",
+    "functions": [
+      "hook",
+      "setup",
+      "inciting",
+      "rise",
+      "climax",
+      "release",
+      "resolve"
+    ],
+    "rank": {
+      "hook": 0,
+      "setup": 1,
+      "inciting": 2,
+      "rise": 3,
+      "climax": 4,
+      "release": 5,
+      "resolve": 6
+    },
+    "pov_share_min": 0.5,
+    "hook_s": 1.5,
+    "climax_pause_s": 0.6,
+    "climax_feel_min": 0.8,
+    "first_person": [
+      "aku",
+      "ku",
+      "daku",
+      "saya",
+      "kami",
+      "milikku",
+      "punyaku"
+    ],
+    "first_person_suffix": [
+      "ku"
+    ],
+    "narrators": [
+      "kancil"
+    ],
+    "show_skip": ["tumbuhan", "terjadi", "kejadian", "jadinya", "buru-buru", "terburu"],
+    "show_words": {
+      "lari": {
+        "gait": [
+          "run"
+        ]
+      },
+      "kabur": {
+        "gait": [
+          "run"
+        ]
+      },
+      "kejar": {
+        "gait": [
+          "run"
+        ]
+      },
+      "lempar": {
+        "action": [
+          "throw"
+        ]
+      },
+      "lontar": {
+        "action": [
+          "throw"
+        ]
+      },
+      "peluk": {
+        "action": [
+          "hug"
+        ]
+      },
+      "dekap": {
+        "action": [
+          "hug"
+        ]
+      },
+      "tenggelam": {
+        "transform": [
+          "tenggelam"
+        ]
+      },
+      "jatuh": {
+        "action": [
+          "fall"
+        ],
+        "transform": [
+          "tenggelam"
+        ]
+      },
+      "roboh": {
+        "action": [
+          "fall"
+        ],
+        "env": [
+          "rise",
+          "flood"
+        ]
+      },
+      "tumbuh": {
+        "env": [
+          "rise"
+        ]
+      },
+      "jadi": {
+        "env": [
+          "rise",
+          "flood"
+        ],
+        "transform": [
+          "batu",
+          "emas",
+          "kayu",
+          "garam",
+          "menjadi"
+        ]
+      },
+      "menjadi": {
+        "env": [
+          "rise",
+          "flood"
+        ],
+        "transform": [
+          "batu",
+          "emas",
+          "kayu",
+          "garam",
+          "menjadi"
+        ]
+      },
+      "berubah": {
+        "env": [
+          "rise",
+          "flood"
+        ],
+        "transform": [
+          "batu",
+          "emas",
+          "kayu",
+          "garam",
+          "menjadi"
+        ]
+      },
+      "banjir": {
+        "env": [
+          "flood"
+        ]
+      },
+      "meluap": {
+        "env": [
+          "flood"
+        ]
+      },
+      "terbang": {
+        "action": [
+          "flap",
+          "glide"
+        ]
+      },
+      "berlutut": {
+        "action": [
+          "kneel_plead",
+          "kneel_pray"
+        ]
+      },
+      "menangis": {
+        "action": [
+          "weep"
+        ]
+      }
+    },
+    "size_words": {
+      "raksasa": "giant",
+      "giant": "giant",
+      "buto": "giant",
+      "bayi": "baby"
+    },
+    "sizes": {
+      "adult": 1.0,
+      "child": 0.7,
+      "baby": 0.4,
+      "giant": 2.6
+    },
+    "size_h": {
+      "close": [
+        0.38,
+        4.0
+      ],
+      "medium": [
+        0.18,
+        0.8
+      ],
+      "wide": [
+        0.0,
+        0.36
+      ]
+    },
+    "ui_safe": {
+      "top": 0.1,
+      "bottom": 0.2,
+      "left": 0.04,
+      "right": 0.14
+    },
+    "modes_required": [
+      "tale",
+      "witness",
+      "kancil_narrates"
+    ],
+    "moves": {
+      "_doc": "brief beat moves {who: {gait, m, dir, after?}}: the actor travels m metres over walk window [u0,u1] with the gait's pose; dir = left | right | toward | away (screen side of the stage axis); after = chase: this actor runs behind that one at gap_m.",
+      "walk_window": [
+        0.12,
+        0.88
+      ],
+      "gap_m": 1.6,
+      "dirs": {
+        "left": -90,
+        "right": 90,
+        "toward": 0,
+        "away": 180
+      }
+    },
+    "env": {
+      "_doc": "brief beat env [{kind, recipe?, tint?, at:[u0,u1], n, spread_m, near?, level_m?}]: rise = n pieces (the tale's own world piece or a library recipe) grow out of the ground over the window along a line behind `near` (a cast id) across spread_m; flood = a paper sheet in tint (style-pack path or the tale palette key) rises to level_m around `near`. What grew stays for the rest of the tale at that place.",
+      "rise_n_max": 12,
+      "flood_r": 6,
+      "level_max_m": 2.0
+    }
   }
 }

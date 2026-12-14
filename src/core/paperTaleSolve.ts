@@ -21,6 +21,8 @@ export type TaleAngle = "low" | "eye" | "high";
 /** how a shot is framed when it has no hand camera */
 export type TaleFrameIntent = {
   size?: TaleSize; angle?: TaleAngle;
+  /** the author chose this frame: never swapped to dodge a repeat (the gate reports the repeat instead) */
+  locked?: boolean;
   /** turn the lens around the subject (deg, + = the lens moves to +x of the stage axis); default 0 */
   side_deg?: number;
   /** mirror the trio (Kirana on the right) */
@@ -91,10 +93,16 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
     return { from: { pos: v3(pos), look: v3(look) }, to: { pos: v3(to), look: v3(look) } };
   }
   const speakers = (shot.lines ?? []).map((l) => l.who).filter((w) => mids.some((c) => c.who === w));
-  const subj = f.subject?.length ? mids.filter((c) => f.subject!.includes(c.who)) : mids;
-  const C = centroid((subj.length ? subj : mids).map((c) => c.pos));
   const size: TaleSize = f.size ?? (index === 0 ? "wide" : "medium"), angle: TaleAngle = f.angle ?? (index === 0 ? "high" : "eye");
-  const D = S.size_m[size], A = S.angle[angle];
+  // a CLOSE shot is on one face: the subject defaults to the first speaking tale actor (else every mid actor), and only
+  // the subject has to fit the frame (Timun Mas audit: "close" shots framed two full bodies at 9 m, 17-31 % of the frame)
+  // a real close-up needs the trio off the beat (shot.trio false): with the trio at the edges a face this close is covered,
+  // so a trio shot labelled "close" keeps the old two-body lens and TALE_SIZE_LABEL reports it (the planner warns first)
+  const solo = size === "close" && shot.trio === false;
+  const closeOn = solo && !f.subject?.length && speakers.length ? mids.filter((c) => c.who === speakers[0]) : [];
+  const subj = f.subject?.length ? mids.filter((c) => f.subject!.includes(c.who)) : closeOn.length ? closeOn : mids;
+  const C = centroid((subj.length ? subj : mids).map((c) => c.pos));
+  const D = solo ? S.size_m.close_solo ?? S.size_m.close : S.size_m[size], A = S.angle[angle];
   // the audience side (+z of the stage), turned side_deg; then turned (up to max_side_deg) until the speaker's face reaches the lens
   let az = THREE.MathUtils.degToRad(f.side_deg ?? 0);
   const main = speakers.length && shot.mode === "tale" ? mids.find((c) => c.who === speakers[0]) : undefined;
@@ -110,7 +118,8 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   const dir = new THREE.Vector3(Math.sin(az), 0, Math.cos(az)), right = new THREE.Vector3(dir.z, 0, -dir.x);
   // back off until every mid actor sits within |ndc x| <= mid_x_max (the trio's edges stay clear of listeners)
   const tanH = Math.tan(THREE.MathUtils.degToRad(S.fov_deg / 2)) * S.aspect;
-  const ndcMax = (dist: number) => Math.max(0, ...mids.map((c) => {
+  const fitOn = solo && subj.length ? subj : mids;
+  const ndcMax = (dist: number) => Math.max(0, ...fitOn.map((c) => {
     const v = new THREE.Vector3(c.pos[0], 0, c.pos[2]).sub(C);
     return Math.abs(v.dot(right)) / (Math.max(0.5, dist - v.dot(dir)) * tanH);
   }));
@@ -142,12 +151,14 @@ export function timeLines(lines: TaleLine[]): TaleLine[] {
 /** The default framing when a shot has neither a camera nor a frame (also what plan_tale writes): a wide / high
  * opening, then size / angle / side varied shot to shot, a low angle on the last tale shot, the trio flipped for the
  * second half (one swap, not a ping-pong), a witness shot turned a little off the trio's axis. */
-export function autoFrame(modes: TaleMode[], i: number): TaleFrameIntent {
+export function autoFrame(modes: TaleMode[], i: number, trioOff?: boolean[]): TaleFrameIntent {
   if (modes[i] === "witness") return { side_deg: (i % 2 ? 1 : -1) * 10 };
   const nonWit = modes.map((m, k) => (m === "witness" ? -1 : k)).filter((k) => k >= 0), k = nonWit.indexOf(i);
   const lastTale = modes.lastIndexOf("tale");
   if (k === 0) return { size: "wide", angle: "high" };
-  const sizes: TaleSize[] = ["medium", "close"], angles: TaleAngle[] = ["eye", "eye", "high"], sides = [0, 12, -12, 7, -7, 16, -16];
+  // a directed plan (trioOff given): a close-up only where the beat drops the trio (the eyewitnesses would cover the face);
+  // a tale written before the director layer keeps its old medium / close alternation (its framing is gated as it is)
+  const sizes: TaleSize[] = ["medium", !trioOff || trioOff[i] ? "close" : "medium"], angles: TaleAngle[] = ["eye", "eye", "high"], sides = [0, 12, -12, 7, -7, 16, -16];
   return { size: sizes[k % 2], angle: i === lastTale ? "low" : angles[k % 3], side_deg: sides[k % sides.length], flip: k >= Math.ceil(nonWit.length / 2) };
 }
 
@@ -159,11 +170,12 @@ function clearOfRepeats(shot: TaleShotIn, done: TaleShot[], i: number): TaleShot
   const lens = (c: TaleShot["camera"]) => { const p = new THREE.Vector3(...c.from.pos); return { p, d: new THREE.Vector3(...c.from.look).sub(p).normalize() }; };
   const repeats = (c: TaleShot["camera"]) => { const a = lens(c); return done.some((s) => { const b = lens(s.camera); return a.p.distanceTo(b.p) < F.repeat_m && THREE.MathUtils.radToDeg(a.d.angleTo(b.d)) < F.repeat_deg; }); };
   const first = solveShotCamera(shot, done[i - 1] ?? null, i);
-  if (shot.mode === "witness" || !repeats(first)) return first;
-  const s0 = f.size ?? "medium", a0 = f.angle ?? "eye";
+  // a LOCKED frame (the author chose it) is never swapped silently: TALE_FRAMING_REPEAT reports it instead
+  if (shot.mode === "witness" || f.locked || !repeats(first)) return first;
+  const s0 = f.size ?? "medium", a0 = f.angle ?? "eye", okSizes = SIZES.filter((x) => x !== "close" || shot.trio === false || !shot.fn);
   const tries: TaleFrameIntent[] = [
-    ...SIZES.filter((x) => x !== s0).map((size) => ({ ...f, size })),
-    ...ANGLES.filter((x) => x !== a0).flatMap((angle) => [{ ...f, angle }, ...SIZES.filter((x) => x !== s0).map((size) => ({ ...f, size, angle }))]),
+    ...okSizes.filter((x) => x !== s0).map((size) => ({ ...f, size })),
+    ...ANGLES.filter((x) => x !== a0).flatMap((angle) => [{ ...f, angle }, ...okSizes.filter((x) => x !== s0).map((size) => ({ ...f, size, angle }))]),
   ];
   for (const fr of tries) { const c = solveShotCamera({ ...shot, frame: fr }, done[i - 1] ?? null, i); if (!repeats(c)) return c; }
   return first;
@@ -187,7 +199,7 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
     const camera = s.camera ?? clearOfRepeats({ ...s, lines, frame }, shots, i);
     const have = new Set(s.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
     const speakers = lines.map((l) => l.who);
-    const solved = have.size === SOLVER_TRIO.length ? [] : trioMarks(camera.from, s.mode, !!frame?.flip, speakers).filter((c) => !have.has(c.who));
+    const solved = have.size === SOLVER_TRIO.length || (s.trio === false && s.mode !== "witness") ? [] : trioMarks(camera.from, s.mode, !!frame?.flip, speakers).filter((c) => !have.has(c.who));
     const { frame: _f, ...rest } = s;
     shots.push({ ...rest, frame, lines, camera, cast: [...s.cast, ...solved] } as TaleShot);
   });
@@ -202,7 +214,7 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
       const away = (p: [number, number, number]) => { const v = new THREE.Vector3(...p); const xz = v.clone().sub(L).setY(0).multiplyScalar(k); return [+(L.x + xz.x).toFixed(3), p[1], +(L.z + xz.z).toFixed(3)] as [number, number, number]; };
       const camera = { from: { ...sh.camera.from, pos: away(sh.camera.from.pos) }, to: { ...sh.camera.to, pos: away(sh.camera.to.pos) } };
       const have = new Set(s0.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
-      const solved = have.size === SOLVER_TRIO.length ? [] : trioMarks(camera.from, s0.mode, !!sh.frame?.flip, sh.lines.map((l) => l.who)).filter((c) => !have.has(c.who));
+      const solved = have.size === SOLVER_TRIO.length || s0.trio === false ? [] : trioMarks(camera.from, s0.mode, !!sh.frame?.flip, sh.lines.map((l) => l.who)).filter((c) => !have.has(c.who));
       shots[0] = { ...sh, camera, cast: [...s0.cast, ...solved] } as TaleShot;
     }
   }

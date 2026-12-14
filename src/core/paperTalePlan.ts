@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { buildCharacter } from "./paperCharacter";
 import { createPaperKit, type PaperLook } from "./paperWorld";
-import type { TaleCastCue, TaleDoc, TaleExtras, TaleMode, TaleShotIn } from "./paperTale";
+import type { TaleCastCue, TaleDirection, TaleDoc, TaleEnvCue, TaleExtras, TaleMode, TaleShotIn } from "./paperTale";
 import { autoFrame, pieceRadius, SOLVER, SOLVER_TRIO, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
 import { registerTaleWorld, type TaleOwnWorld } from "./paperTaleOwn";
 import { REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
@@ -23,6 +23,9 @@ export type TaleBrief = {
   id: string; title: string; region: string; fps?: number;
   /** the people whose tale it is (minang, bugis...): buildings, cast and costumes must be theirs */
   culture?: string;
+  /** the DIRECTOR layer (skill references/DIRECTING.md): what the tale is about, the question the hook asks, whose story it
+   * is, which setups pay off where. Required: without it the tale is a list of scenes, not a story (TALE_DIRECTION_MISSING) */
+  direction?: TaleDirection;
   /** the tale's own world (palette, pieces, biomes): set pieces and biomes are named from it, never from the library */
   world?: TaleOwnWorld;
   /** villagers behind the action: { place, who: a role "extra" character, n, action? } */
@@ -30,15 +33,26 @@ export type TaleBrief = {
   /** places: biome + shoreline + the sun's world azimuth (centre default: 400 m apart along x) */
   places: Record<string, Omit<TalePlace, "centre"> & { centre?: V3; stage_s?: number }>;
   /** the tale's own characters (role "tale" in config/paper_characters.json): name tag */
-  cast: Record<string, { card: string; sub: string; outsider?: boolean }>;
+  cast: Record<string, { card: string; sub: string; outsider?: boolean; /** adult (default) / child / baby / giant: config direction.sizes */ size?: string }>;
   /** the story's own set: zone = a biome zone (default: the first zone that allows the recipe, stage-facing first);
    * side = where on the stage it stands; sig = a story signature (>= 2); myth = a legendary piece */
-  set: { recipe: string; sig?: string; zone?: string; side?: "left" | "right" | "centre"; myth?: boolean; x?: number }[];
+  set: { recipe: string; sig?: string; zone?: string; side?: "left" | "right" | "centre"; myth?: boolean; x?: number; /** the place it stands at (default: the first place) */ place?: string }[];
   beats: {
     mode: TaleMode; mood: string; place?: string; name?: string;
+    /** the beat's dramatic job (config direction.functions), its intensity 0..1 and why it is in the tale */
+    fn?: string; feel?: number; why?: string;
+    /** false = the host trio stays off this beat (an intimate or a fast beat); default on */
+    trio?: boolean;
+    /** who moves in this beat: to = left / right / toward / away (or yaw_deg), m metres, gait walk / run (config actions),
+     * after = chase that actor (placed gap_m behind it, same heading) */
+    moves?: Record<string, { to?: string; yaw_deg?: number; m?: number; gait?: string; after?: string }>;
+    /** the world changes in this beat: a forest / wall rises, water floods (paperTale TaleEnvCue) */
+    env?: TaleEnvCue[];
+    /** a show-word (lari, menjadi...) said but meant otherwise: { word: why } — TALE_WORDS_UNSHOWN accepts it */
+    said_not_shown?: Record<string, string>;
     /** the tale actors in this beat (mid layer); witness beats have none */
     cast?: string[];
-    lines: { who: string; text: string; at?: number }[];
+    lines: { who: string; text: string; at?: number; /** the real spoken length from the voice (paper_sync_lines) */ dur?: number }[];
     /** the story situation leading INTO this beat (config bridges.situations), e.g. time_short; a place change without one = place_near */
     situation?: string;
     actions?: Record<string, string>;
@@ -76,10 +90,13 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
   };
   // set pieces: a zone that allows the recipe (stage-facing zones first), spread left / right of the stage
   const set: TaleSetPiece[] = [];
-  const fp = places[first], b = W.biomes[fp.biome];
-  const order = ["beach", "waterline", "village", "sea", ...Object.keys(b?.allow ?? {})];
+  const order0 = ["beach", "waterline", "village", "sea"];
   let lr = -1;
   for (const [k, it] of brief.set.entries()) {
+    // each piece is dressed at its own place (a tale moves: house, field, river...), in that place's biome zones
+    const pid = it.place && places[it.place] ? it.place : first;
+    if (it.place && !places[it.place]) notes.push({ level: "warn", msg: `set ${it.recipe}: place "${it.place}" is not in places — stands at ${first}` });
+    const fp = places[pid], b = W.biomes[fp.biome], order = [...order0, ...Object.keys(b?.allow ?? {})];
     if (W.scale.far_only.includes(it.recipe)) { notes.push({ level: "warn", msg: `set ${it.recipe}: far-only (the biome's horizon draws it) — dropped` }); continue; }
     if (W.scale.sky_only.includes(it.recipe)) { set.push({ recipe: it.recipe, pos: [r2((k % 2 ? 1 : -1) * (2 + k)), W.scale.sky_min_y + 2 + (k % 3), r2(fp.shore_z - 14 - 4 * (k % 3))] }); continue; }
     const zone = it.zone ?? order.find((z) => (b?.allow[z] ?? []).includes(it.recipe));
@@ -87,13 +104,13 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
     if (!zone || !rg) { notes.push({ level: "warn", msg: `set ${it.recipe}: no zone of biome ${fp.biome} allows it — dropped (allowed per zone: config biomes.${fp.biome}.allow)` }); continue; }
     const side = it.side === "centre" ? 0 : it.side === "left" ? -1 : it.side === "right" ? 1 : (lr = -lr);
     // a stage-zone piece stands behind the actors (deeper than the stage) so it never covers them; a backshore piece far behind the lens (seen by witness shots)
-    const stageZ = stageOf(first).z, behindStage = Math.min(rg[1], stageZ - 2.5);
+    const stageZ = stageOf(pid).z - fp.centre[2], behindStage = Math.min(rg[1], stageZ - 2.5);
     const z = zone === "sea" ? rg[0] + 8 : zone === "waterline" ? fp.shore_z + 0.2 : stageZ >= rg[0] && behindStage > rg[0] ? (rg[0] + behindStage) / 2 : rg[0] < stageZ ? (rg[0] + rg[1]) / 2 : Math.max(rg[0] + 4, 20);
     let x = it.x ?? (zone === "sea" ? side * 3 : side * (it.sig ? 3.6 + (k % 2) : 5.5 + (k % 3)));
     // never two pieces on one footprint: step outward (a hand x stays as written)
     const rad = pieceRadius(it.recipe);
-    for (let n = 0; it.x === undefined && n < 12 && set.some((q) => Math.hypot(q.pos[0] - fp.centre[0] - x, q.pos[2] - z) < rad + pieceRadius(q.recipe) + 0.3); n++) x += (side || 1) * 1.2;
-    set.push({ recipe: it.recipe, pos: [r2(fp.centre[0] + x), 0, r2(z)], ...(it.sig ? { sig: it.sig } : {}), ...(it.myth ? { myth: true } : {}) });
+    for (let n = 0; it.x === undefined && n < 12 && set.some((q) => (q.place ?? first) === pid && Math.hypot(q.pos[0] - fp.centre[0] - x, q.pos[2] - fp.centre[2] - z) < rad + pieceRadius(q.recipe) + 0.3); n++) x += (side || 1) * 1.2;
+    set.push({ recipe: it.recipe, pos: [r2(fp.centre[0] + x), 0, r2(fp.centre[2] + z)], ...(it.sig ? { sig: it.sig } : {}), ...(it.myth ? { myth: true } : {}), ...(pid !== first ? { place: pid } : {}) });
   }
   // actors: order of first appearance = left to right on every stage (nobody walks through anybody)
   const rank: string[] = [];
@@ -125,11 +142,35 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       // acting by mood when the brief names none (config acting.by_mood): the speaker acts the line, listeners react
       const bm = TALE_WORLD.acting.by_mood[bt.mood];
       const action = bt.actions?.[who] ?? (bm ? (speakers.has(who) ? bm.speaker : bm.listener) : speakers.has(who) && bt.mode === "tale" ? "talk" : "idle");
+      // a default is a guess, never the director's choice: say it, so the author decides (audit: acting filled silently)
+      if (!bt.actions?.[who] && !bt.moves?.[who]) notes.push({ level: "warn", msg: `beat ${i + 1}: ${who} acts "${action}" by default (mood ${bt.mood}) — FIX: actions.${who} = what the beat needs them to DO` });
       return { who, pos: [r2(x), 0, r2(st.z + (k % 2) * 0.4)], yaw: r2(yaw), action, layer: "mid" as const, ...(bt.transform?.who === who ? { transform: { to: bt.transform.to, at: [0.25, 0.8] as [number, number], ...(bt.transform.into ? { into: bt.transform.into } : {}) } } : {}) };
     });
+    // moves: a walk / run across the beat; a chaser starts gap_m behind whom it chases, on the same heading
+    const M = W.direction.moves, cueOf = (w: string) => cast.find((c) => c.who === w);
+    const headingOf = (m: { to?: string; yaw_deg?: number }) => (m.yaw_deg ?? M.dirs[m.to ?? "right"] ?? 90) * Math.PI / 180;
+    for (const [who, m] of Object.entries(bt.moves ?? {})) {
+      const c = cueOf(who);
+      if (!c) { notes.push({ level: "warn", msg: `beat ${i + 1}: moves.${who} — ${who} is not in the beat's cast` }); continue; }
+      c.walk = [...M.walk_window] as [number, number];
+      c.walk_m = m.m ?? 2.5;
+      if (m.gait && m.gait !== "walk") c.gait = m.gait;
+      c.yaw = r2(headingOf(m));
+    }
+    for (const [who, m] of Object.entries(bt.moves ?? {})) {
+      const c = cueOf(who), tgt = m.after ? cueOf(m.after) : undefined;
+      if (!c || !m.after) continue;
+      if (!tgt) { notes.push({ level: "warn", msg: `beat ${i + 1}: ${who} chases ${m.after}, who is not in the beat` }); continue; }
+      const yaw = tgt.walk ? tgt.yaw : c.yaw;
+      c.yaw = yaw;
+      c.pos = [r2(tgt.pos[0] - Math.sin(yaw) * M.gap_m), 0, r2(tgt.pos[2] - Math.cos(yaw) * M.gap_m)];
+      if (!m.m && tgt.walk_m) c.walk_m = tgt.walk_m;
+    }
     const cards = ids.filter((w) => !seen.has(w)).map((who) => ({ who, u: [0.2, 0.95] as [number, number] }));
     ids.forEach((w) => seen.add(w));
-    const frame: TaleFrameIntent = bt.frame ?? autoFrame(brief.beats.map((x) => x.mode), i);
+    // a frame the author chose is LOCKED: the solver may not swap its size / angle to dodge a repeat (it reports instead)
+    const frame: TaleFrameIntent = bt.frame ? { ...bt.frame, locked: true } : autoFrame(brief.beats.map((x) => x.mode), i, brief.beats.map((x) => x.trio === false));
+    if (bt.frame?.size === "close" && bt.trio !== false && bt.mode !== "witness") notes.push({ level: "warn", msg: `beat ${i + 1}: frame "close" with the trio on the stage cannot be a close-up (the eyewitnesses would cover the face; TALE_SIZE_LABEL) — FIX: trio false for this beat, or size medium` });
     const sit = bt.situation ?? (i > 0 && place !== prevPlace ? "place_near" : undefined);
     const bridge = i > 0 && sit ? pick(sit) : undefined;
     prevPlace = place;
@@ -138,14 +179,18 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       id: i + 1, name: bt.name ?? `beat_${i + 1}`, mood: bt.mood, place, mode: bt.mode,
       lines: timeLines(bt.lines.map((l) => ({ ...l, at: l.at as number }))),
       frame, cast, ...(cards.length ? { cards } : {}), ...(bridge ? { bridge } : {}),
+      ...(bt.fn ? { fn: bt.fn } : {}), ...(typeof bt.feel === "number" ? { feel: bt.feel } : {}), ...(bt.why ? { why: bt.why } : {}),
+      ...(bt.trio === false ? { trio: false } : {}), ...(bt.env?.length ? { env: bt.env } : {}), ...(bt.said_not_shown ? { said_not_shown: bt.said_not_shown } : {}),
     };
   });
   if (set.filter((s) => s.sig).length < 2) notes.push({ level: "warn", msg: "fewer than 2 story signatures (set[].sig): mark what only this tale has" });
-  if (placeIds.length > 1) notes.push({ level: "info", msg: "set pieces are built in the first place only (createTaleWorld); dress other places through their biome" });
+  if (placeIds.length > 1 && !brief.set.some((x) => x.place && x.place !== first)) notes.push({ level: "warn", msg: "every set piece stands at the first place: give each place its own pieces (set[].place)" });
+  if (!brief.direction) notes.push({ level: "warn", msg: "no direction: the tale gets no director gates — FIX: direction {logline, theme, question, pov, setups} (skill references/DIRECTING.md); plan_tale fails without it" });
   notes.push({ level: "info", msg: "skeleton: add scatter (props strewn on the ground) and more set dressing until qa_paper_tale --tale <id> shows no TALE_FRAME_EMPTY / TALE_HORIZON_BARE" });
   const tale: TaleDoc = {
     id: brief.id, title: brief.title, region: brief.region, fps,
     host: { trio: [...SOLVER_TRIO] }, places, set, cast: brief.cast, shots,
+    ...(brief.direction ? { direction: brief.direction } : {}),
     ...(brief.culture ? { culture: brief.culture } : {}), ...(brief.extras ? { extras: brief.extras } : {}), ...(brief.world ? { world: brief.world } : {}),
   };
   return { tale, notes };

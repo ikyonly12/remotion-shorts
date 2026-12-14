@@ -4,6 +4,7 @@ import { checkBiome, checkTaleScale, TALE_WORLD } from "../../core/paperTaleWorl
 import { buildPaperCues, type CueSheet } from "../../core/paperSound";
 import { taleCueShots, createTaleWorld, checkTale, checkTaleVariety, probeTale, resolveTale, taleTimeline, trioMarks, type TaleDoc } from "../../core/paperTale";
 import { planTale, scaleTaleSet, type TaleBrief } from "../../core/paperTalePlan";
+import { checkDirection, DIRECTION_CODES } from "../../core/paperTaleDirect";
 const clone = <T,>(t: T): T => JSON.parse(JSON.stringify(t));
 import { resolvePaperLook } from "../../core/paperWorld";
 import { CAST } from "../../core/paperCharacter";
@@ -16,17 +17,25 @@ import { createPaperKit } from "../../core/paperWorld";
 import { runRecipes } from "./recipeProbe";
 import QUALITY from "../../../config/paper_quality.json";
 
-export function runTale(id: string) {
+/** production = the director gates block every tale (a tale written before the layer included) and every line needs
+ * its real spoken length. Without it a tale with no direction lists them as legacy (non-blocking, runTale().legacy). */
+export function runTale(id: string, production = false) {
   const tale = TALES[id];
   if (!tale) throw new Error(`[TALE_SCHEMA] unknown tale "${id}" — FIX: one of ${Object.keys(TALES).join(", ")}`);
+  const r = runTaleGates(tale, production);
+  if (production || tale.direction) return { ...r, legacy: [] as typeof r.issues };
+  return { issues: r.issues.filter((i) => !DIRECTION_CODES.has(i.code)), rows: r.rows, legacy: [...checkDirection(tale), ...r.issues.filter((i) => DIRECTION_CODES.has(i.code))] };
+}
+function runTaleGates(tale: TaleDoc, production: boolean) {
   const data = checkTale(tale);
+  if (tale.direction || production) { const dd = checkDirection(tale, { production }); for (const i of dd) if (!data.some((x) => x.code === i.code && x.msg === i.msg)) data.push(i); }
   if (data.some((i) => i.code === "TALE_SCHEMA" || i.code === "TALE_CAST_UNKNOWN")) return { issues: data, rows: [] };
   const world = createTaleWorld(resolvePaperLook(), tale);
   const { issues, rows } = probeTale(world, tale);
   world.dispose();
   return { issues: [...data, ...issues], rows };
 }
-export { TALES, planTale, scaleTaleSet, taleTimeline, resolveTale, checkTale };
+export { TALES, planTale, scaleTaleSet, taleTimeline, resolveTale, checkTale, checkDirection };
 
 /** a tale's shot timeline (frames) and each shot's mid frame (the stills sweep reads these) */
 export function taleFrames(id: string) {
@@ -96,11 +105,14 @@ export function briefOf(t: TaleDoc): TaleBrief {
   const host = new Set(t.host.trio);
   return {
     id: `${t.id}_plan`, title: t.title, region: t.region, fps: t.fps,
-    ...(t.culture ? { culture: t.culture } : {}), ...(t.extras ? { extras: t.extras } : {}),
+    ...(t.culture ? { culture: t.culture } : {}), ...(t.extras ? { extras: t.extras } : {}), ...(t.direction ? { direction: t.direction } : {}),
     places: Object.fromEntries(Object.entries(t.places).map(([k, p]) => [k, { biome: p.biome, shore_z: p.shore_z, sun_az_deg: p.sun_az_deg, ...(p.landmarks ? { landmarks: p.landmarks } : {}) }])),
     cast: t.cast,
-    set: t.set.filter((s) => s.sig).map((s) => ({ recipe: s.recipe, sig: s.sig, myth: s.myth })),
-    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])) })),
+    // the signatures, and the fire a smoky mood's air comes from (TALE_AIR_MISFIT)
+    set: t.set.filter((s) => s.sig || (registerTaleWorld(t), (RECIPES.recipes[s.recipe]?.tags ?? []).includes("fire"))).map((s) => ({ recipe: s.recipe, ...(s.sig ? { sig: s.sig } : {}), ...(s.myth ? { myth: s.myth } : {}) })),
+    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])),
+      ...(s.fn ? { fn: s.fn } : {}), ...(typeof s.feel === "number" ? { feel: s.feel } : {}), ...(s.why ? { why: s.why } : {}), ...(s.trio === false ? { trio: false } : {}),
+      ...(s.env?.length ? { env: s.env } : {}), ...(s.said_not_shown ? { said_not_shown: s.said_not_shown } : {}) })),
   };
 }
 
@@ -125,7 +137,8 @@ export function runTaleVariety(selfTest = false) {
   const [a] = Object.values(TALES);
   const copy: TaleDoc = { ...JSON.parse(JSON.stringify(a)), id: "copy" };
   return [
-    { name: "solved tale frames clean", want: "", got: runSolvedTale().issues.map((i) => i.code) },
+    // the director's probe codes (size label, UI area) are legacy findings on a tale written before the layer
+    { name: "solved tale frames clean", want: "", got: runSolvedTale().issues.map((i) => i.code).filter((c) => Object.values(TALES)[0].direction || !DIRECTION_CODES.has(c)) },
     // sound: every tale cue shot carries its place's biome (paperSound biomeAmbience place beds) and tiles the oner
     ...Object.values(TALES).map((t) => ({ name: `${t.id} cue shots carry biome`, want: "", got: taleCueShots(t).flatMap((c, i, all) => [...(c.biome ? [] : ["CUE_BIOME_MISSING"]), ...(i && all[i - 1].end !== c.start ? ["CUE_GAP"] : [])]) })),
     { name: "registry tales differ", want: "", got: checkTaleVariety(TALES).map((i) => i.code) },
@@ -159,7 +172,8 @@ export function runTaleVariety(selfTest = false) {
       ["no witness shot", "TALE_MODE_MONOTONE", (t: TaleDoc) => { t.shots = t.shots.filter((x) => x.mode !== "witness"); }],
       ["the trio talks in a tale shot", "TALE_MODE_LINES", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "tale")!; s.lines.push({ who: "kirana", text: "Wah.", at: 0.2 }); }],
       ["a tale actor narrates", "TALE_MODE_LINES", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "kancil_narrates")!; s.lines[0].who = s.cast.find((c) => c.layer === "mid")!.who; }],
-      ["a shot without words", "TALE_MODE_LINES", (t: TaleDoc) => { t.shots[0].lines = []; }],
+      ["a shot without words", "TALE_MODE_LINES", (t: TaleDoc) => { t.shots[0].lines = []; t.shots[0].cast.forEach((c) => { delete c.walk; delete c.walk_m; delete c.transform; c.action = "idle"; }); }],
+      ["a silent beat that shows a walk", "", (t: TaleDoc) => { t.shots[0].lines = []; const c = t.shots[0].cast.find((x) => x.layer === "mid")!; c.walk = [0.1, 0.9]; c.walk_m = 2; }],
       ["rice on the beach", "TALE_BIOME_MISPLACED", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.set.push({ recipe: "padi", pos: [0, 0, pl.shore_z + 4] }); }],
       ["a tree in the sea", "TALE_BIOME_MISPLACED", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.set.push({ recipe: "beringin", pos: [0, 0, pl.shore_z - 3] }); }],
       ["a mountain on the stage", "TALE_FAR_ONLY_NEAR", (t: TaleDoc) => { t.set.push({ recipe: "gunung_api", pos: [0, 0, -30] }); }],
@@ -181,6 +195,57 @@ export function runTaleVariety(selfTest = false) {
       ["an anonymous landmark", "TALE_LANDMARK_UNNAMED", (t: TaleDoc) => { const p = Object.values(t.places)[0]; p.landmarks = [{ kind: "island", real_h: 40, real_dist: 1500, jag: 0.2, land: false, name: "" }]; }],
       ["an indoor place", "TALE_INTERIOR_UNBUILT", (t: TaleDoc) => { Object.values(t.places)[0].interior = true; }],
     ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(a); mut(t); return { name, want, got: checkTale(t).map((i) => i.code) }; }),
+    // the DIRECTOR layer (claude 2026-12-14, Timun Mas audit): a directed tale is clean; each broken form must fire
+    ...((): { name: string; want: string; got: string[] }[] => {
+      const D = (): TaleDoc => {
+        const t = clone(TALES.malin_kundang), fn = ["hook", "inciting", "rise", "rise", "climax", "resolve"], feel = [0.4, 0.5, 0.7, 0.6, 0.95, 0.5];
+        t.direction = { logline: "a son who forgets his mother", theme: "a child owes the mother", question: "will he own her?", pov: "malin", setups: [{ what: "batu", setup: 5, payoff: 6 }] };
+        t.shots.forEach((x, i) => { x.fn = fn[i]; x.feel = feel[i]; });
+        t.shots[4].said_not_shown = { jadi: "the curse is spoken; the stone comes in the next beat" };
+        return t;
+      };
+      const run = (name: string, want: string, mut: (t: TaleDoc) => void, production = false) => { const t = D(); mut(t); return { name, want, got: [...new Set(checkDirection(t, { production }).map((i) => i.code))] }; };
+      const midOf = (t: TaleDoc, i: number, who: string) => t.shots[i].cast.find((c) => c.who === who)!;
+      const chase = (() => {
+        const br = clone(briefOf(TALES.malin_kundang)); br.direction = D().direction;
+        br.beats[2] = { ...br.beats[2], lines: [{ who: "malin", text: "Aku lari dari perempuan ini!" }], moves: { malin: { to: "left", gait: "run", m: 3 }, mande: { after: "malin", gait: "run" } } };
+        const { tale, notes } = planTale(br), c = tale.shots[2].cast, m = c.find((x) => x.who === "malin")!, k = c.find((x) => x.who === "mande")!;
+        const behind = Math.hypot(m.pos[0] - Math.sin(m.yaw) * TALE_WORLD.direction.moves.gap_m - k.pos[0], m.pos[2] - Math.cos(m.yaw) * TALE_WORLD.direction.moves.gap_m - k.pos[2]) < 0.05;
+        return { tale, notes, ok: m.gait === "run" && k.gait === "run" && k.yaw === m.yaw && behind };
+      })();
+      return [
+        run("a directed tale is clean", "", () => undefined),
+        run("no director layer", "TALE_DIRECTION_MISSING", (t) => { delete t.direction; }),
+        run("a beat with no job", "TALE_DIRECTION_MISSING", (t) => { delete t.shots[2].fn; }),
+        run("a job that is not dramatic", "TALE_BEAT_FN_UNKNOWN", (t) => { t.shots[2].fn = "filler"; }),
+        run("two climaxes", "TALE_STRUCTURE", (t) => { t.shots[2].fn = "climax"; }),
+        run("no hook first", "TALE_STRUCTURE", (t) => { t.shots[0].fn = "setup"; }),
+        run("a rise after the climax", "TALE_STRUCTURE", (t) => { t.shots[5].fn = "rise"; }),
+        run("the climax is not the peak", "TALE_EMOTION_CURVE", (t) => { t.shots[2].feel = 1; }),
+        run("the pov leaves the end", "TALE_POV", (t) => { t.shots[5].cast = t.shots[5].cast.filter((c) => c.who !== "malin"); }),
+        run("the climax only told", "TALE_CLIMAX_TOLD", (t) => { t.shots[4].mode = "kancil_narrates"; t.shots[4].lines = [{ who: "kancil", text: "Mande berdoa.", at: 0.1 }]; }),
+        run("a setup never paid", "TALE_SETUP_PAYOFF", (t) => { t.shots[5].cast.forEach((c) => { delete c.transform; c.action = "idle"; }); }),
+        run("the narrator says aku", "TALE_SPEAKER_PERSON", (t) => { t.shots[0].lines[0].text = "Aku melihat Malin pulang."; }),
+        run("the narrator says kakiku", "TALE_SPEAKER_PERSON", (t) => { t.shots[0].lines[0].text = "Aduh, kakiku!"; }),
+        run("the narrator quotes a character", "", (t) => { t.shots[0].lines[0].text = "Malin berkata, \"Aku pulang.\""; }),
+        run("kuku is not my", "", (t) => { t.shots[0].lines[0].text = "Kuku Malin kotor."; }),
+        run("a run said, not shown", "TALE_WORDS_UNSHOWN", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; }),
+        run("a run said and shown", "", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; Object.assign(midOf(t, 2, "malin"), { walk: [0.12, 0.88], walk_m: 3, gait: "run" }); }),
+        run("a word meant otherwise", "", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; t.shots[2].said_not_shown = { lari: "he runs from the truth, not on his feet" }; }),
+        run("a sinking said, not shown", "TALE_WORDS_UNSHOWN", (t) => { t.shots[5].lines[0].text = "Kapal Malin tenggelam."; }),
+        run("a giant the size of a man", "TALE_SIZE_WORDS", (t) => { t.cast.malin.sub = "raksasa durhaka"; }),
+        run("a giant sized as one", "", (t) => { t.cast.malin.sub = "raksasa durhaka"; t.cast.malin.size = "giant"; }),
+        run("a late hook", "TALE_HOOK_LATE", (t) => { t.shots[0].lines[0].at = 2.5; }),
+        run("no breath after the climax", "TALE_CLIMAX_NO_PAUSE", (t) => { t.shots[4].frames = Math.round(2.4 * t.fps); t.shots[5].lines[0].at = 0; }),
+        run("voice lengths missing (production)", "TALE_VOICE_UNTIMED", () => undefined, true),
+        run("voice lengths given (production)", "", (t) => { t.shots.forEach((x) => x.lines.forEach((l) => { l.dur = 1.2; })); }, true),
+        { name: "a planned chase runs behind", want: "", got: chase.ok ? [] : ["CHASE_NOT_STAGED"] },
+        { name: "a planned chase shows its words", want: "", got: checkDirection(chase.tale).filter((i) => i.code === "TALE_WORDS_UNSHOWN" && i.msg.startsWith("shot 3:")).map((i) => i.code) },
+        { name: "a default action is reported", want: "", got: (() => { const br = clone(briefOf(TALES.malin_kundang)); br.beats.forEach((b) => { delete b.actions; }); return planTale(br).notes.some((n) => n.level === "warn" && n.msg.includes("by default")) ? [] : ["DEFAULT_ACTION_SILENT"]; })() },
+        // two beats the author framed alike: the solver used to re-pick one silently; a locked frame is reported instead
+        { name: "a chosen frame is never swapped", want: "TALE_FRAMING_REPEAT", got: (() => { const br = clone(briefOf(TALES.malin_kundang)); br.beats[1].frame = { size: "medium", angle: "eye" }; br.beats[2].frame = { size: "medium", angle: "eye" }; return checkTale(planTale(br).tale).map((i) => i.code); })() },
+      ];
+    })(),
     // Paket 2: biomes are complete data; a tale's buildings are its own people's
     ...Object.keys(TALE_WORLD.biomes).filter((k) => !k.startsWith("_")).map((k) => ({ name: `biome ${k} is complete`, want: "", got: checkBiome(k, TALE_WORLD.biomes[k]).map((i) => i.code) })),
     { name: "a biome with a gap between its bands", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes[Object.values(TALES.sawerigading.places)[0].biome]); b.bands[1].from = b.bands[0].to + 2; return checkBiome("broken", b).map((i) => i.code); })() },
@@ -188,6 +253,11 @@ export function runTaleVariety(selfTest = false) {
     // Paket 3: characters adapt to the tale (actions exist and act, curses are rows, costumes are the people's own, extras are villagers)
     ...([
       ["an action the plan lacks", "TALE_ACTION_UNKNOWN", (t: TaleDoc) => { t.shots[1].cast.find((c) => c.layer === "mid")!.action = "salto"; }],
+      ["a run the body cannot do", "TALE_ACTION_UNKNOWN", (t: TaleDoc) => { const c = t.shots[1].cast.find((x) => x.layer === "mid")!; c.walk = [0.1, 0.9]; c.gait = "salto"; }],
+      ["a run the body can do", "", (t: TaleDoc) => { const c = t.shots[1].cast.find((x) => x.layer === "mid")!; c.walk = [0.1, 0.9]; c.gait = "run"; }],
+      ["a world change of nothing", "TALE_ENV_SCHEMA", (t: TaleDoc) => { t.shots[1].env = [{ kind: "rise", recipe: "no_such_piece", at: [0.2, 0.8] }]; }],
+      ["a forest rising between two", "", (t: TaleDoc) => { const w = t.shots[1].cast.filter((x) => x.layer === "mid").map((x) => x.who); t.shots[1].env = [{ kind: "rise", recipe: "kelapa", at: [0.2, 0.8], n: 4, between: [w[0], w[1]] }]; }],
+      ["an unknown size", "TALE_SCHEMA", (t: TaleDoc) => { t.cast.malin.size = "huge"; }],
       ["a storm where nobody acts", "TALE_ACTING_FLAT", (t: TaleDoc) => { const s = t.shots.find((x) => x.mood === "badai" && x.mode === "tale")!; s.cast.forEach((c) => { if (c.layer === "mid") c.action = "idle"; }); }],
       ["an unknown curse", "TALE_TRANSFORM_UNKNOWN", (t: TaleDoc) => { const c = t.shots.flatMap((s) => s.cast).find((x) => x.transform)!; c.transform!.to = "kaca"; }],
       ["the retired stone cue", "TALE_TRANSFORM_UNKNOWN", (t: TaleDoc) => { const c = t.shots.flatMap((s) => s.cast).find((x) => x.transform)!; (c as { stone?: unknown }).stone = [0.2, 0.8]; delete c.transform; }],

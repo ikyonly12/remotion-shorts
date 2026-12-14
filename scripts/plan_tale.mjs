@@ -37,6 +37,8 @@ for (const n of notes) console.log(`  ${n.level === "warn" ? "WARN" : "info"} ${
 const tl = mod.taleTimeline(tale);
 console.log(`  ${tale.id}: ${tale.shots.length} shots, ${tl.total} f (${(tl.total / tale.fps).toFixed(1)} s) — lengths ${tl.lens.map((n) => (n / tale.fps).toFixed(1)).join(" / ")} s`);
 const issues = [...data, ...framing];
+// a new tale is directed: no brief without its director layer (skill references/DIRECTING.md)
+if (!brief.direction) issues.unshift({ code: "TALE_DIRECTION_MISSING", msg: "the brief has no direction {logline, theme, question, pov, setups} — FIX: write the director layer first (skill references/DIRECTING.md)" });
 for (const i of issues) console.error(`[${i.code}]${i.frame !== undefined ? ` f${i.frame}` : ""}: ${i.msg}`);
 if (issues.length) { console.error(`[PLAN_TALE FAIL] ${issues.length} issue(s) — fix the brief (words, cast, set, situation) and plan again; nothing written`); process.exit(1); }
 if (process.argv.includes("--write")) {
