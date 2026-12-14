@@ -13,6 +13,7 @@
 // checkTaleWorld() = data gates; checkTaleScale() = size gate (pure, the probe feeds it bbox heights). Remotion time only.
 import * as THREE from "three";
 import WORLD from "../../config/paper_tale_world.json";
+import CHARS from "../../config/paper_characters.json";
 import { type PaperKit, polygon, rng } from "./paperWorld";
 import { buildRecipe } from "./paperRecipe";
 import { animate } from "./paperMotion";
@@ -70,7 +71,7 @@ export type TaleWorldDoc = {
     fov_deg: number; aspect: number; size_m: Record<"wide" | "medium" | "close", number> & { close_solo?: number };
     angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number; clear_pad_m: number; clear_turn_deg: number; max_side_back_deg: number; face_pad: number;
     trio: Record<string, { d: number; x: number; yaw: number; action: string; head_m: number; flip_x?: number }>;
-    head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number;
+    head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number; size_fit_ratio?: Record<string, number>;
     witness: { dist_m: number; y: number; look_y: number; push_m: number; trio: Record<string, { d: number; x: number; yaw: number }> };
     stage_s: number; spacing_m: number; actor_yaw: number;
   };
@@ -82,7 +83,7 @@ export type TaleDirectionConfig = {
   first_person: string[]; first_person_suffix: string[]; narrators: string[];
   show_skip: string[];
   show_words: Record<string, { gait?: string[]; action?: string[]; transform?: string[]; env?: string[] }>;
-  size_words: Record<string, string>; sizes: Record<string, number>; size_h: Record<"wide" | "medium" | "close", [number, number]>;
+  size_words: Record<string, string>; sizes: Record<string, number>; adult_h: number; size_band?: [number, number]; size_h: Record<"wide" | "medium" | "close", [number, number]>;
   ui_safe: { top: number; bottom: number; left: number; right: number }; modes_required: string[];
   moves: { walk_window: [number, number]; gap_m: number; dirs: Record<string, number> };
   env: { rise_n_max: number; flood_r: number; level_max_m: number };
@@ -90,6 +91,24 @@ export type TaleDirectionConfig = {
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */
 export const REAL_ADULT_M = 1.65;
+
+/** A cast size on a character SHEET (config direction.sizes, adult_h). A sheet already draws its own height (a child's sheet
+ * is short, a giant's tall), so the size is a target height, sizes[size] x adult_h, never a second multiplier on top of the
+ * sheet: the scale moves the sheet toward the target and never against the size (a short-drawn giant grows, a tall-drawn
+ * one is kept; a child never grows). adult (or no size) = the sheet as drawn. Unknown character = scale 1. */
+const sheetH = (charId: string) => (CHARS as unknown as { characters: Record<string, { base?: { height?: number } }> }).characters[charId]?.base?.height;
+export function castScale(charId: string, size?: string): number {
+  const k = TALE_WORLD.direction.sizes[size ?? "adult"] ?? 1, h = sheetH(charId);
+  if (!h || k === 1) return 1;
+  const want = (k * TALE_WORLD.direction.adult_h) / h;
+  return k > 1 ? Math.max(1, want) : Math.min(1, want);
+}
+/** the actor's drawn height against an adult sheet (the lens and the staging scale with it) */
+/** stature relative to an adult, as the lens and the stage see it; ordinary people (inside size_band) count as 1, so only a giant / a baby changes the framing */
+export function castRel(charId: string, size?: string): number {
+  const D = TALE_WORLD.direction, r = ((sheetH(charId) ?? D.adult_h) * castScale(charId, size)) / D.adult_h, [lo, hi] = D.size_band ?? [0.8, 1.25];
+  return r >= lo && r <= hi ? 1 : r;
+}
 
 /** where a tale is set: biome + shoreline + the sun's WORLD azimuth (deg, 0 = +z, 180 = -z = toward the sea) */
 /** a far landmark the story names (Air Manis's offshore islet, a sacred mountain): a horizon ring with a name, never anonymous dressing */

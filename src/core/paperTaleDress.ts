@@ -16,7 +16,7 @@ import { CRAFT, probeCraft } from "./paperCraftLaws";
 import { pieceOwner } from "./paperTaleOwn";
 import type { PaperLook } from "./paperWorld";
 
-type Dress = { rounds: number; depth_k: number[]; depth_add_m: number[]; ndc: number[]; lens_pad_m: number; cast_pad_m: number; gap_m: number; hog_frac: number; fill_k: number; min_share: number; nudge_m: number[]; column_k: number; person_r_m: number; per_shot: number };
+type Dress = { rounds: number; depth_k: number[]; depth_add_m: number[]; ndc: number[]; lens_pad_m: number; cast_pad_m: number; gap_m: number; hog_frac: number; fill_k: number; min_share: number; nudge_m: number[]; column_k: number; person_r_m: number; per_shot: number; shrink?: number[] };
 const D = (CRAFT as unknown as { dress: Dress }).dress;
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
@@ -95,11 +95,13 @@ export function dressRound(t: TaleDoc, rows: Record<string, unknown>[], scaleOf:
         return kx - ky || ux - uy || uses(x) - uses(y) || pieceRadius(x, scaleOf(x)) - pieceRadius(y, scaleOf(y)) || (x < y ? -1 : 1);
       });
       for (const rid of ranked) {
-        const sc = scaleOf(rid), rad = pieceRadius(rid, sc);
         if (CRAFT.frame.clone_kinds.includes(RECIPES.recipes[rid].kind) && (inView(rid) >= CRAFT.frame.max_clones || clonesElsewhere(rid, p))) { no("clones"); continue; }
-        // its share of the frame (box over the frame at that depth, crowns and gaps ~ fill_k) under the prop-hog band
-        const share = Math.min(1, (rad / 0.6) * 2 / (2 * sl.d * tanH)) * Math.min(1, heightOf(rid, sc) / (2 * sl.d * tanV)) * D.fill_k;
-        if (share > TALE_BANDS.hog_max * D.hog_frac) { no("hog"); continue; }
+        // its share of the frame (box over the frame at that depth, crowns and gaps ~ fill_k) under the prop-hog band; a
+        // piece too big for a near slot is tried smaller (craft.dress.shrink: a younger tree, a smaller rock) before it is refused
+        const shareAt = (k: number) => { const r0 = pieceRadius(rid, scaleOf(rid) * k); return Math.min(1, (r0 / 0.6) * 2 / (2 * sl.d * tanH)) * Math.min(1, heightOf(rid, scaleOf(rid) * k) / (2 * sl.d * tanV)) * D.fill_k; };
+        const kFit = (D.shrink ?? [1]).find((k) => shareAt(k) <= TALE_BANDS.hog_max * D.hog_frac);
+        if (kFit === undefined) { no("hog"); continue; }
+        const sc = scaleOf(rid) * kFit, rad = pieceRadius(rid, sc), share = shareAt(kFit);
         if (share < D.min_share) { no("tiny"); continue; }
         if (lenses.some((l) => l.distanceTo(p) - rad < lensNeed)) { no("lens"); continue; }
         if (marks.some((m) => m.distanceTo(p) - rad < D.cast_pad_m)) { no("cast"); continue; }
@@ -112,7 +114,7 @@ export function dressRound(t: TaleDoc, rows: Record<string, unknown>[], scaleOf:
         // not straight behind a tale actor of this shot (the mid layer hides what stands in its column; the trio on the
         // front layer is short and at the frame edges, so a piece shows above or beside it)
         if (s.cast.filter((c) => c.layer === "mid").some((c) => { const o = ndcOf(new THREE.Vector3(c.pos[0], 0, c.pos[2]), D.person_r_m * 0.6); return !!o && Math.abs(o.u - me.u) < o.w + me.w * 0.5; })) { no("behind_actor"); continue; }
-        set.push({ recipe: rid, pos: [r2(p.x), 0, r2(p.z)], yaw: r2(((i * 7 + n * 3) % 12) * 0.52), seed: 900 + i * 10 + n, scale: sc });
+        set.push({ recipe: rid, pos: [r2(p.x), 0, r2(p.z)], yaw: r2(((i * 7 + n * 3) % 12) * 0.52), seed: 900 + i * 10 + n, scale: r2(sc * 1000) / 1000 });
         kindsHere.add(RECIPES.recipes[rid].kind); usedHere.add(rid); n++; added++;
         break;
       }

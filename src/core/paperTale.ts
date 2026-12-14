@@ -15,7 +15,7 @@ import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCame
 import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 import type { TaleOwnWorld } from "./paperTaleOwn";
-import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
+import { buildTaleEnvironment, checkTaleScale, castScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 import type { CueShot } from "./paperSound";
 import { pieceRadius, resolveTale, timeLines as timeLinesOf, type TaleFrameIntent } from "./paperTaleSolve";
 import { checkDirection } from "./paperTaleDirect";
@@ -465,7 +465,7 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   // cast size (config direction.sizes): a giant is a giant against the adults, a baby is small; the world's metres stay
   // the adults' (ratio above is from the unscaled cast) [TALE_SIZE_WORDS]
   const baseScale: Record<string, number> = {};
-  for (const id of Object.keys(actors)) { baseScale[id] = TALE_WORLD.direction.sizes[tale.cast[id]?.size ?? "adult"] ?? 1; actors[id].root.scale.setScalar(baseScale[id]); }
+  for (const id of Object.keys(actors)) { baseScale[id] = castScale(id, tale.cast[id]?.size); actors[id].root.scale.setScalar(baseScale[id]); }
   const heightOf = (id: string) => actors[id].height * (baseScale[id] ?? 1);
   // places: biome ground / sea / sky / horizon / fill / ambience, off the stage and every lens sightline
   const places: Record<string, THREE.Group> = {};
@@ -809,8 +809,15 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       a.root.scale.setScalar(bs);
       if (xr?.becomes) { if (xk >= 0.5) a.root.visible = false; else a.root.scale.set(Math.max(0.02, 1 - 2 * xk) * bs, bs, bs); }
       if (stone[id]) stone[id](xr?.tint ? xk : 0, xr?.tint);
-      // sinking (transform sink_m): down into the ground / water by sink_m of its own height over the window
-      if (xr?.sink_m) a.root.position.y -= xr.sink_m * heightOf(id) * xk;
+      // sinking (transform sink_m): down into the ground / water by sink_m of its own height over the window; the height
+      // is the POSED one (a fallen actor lies low: sinking a standing height drove its head metres under the frame)
+      // once sunk (a later shot) it is gone under: hidden, never a body re-posed and re-sunk by another height
+      if (xr?.sink_m && ((!xNow && xDone) || xk >= 0.999)) a.root.visible = false;
+      else if (xr?.sink_m && xk > 0) {
+        a.root.updateMatrixWorld(true);
+        const top = new THREE.Box3().setFromObject(a.root).max.y - a.root.getWorldPosition(new THREE.Vector3()).y;
+        a.root.position.y -= xr.sink_m * Math.min(heightOf(id), Math.max(0.3, top)) * xk;
+      }
     }
     // world changes: hidden before their shot, growing over its window, grown after it
     for (const e of envBuilt) {
@@ -834,12 +841,22 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       g.position.copy(a.root.position).add(new THREE.Vector3(0, heightOf(id) + 0.3 + 0.21 * sc, 0));
       g.quaternion.copy(cam.quaternion);
       g.scale.setScalar(Math.max(1e-3, k) * sc);
-      // keep the whole tag inside the safe frame: slide it toward the frame centre along the lens' right vector
-      const pc = g.position.clone().project(cam), tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
-      // inside the platform's UI-safe frame (config direction.ui_safe: the right edge holds the like / share buttons)
-      const UI = TALE_WORLD.direction.ui_safe, halfNdc = (0.75 * sc) / Math.max(0.1, d * tanH), limR = 1 - 2 * UI.right - halfNdc, limL = -(1 - 2 * UI.left) + halfNdc;
-      const over = pc.x > limR ? pc.x - limR : pc.x < limL ? pc.x - limL : 0;
-      if (over) g.position.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), -over * d * tanH);
+      // keep the whole tag inside the platform's UI-safe frame (config direction.ui_safe: the right edge holds the like /
+      // share buttons, the top the status bar): measure the tag's projected box, then slide it along the lens' right / up
+      // vectors (a giant's tag would rise into the top band; a tag beside a frame-edge actor would reach the buttons)
+      const UI = TALE_WORLD.direction.ui_safe, R = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), Up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+      const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect, tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      for (let k2 = 0; k2 < 2; k2++) {
+        g.updateMatrixWorld(true);
+        const bx = new THREE.Box3().setFromObject(g), cs = [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((l) => new THREE.Vector3(i ? bx.max.x : bx.min.x, j ? bx.max.y : bx.min.y, l ? bx.max.z : bx.min.z).project(cam))));
+        if (bx.isEmpty() || cs.some((c) => c.z > 1)) break;
+        const x0 = Math.min(...cs.map((c) => c.x)), x1 = Math.max(...cs.map((c) => c.x)), y1 = Math.max(...cs.map((c) => c.y));
+        const limR = 1 - 2 * UI.right - 0.005, limL = -(1 - 2 * UI.left) + 0.005, limT = 1 - 2 * UI.top - 0.005;
+        const dx = x1 > limR ? limR - x1 : x0 < limL ? limL - x0 : 0, dy = y1 > limT ? limT - y1 : 0;
+        if (!dx && !dy) break;
+        const dd = Math.max(0.1, cam.position.distanceTo(g.position));
+        g.position.addScaledVector(R, dx * dd * tanH).addScaledVector(Up, dy * dd * tanV);
+      }
     }
     applyPaperMotion(root, t, mlook, places[shot.place]);
     const fwd = new THREE.Vector3();

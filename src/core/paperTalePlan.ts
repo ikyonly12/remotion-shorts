@@ -16,7 +16,7 @@ import { createPaperKit, type PaperLook } from "./paperWorld";
 import type { TaleCastCue, TaleDirection, TaleDoc, TaleEnvCue, TaleExtras, TaleMode, TaleShotIn } from "./paperTale";
 import { autoFrame, pieceRadius, SOLVER, SOLVER_TRIO, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
 import { registerTaleWorld, type TaleOwnWorld } from "./paperTaleOwn";
-import { REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
+import { castRel, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 
 type V3 = [number, number, number];
 export type TaleBrief = {
@@ -56,8 +56,9 @@ export type TaleBrief = {
     /** the story situation leading INTO this beat (config bridges.situations), e.g. time_short; a place change without one = place_near */
     situation?: string;
     actions?: Record<string, string>;
-    /** who changes over this beat: to = a config transforms row (batu, emas, kayu, garam, menjadi + into) */
-    transform?: { who: string; to: string; into?: string };
+    /** who changes over this beat: to = a config transforms row (batu, emas, kayu, garam, menjadi + into); at = the change's
+     * window in the beat (u 0..1, default [0.25, 0.8]): later when the changing actor still speaks first */
+    transform?: { who: string; to: string; into?: string; at?: [number, number] };
     frame?: TaleFrameIntent;
   }[];
 };
@@ -135,8 +136,11 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
     const st = stageOf(place), ids = [...midIds].sort((a, c) => rank.indexOf(a) - rank.indexOf(c));
     const shift = (i % 3 - 1) * 0.35;
     const speakers = new Set(bt.lines.map((l) => l.who));
+    // a bigger actor (config direction.sizes) stands deeper, not wider: a giant towers behind the people it threatens,
+    // so neither hides the other's face and both stay between the trio (Timun Mas audit: a giant the size of a woman)
+    const szOf = (w: string) => castRel(w, brief.cast[w]?.size);
     const cast: TaleCastCue[] = ids.map((who, k) => {
-      const n = ids.length, x = st.x + shift + (k - (n - 1) / 2) * S.spacing_m;
+      const n = ids.length, x = st.x + shift + (k - (n - 1) / 2) * S.spacing_m, deep = Math.max(0, szOf(who) - 1) * S.spacing_m;
       // facing each other, opened to the lens; a lone actor faces the side its stage half opens to
       const yaw = n === 1 ? (i % 2 ? -1 : 1) * S.actor_yaw : k === 0 ? S.actor_yaw : k === n - 1 ? -S.actor_yaw : (k % 2 ? -1 : 1) * S.actor_yaw * 0.8;
       // acting by mood when the brief names none (config acting.by_mood): the speaker acts the line, listeners react
@@ -144,7 +148,7 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       const action = bt.actions?.[who] ?? (bm ? (speakers.has(who) ? bm.speaker : bm.listener) : speakers.has(who) && bt.mode === "tale" ? "talk" : "idle");
       // a default is a guess, never the director's choice: say it, so the author decides (audit: acting filled silently)
       if (!bt.actions?.[who] && !bt.moves?.[who]) notes.push({ level: "warn", msg: `beat ${i + 1}: ${who} acts "${action}" by default (mood ${bt.mood}) — FIX: actions.${who} = what the beat needs them to DO` });
-      return { who, pos: [r2(x), 0, r2(st.z + (k % 2) * 0.4)], yaw: r2(yaw), action, layer: "mid" as const, ...(bt.transform?.who === who ? { transform: { to: bt.transform.to, at: [0.25, 0.8] as [number, number], ...(bt.transform.into ? { into: bt.transform.into } : {}) } } : {}) };
+      return { who, pos: [r2(x), 0, r2(st.z + (k % 2) * 0.4 - deep)], yaw: r2(yaw), action, layer: "mid" as const, ...(bt.transform?.who === who ? { transform: { to: bt.transform.to, at: (bt.transform.at ?? [0.25, 0.8]) as [number, number], ...(bt.transform.into ? { into: bt.transform.into } : {}) } } : {}) };
     });
     // moves: a walk / run across the beat; a chaser starts gap_m behind whom it chases, on the same heading
     const M = W.direction.moves, cueOf = (w: string) => cast.find((c) => c.who === w);
@@ -163,7 +167,8 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       if (!tgt) { notes.push({ level: "warn", msg: `beat ${i + 1}: ${who} chases ${m.after}, who is not in the beat` }); continue; }
       const yaw = tgt.walk ? tgt.yaw : c.yaw;
       c.yaw = yaw;
-      c.pos = [r2(tgt.pos[0] - Math.sin(yaw) * M.gap_m), 0, r2(tgt.pos[2] - Math.cos(yaw) * M.gap_m)];
+      const gap = M.gap_m;
+      c.pos = [r2(tgt.pos[0] - Math.sin(yaw) * gap), 0, r2(tgt.pos[2] - Math.cos(yaw) * gap)];
       if (!m.m && tgt.walk_m) c.walk_m = tgt.walk_m;
     }
     const cards = ids.filter((w) => !seen.has(w)).map((who) => ({ who, u: [0.2, 0.95] as [number, number] }));

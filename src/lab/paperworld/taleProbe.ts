@@ -111,6 +111,8 @@ export function briefOf(t: TaleDoc): TaleBrief {
     // the signatures, and the fire a smoky mood's air comes from (TALE_AIR_MISFIT)
     set: t.set.filter((s) => s.sig || (registerTaleWorld(t), (RECIPES.recipes[s.recipe]?.tags ?? []).includes("fire"))).map((s) => ({ recipe: s.recipe, ...(s.sig ? { sig: s.sig } : {}), ...(s.myth ? { myth: s.myth } : {}) })),
     beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])),
+      // who walks / runs in the beat (heading, metres, gait) — the words "lari" / "pergi" need it shown (TALE_WORDS_UNSHOWN)
+      ...(s.cast.some((c) => !host.has(c.who) && c.walk_m) ? { moves: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.walk_m).map((c) => [c.who, { yaw_deg: Math.round((c.yaw ?? 0) * 180 / Math.PI), m: c.walk_m, ...(c.gait ? { gait: c.gait } : {}) }])) } : {}),
       ...(s.fn ? { fn: s.fn } : {}), ...(typeof s.feel === "number" ? { feel: s.feel } : {}), ...(s.why ? { why: s.why } : {}), ...(s.trio === false ? { trio: false } : {}),
       ...(s.env?.length ? { env: s.env } : {}), ...(s.said_not_shown ? { said_not_shown: s.said_not_shown } : {}) })),
   };

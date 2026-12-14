@@ -1,0 +1,2486 @@
+{
+  "id": "timun_mas",
+  "title": "Timun Mas",
+  "region": "jawa_tengah",
+  "fps": 30,
+  "culture": "jawa",
+  "extras": [],
+  "places": {
+    "ladang_tepi_hutan": {
+      "biome": "tm_ladang_hutan",
+      "shore_z": -6,
+      "sun_az_deg": 185,
+      "landmarks": [
+        {
+          "az": [
+            150,
+            210
+          ],
+          "jag": 0.3,
+          "kind": "mountains",
+          "land": true,
+          "name": "gunung_di_kejauhan",
+          "real_dist": 25000,
+          "real_h": 1800,
+          "why": "the inland Central Java horizon behind the forest edge where Mbok Rondo farms"
+        }
+      ],
+      "stage_s": 10
+    }
+  },
+  "cast": {
+    "timun": {
+      "card": "TIMUN MAS",
+      "sub": "gadis dari timun emas"
+    },
+    "mbok": {
+      "card": "MBOK RONDO",
+      "sub": "ibu yang menepati janji pahit",
+      "size": "adult"
+    },
+    "raksasa": {
+      "card": "BUTO IJO",
+      "sub": "raksasa penagih janji",
+      "size": "giant"
+    }
+  },
+  "set": [
+    {
+      "recipe": "tm_rumah_mbok",
+      "sig": "rumah_mbok_rondo"
+    },
+    {
+      "recipe": "tm_buah_timun_emas",
+      "sig": "buah_timun_emas"
+    },
+    {
+      "recipe": "tm_buntelan",
+      "sig": "buntelan_bekal",
+      "side": "centre"
+    },
+    {
+      "recipe": "tm_tungku_api"
+    },
+    {
+      "recipe": "tm_beringin"
+    },
+    {
+      "recipe": "tm_sumur"
+    },
+    {
+      "recipe": "tm_lesung"
+    },
+    {
+      "recipe": "tm_pagar_bambu"
+    },
+    {
+      "recipe": "tm_pisang"
+    },
+    {
+      "recipe": "tm_batu_kali"
+    }
+  ],
+  "world": {
+    "_doc": "Timun Mas owns its world: a cucumber field at the forest edge in Central Java, built from paper primitives for this tale only.",
+    "biomes": {
+      "tm_ladang_hutan": {
+        "allow": {
+          "hutan": [
+            "tm_beringin",
+            "tm_bambu_jarum",
+            "tm_laut_garam",
+            "tm_lumpur_terasi",
+            "tm_pisang",
+            "tm_batu_kali",
+            "tm_ladang_timun"
+          ],
+          "ladang": [
+            "tm_rumah_mbok",
+            "tm_ladang_timun",
+            "tm_buah_timun_emas",
+            "tm_buntelan",
+            "tm_pagar_bambu",
+            "tm_sumur",
+            "tm_lesung",
+            "tm_pisang",
+            "tm_beringin",
+            "tm_bambu_jarum",
+            "tm_laut_garam",
+            "tm_lumpur_terasi",
+            "tm_tungku_api",
+            "tm_batu_kali"
+          ],
+          "sea": [
+            "tm_batu_kali",
+            "tm_jembatan_bambu"
+          ],
+          "tepi_kali": [
+            "tm_batu_kali",
+            "tm_jembatan_bambu",
+            "tm_pisang",
+            "tm_lumpur_terasi"
+          ]
+        },
+        "ambience": {
+          "sway": 1
+        },
+        "bands": [
+          {
+            "from": -1,
+            "ground": "wet",
+            "to": 2,
+            "zone": "tepi_kali"
+          },
+          {
+            "from": 2,
+            "ground": "dry",
+            "to": 11,
+            "zone": "ladang"
+          },
+          {
+            "from": 11,
+            "ground": "grass",
+            "to": 70,
+            "zone": "hutan"
+          }
+        ],
+        "creepers": {
+          "leaf": "tale:leaf",
+          "leaf_dark": "tale:leaf_dark",
+          "per_m2": {
+            "hutan": 0.9,
+            "ladang": 0.7
+          },
+          "zones": [
+            "ladang",
+            "hutan"
+          ]
+        },
+        "fill": [
+          {
+            "motion": "sway",
+            "per_100m2": 0.35,
+            "r": 2,
+            "real": [
+              0.8,
+              1.05
+            ],
+            "recipe": "tm_pisang",
+            "zone": "ladang"
+          },
+          {
+            "motion": "sway",
+            "per_100m2": 0.5,
+            "r": 2.2,
+            "real": [
+              0.85,
+              1.1
+            ],
+            "recipe": "tm_pisang",
+            "zone": "hutan"
+          },
+          {
+            "motion": "sway",
+            "per_100m2": 0.3,
+            "r": 2.6,
+            "real": [
+              0.8,
+              1
+            ],
+            "recipe": "tm_ladang_timun",
+            "zone": "ladang"
+          },
+          {
+            "per_100m2": 0.5,
+            "r": 1.3,
+            "real": [
+              0.7,
+              1.2
+            ],
+            "recipe": "tm_batu_kali",
+            "zone": "tepi_kali"
+          },
+          {
+            "motion": "sway",
+            "per_100m2": 0.08,
+            "r": 5,
+            "real": [
+              0.85,
+              1.05
+            ],
+            "recipe": "tm_beringin",
+            "zone": "hutan"
+          },
+          {
+            "per_100m2": 0.12,
+            "r": 2.4,
+            "real": [
+              0.9,
+              1.05
+            ],
+            "recipe": "tm_pagar_bambu",
+            "zone": "ladang"
+          }
+        ],
+        "ground": {
+          "base": "tale:grass",
+          "dry": "tale:ground",
+          "edge": "tale:ground_dark",
+          "grass": "tale:grass",
+          "grass_dark": "tale:grass_dark",
+          "wet": "tale:ground_wet"
+        },
+        "horizon": [
+          {
+            "jag": 0.5,
+            "kind": "treeline",
+            "land": true,
+            "real_dist": 450,
+            "real_h": 22
+          },
+          {
+            "jag": 0.25,
+            "kind": "hills",
+            "land": true,
+            "real_dist": 6500,
+            "real_h": 420
+          },
+          {
+            "jag": 0.32,
+            "kind": "mountains",
+            "land": true,
+            "real_dist": 30000,
+            "real_h": 1900
+          }
+        ],
+        "label": "ladang timun tepi hutan Jawa Tengah: bedengan timun, pondok Mbok Rondo, kali kecil di belakang, hutan bambu dan beringin",
+        "sea": {
+          "far": "tale:sea_far",
+          "foam": "tale:foam",
+          "near": "tale:sea"
+        },
+        "sky": {
+          "horizon": "tale:haze",
+          "zenith": "tale:sky_top"
+        },
+        "tufts": {
+          "blades": 4,
+          "h": [
+            0.14,
+            0.34
+          ],
+          "per_m2": {
+            "hutan": 4,
+            "ladang": 3
+          },
+          "width": 0.09,
+          "zones": [
+            "ladang",
+            "hutan"
+          ]
+        }
+      }
+    },
+    "palette": {
+      "accent": "#d9822b",
+      "accent_2": "#8a4a2b",
+      "cloth": "#f0e2c0",
+      "foam": "#f4eed8",
+      "grass": "#9aa860",
+      "grass_dark": "#6d7f42",
+      "ground": "#d8d2c0",
+      "ground_dark": "#a99a72",
+      "ground_wet": "#c2b48e",
+      "haze": "#eef0d0",
+      "ink": "#2b2118",
+      "lead": "#3f7a1e",
+      "lead_dark": "#2e4d1f",
+      "leaf": "#5d8a3c",
+      "leaf_dark": "#3d6128",
+      "mud": "#6e4526",
+      "needle": "#d8d8dc",
+      "salt": "#f6f2e4",
+      "sea": "#7fae9a",
+      "sea_far": "#5d8a76",
+      "shadow": "#4a4a5e",
+      "sky": "#bcd8e2",
+      "sky_top": "#8fb8c8",
+      "stone": "#9a968a",
+      "stone_dark": "#6a665c",
+      "thatch": "#c8a86a",
+      "trunk": "#7a5a38",
+      "wood": "#9a7448",
+      "wood_dark": "#5f4226"
+    },
+    "palette_why": "who: Mbok Rondo, a poor Javanese widow farmer, and her daughter Timun Mas in lurik and kawung cloth; where: a cucumber field at the forest edge in inland Central Java with a small river behind it; what hour and weather: bright morning turning tense as Buto Ijo arrives; what feeling: warm mother-love and fresh cucumber green against the dark green of the giant, with gold for the magic seed",
+    "pieces": {
+      "tm_bambu_jarum": {
+        "kind": "flora",
+        "mats": {
+          "leaf": "tale:leaf",
+          "needle": "tale:needle",
+          "soil": "tale:mud",
+          "stalk": "tale:lead_dark",
+          "tip": "tale:accent"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "mat": "soil",
+            "name": "tanah_jarum",
+            "op": "box",
+            "size": [
+              2.6,
+              0.3,
+              1.4
+            ]
+          },
+          {
+            "along": "x",
+            "n": 7,
+            "name": "batang_jarum",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.2,
+                0
+              ],
+              "h": 3.3,
+              "mat": "stalk",
+              "op": "cyl",
+              "r": [
+                0.008,
+                0.1
+              ],
+              "rot": [
+                0,
+                0,
+                6
+              ],
+              "seg": 7
+            },
+            "span": 2.2
+          },
+          {
+            "along": "x",
+            "n": 6,
+            "name": "daun_bambu",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                2.1,
+                0
+              ],
+              "cross": 2,
+              "mat": "leaf",
+              "op": "card",
+              "rot": [
+                0,
+                40,
+                -70
+              ],
+              "shape": {
+                "leaf": {
+                  "bend": 0.5,
+                  "len": 0.9,
+                  "w": 0.22
+                }
+              }
+            },
+            "span": 2
+          },
+          {
+            "along": "x",
+            "n": 5,
+            "name": "rebung",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.15,
+                0
+              ],
+              "mat": "tip",
+              "op": "dome",
+              "r": 0.1,
+              "seg": 6
+            },
+            "span": 1.8,
+            "radius": 0.55
+          }
+        ],
+        "real_h": 3.4,
+        "size_m": [
+          3.24,
+          3.48,
+          1.63
+        ],
+        "budget": {
+          "tris": 1423,
+          "draws": 7
+        }
+      },
+      "tm_batu_kali": {
+        "kind": "rock",
+        "mats": {
+          "a": "tale:stone",
+          "b": "tale:stone_dark",
+          "moss": "tale:grass_dark"
+        },
+        "parts": [
+          {
+            "layers": 3,
+            "mats": [
+              "b",
+              "a"
+            ],
+            "name": "batu_susun",
+            "op": "stack",
+            "shape": {
+              "ring": {
+                "k": 3,
+                "n": 8,
+                "r": 0.75,
+                "wobble": 0.3
+              }
+            },
+            "shrink": 0.2,
+            "step": 0.24
+          },
+          {
+            "angle": 105,
+            "at": [
+              0.4,
+              0,
+              0.15
+            ],
+            "h": 0.65,
+            "mat": "a",
+            "mat_b": "b",
+            "name": "batu_miring",
+            "op": "vfold",
+            "rot": [
+              0,
+              35,
+              -6
+            ],
+            "w": 0.85
+          },
+          {
+            "along": "ring",
+            "jitter": 0.2,
+            "n": 5,
+            "name": "lumut_batu",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.42,
+                0
+              ],
+              "mat": "moss",
+              "op": "dome",
+              "r": 0.14,
+              "seg": 6
+            },
+            "radius": 0.5
+          }
+        ],
+        "real_h": 1,
+        "size_m": [
+          1.29,
+          0.76,
+          1.25
+        ],
+        "budget": {
+          "tris": 398,
+          "draws": 6
+        }
+      },
+      "tm_beringin": {
+        "kind": "flora",
+        "mats": {
+          "fruit": "tale:accent",
+          "leaf": "tale:leaf_dark",
+          "leaf2": "tale:leaf",
+          "root": "tale:wood_dark",
+          "trunk": "tale:trunk"
+        },
+        "parts": [
+          {
+            "h": 5.2,
+            "mat": "trunk",
+            "name": "batang_beringin",
+            "op": "cyl",
+            "r": [
+              0.55,
+              0.95
+            ],
+            "seg": 9
+          },
+          {
+            "along": "ring",
+            "n": 5,
+            "name": "akar_gantung",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.9,
+                0
+              ],
+              "h": 4.6,
+              "mat": "root",
+              "op": "cyl",
+              "r": [
+                0.04,
+                0.07
+              ],
+              "seg": 6
+            },
+            "radius": 0.75
+          },
+          {
+            "at": [
+              0,
+              4.6,
+              0
+            ],
+            "mat": "leaf",
+            "name": "tajuk_beringin",
+            "op": "dome",
+            "r": 3.4,
+            "seg": 12,
+            "squash": 0.55
+          },
+          {
+            "at": [
+              1.6,
+              5.4,
+              0.5
+            ],
+            "mat": "leaf2",
+            "name": "tajuk_samping",
+            "op": "dome",
+            "r": 2.4,
+            "seg": 10,
+            "squash": 0.6
+          },
+          {
+            "at": [
+              -1.7,
+              5.4,
+              -0.4
+            ],
+            "mat": "leaf2",
+            "name": "tajuk_kiri",
+            "op": "dome",
+            "r": 2.1,
+            "seg": 10,
+            "squash": 0.6
+          },
+          {
+            "op": "dome",
+            "r": 0.35,
+            "seg": 8,
+            "mat": "fruit",
+            "at": [
+              0,
+              4.9,
+              0
+            ],
+            "name": "buah_beringin"
+          }
+        ],
+        "real_h": 13,
+        "size_m": [
+          7.8,
+          6.84,
+          6.8
+        ],
+        "budget": {
+          "tris": 655,
+          "draws": 7
+        }
+      },
+      "tm_buah_timun_emas": {
+        "kind": "prop",
+        "mats": {
+          "fruit": "tale:accent",
+          "leaf": "tale:leaf",
+          "stem": "tale:leaf_dark",
+          "stripe": "tale:lead"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0.05,
+              0
+            ],
+            "mat": "fruit",
+            "name": "buah_emas",
+            "op": "dome",
+            "r": 0.55,
+            "seg": 10,
+            "squash": 0.85
+          },
+          {
+            "at": [
+              0,
+              0.3,
+              0
+            ],
+            "h": 0.75,
+            "mat": "stem",
+            "name": "tangkai",
+            "op": "cyl",
+            "r": [
+              0.05,
+              0.08
+            ],
+            "rot": [
+              0,
+              0,
+              8
+            ],
+            "seg": 7
+          },
+          {
+            "at": [
+              0,
+              0.85,
+              0
+            ],
+            "cross": 2,
+            "mat": "leaf",
+            "name": "daun_emas",
+            "op": "card",
+            "rot": [
+              0,
+              30,
+              -60
+            ],
+            "shape": {
+              "leaf": {
+                "bend": 0.45,
+                "len": 0.8,
+                "w": 0.5
+              }
+            }
+          },
+          {
+            "op": "box",
+            "size": [
+              1,
+              0.16,
+              1
+            ],
+            "at": [
+              0,
+              0.18,
+              0
+            ],
+            "mat": "stripe",
+            "name": "garis_hijau"
+          }
+        ],
+        "real_h": 1,
+        "size_m": [
+          1.35,
+          1.22,
+          1.26
+        ],
+        "budget": {
+          "tris": 313,
+          "draws": 7
+        }
+      },
+      "tm_buntelan": {
+        "kind": "prop",
+        "mats": {
+          "bundle": "print:kawung",
+          "leaf": "tale:leaf",
+          "tie": "tale:accent"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "mat": "bundle",
+            "name": "buntelan_kain",
+            "op": "dome",
+            "r": 0.42,
+            "seg": 10,
+            "squash": 0.8
+          },
+          {
+            "at": [
+              0,
+              0.22,
+              0
+            ],
+            "h": 0.4,
+            "mat": "tie",
+            "name": "ikatan_buntelan",
+            "op": "cyl",
+            "r": [
+              0.09,
+              0.13
+            ],
+            "seg": 8
+          },
+          {
+            "at": [
+              0.08,
+              0.45,
+              0
+            ],
+            "cross": 2,
+            "mat": "leaf",
+            "name": "daun_pembungkus",
+            "op": "card",
+            "rot": [
+              0,
+              20,
+              -55
+            ],
+            "shape": {
+              "leaf": {
+                "bend": 0.4,
+                "len": 0.55,
+                "w": 0.3
+              }
+            }
+          }
+        ],
+        "real_h": 0.6,
+        "size_m": [
+          1.15,
+          0.78,
+          0.93
+        ],
+        "budget": {
+          "tris": 303,
+          "draws": 6
+        }
+      },
+      "tm_jembatan_bambu": {
+        "kind": "prop",
+        "mats": {
+          "deck": "tale:thatch",
+          "post": "tale:trunk",
+          "rail": "tale:wood_dark",
+          "tie": "tale:accent"
+        },
+        "parts": [
+          {
+            "along": "x",
+            "n": 7,
+            "name": "papan_jembatan",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.75,
+                0
+              ],
+              "mat": "deck",
+              "op": "box",
+              "size": [
+                0.58,
+                0.1,
+                1.2
+              ]
+            },
+            "span": 3
+          },
+          {
+            "along": "x",
+            "n": 4,
+            "name": "tiang_jembatan",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0,
+                0.42
+              ],
+              "h": 0.85,
+              "mat": "post",
+              "op": "cyl",
+              "r": [
+                0.06,
+                0.08
+              ],
+              "seg": 7
+            },
+            "span": 2.7
+          },
+          {
+            "along": "x",
+            "n": 4,
+            "name": "tiang_jembatan_belakang",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0,
+                -0.42
+              ],
+              "h": 0.85,
+              "mat": "post",
+              "op": "cyl",
+              "r": [
+                0.06,
+                0.08
+              ],
+              "seg": 7
+            },
+            "span": 2.7
+          },
+          {
+            "at": [
+              0,
+              1.18,
+              0.48
+            ],
+            "mat": "rail",
+            "name": "pegangan_jembatan",
+            "op": "box",
+            "size": [
+              3.3,
+              0.08,
+              0.08
+            ]
+          },
+          {
+            "along": "x",
+            "n": 4,
+            "name": "penyangga_pegangan",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.65,
+                0.48
+              ],
+              "h": 0.65,
+              "mat": "tie",
+              "op": "cyl",
+              "r": [
+                0.035,
+                0.045
+              ],
+              "seg": 6
+            },
+            "span": 2.7
+          }
+        ],
+        "real_h": 1.3,
+        "size_m": [
+          3.58,
+          1.3,
+          1.2
+        ],
+        "budget": {
+          "tris": 520,
+          "draws": 6
+        }
+      },
+      "tm_ladang_timun": {
+        "kind": "flora",
+        "mats": {
+          "ajir": "tale:trunk",
+          "flower": "tale:accent",
+          "fruit": "tale:lead",
+          "leaf": "tale:leaf",
+          "leaf2": "tale:leaf_dark",
+          "soil": "tale:mud"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "mat": "soil",
+            "name": "bedengan",
+            "op": "box",
+            "size": [
+              3.4,
+              0.35,
+              1.7
+            ]
+          },
+          {
+            "along": "x",
+            "n": 5,
+            "name": "ajir_bambu",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.25,
+                0
+              ],
+              "h": 1.75,
+              "mat": "ajir",
+              "op": "cyl",
+              "r": [
+                0.03,
+                0.045
+              ],
+              "rot": [
+                0,
+                0,
+                10
+              ],
+              "seg": 6
+            },
+            "span": 2.8
+          },
+          {
+            "along": "x",
+            "n": 5,
+            "name": "ajir_silang",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.25,
+                0
+              ],
+              "h": 1.75,
+              "mat": "ajir",
+              "op": "cyl",
+              "r": [
+                0.03,
+                0.045
+              ],
+              "rot": [
+                0,
+                0,
+                -10
+              ],
+              "seg": 6
+            },
+            "span": 2.8
+          },
+          {
+            "along": "x",
+            "n": 8,
+            "name": "daun_timun",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                1.15,
+                0
+              ],
+              "cross": 2,
+              "mat": "leaf",
+              "op": "card",
+              "rot": [
+                0,
+                20,
+                -55
+              ],
+              "shape": {
+                "leaf": {
+                  "bend": 0.4,
+                  "len": 0.85,
+                  "w": 0.55
+                }
+              }
+            },
+            "span": 3
+          },
+          {
+            "along": "x",
+            "n": 6,
+            "name": "buah_timun",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.32,
+                0.45
+              ],
+              "mat": "fruit",
+              "op": "dome",
+              "r": 0.24,
+              "seg": 8,
+              "squash": 0.75
+            },
+            "span": 2.6
+          },
+          {
+            "along": "x",
+            "n": 6,
+            "name": "bunga_timun",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0.2,
+                1.35,
+                0.2
+              ],
+              "mat": "flower",
+              "op": "dome",
+              "r": 0.09,
+              "seg": 6
+            },
+            "span": 2.6
+          }
+        ],
+        "real_h": 1.9,
+        "size_m": [
+          4.11,
+          1.98,
+          1.7
+        ],
+        "budget": {
+          "tris": 2250,
+          "draws": 8
+        }
+      },
+      "tm_laut_garam": {
+        "kind": "water",
+        "mats": {
+          "crystal": "tale:accent",
+          "foam": "tale:foam",
+          "salt": "tale:salt",
+          "sea": "tale:sea"
+        },
+        "parts": [
+          {
+            "layers": 5,
+            "mats": [
+              "salt",
+              "foam"
+            ],
+            "name": "gundukan_garam",
+            "op": "stack",
+            "shape": {
+              "ring": {
+                "k": 3,
+                "n": 10,
+                "r": 1.7,
+                "wobble": 0.18
+              }
+            },
+            "shrink": 0.17,
+            "step": 0.26
+          },
+          {
+            "at": [
+              0,
+              0.35,
+              0.9
+            ],
+            "dz": 0.55,
+            "grow": 0.12,
+            "mats": [
+              "sea",
+              "foam"
+            ],
+            "n": 3,
+            "name": "ombak_asin",
+            "op": "layers",
+            "shape": {
+              "path": [
+                [
+                  "M",
+                  -2.2,
+                  0
+                ],
+                [
+                  "Q",
+                  -1.4,
+                  0.55,
+                  -0.6,
+                  0.1
+                ],
+                [
+                  "Q",
+                  0.2,
+                  -0.3,
+                  1,
+                  0.25
+                ],
+                [
+                  "Q",
+                  1.7,
+                  0.7,
+                  2.2,
+                  0.1
+                ],
+                [
+                  "L",
+                  2.2,
+                  -0.25
+                ],
+                [
+                  "L",
+                  -2.2,
+                  -0.25
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            }
+          },
+          {
+            "along": "ring",
+            "jitter": 0.2,
+            "n": 7,
+            "name": "kristal_garam",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.55,
+                0
+              ],
+              "mat": "crystal",
+              "op": "dome",
+              "r": 0.16,
+              "seg": 6
+            },
+            "radius": 1.15
+          }
+        ],
+        "real_h": 1.7,
+        "size_m": [
+          4.4,
+          1.3,
+          3.05
+        ],
+        "budget": {
+          "tris": 983,
+          "draws": 7
+        }
+      },
+      "tm_lesung": {
+        "kind": "prop",
+        "mats": {
+          "accent": "tale:accent",
+          "dark": "tale:wood_dark",
+          "grain": "tale:cloth",
+          "wood": "tale:wood"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0.12,
+              0
+            ],
+            "mat": "wood",
+            "name": "badan_lesung",
+            "op": "box",
+            "size": [
+              1.5,
+              0.5,
+              0.55
+            ]
+          },
+          {
+            "at": [
+              0,
+              0.6,
+              0
+            ],
+            "mat": "grain",
+            "name": "beras_lesung",
+            "op": "box",
+            "size": [
+              1.1,
+              0.12,
+              0.36
+            ]
+          },
+          {
+            "at": [
+              0.45,
+              0.55,
+              0
+            ],
+            "h": 1.15,
+            "mat": "dark",
+            "name": "alu_lesung",
+            "op": "cyl",
+            "r": [
+              0.045,
+              0.06
+            ],
+            "rot": [
+              0,
+              0,
+              38
+            ],
+            "seg": 7
+          },
+          {
+            "along": "x",
+            "n": 2,
+            "name": "kaki_lesung",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0,
+                0
+              ],
+              "mat": "accent",
+              "op": "box",
+              "size": [
+                0.18,
+                0.16,
+                0.6
+              ]
+            },
+            "span": 1.1
+          }
+        ],
+        "real_h": 0.85,
+        "size_m": [
+          1.5,
+          1.48,
+          0.6
+        ],
+        "budget": {
+          "tris": 95,
+          "draws": 6
+        }
+      },
+      "tm_lumpur_terasi": {
+        "kind": "rock",
+        "mats": {
+          "bubble": "tale:accent_2",
+          "foam": "tale:cloth",
+          "mud": "tale:mud",
+          "reed": "tale:leaf_dark"
+        },
+        "parts": [
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "mat": "mud",
+            "name": "kubangan_lumpur",
+            "op": "dome",
+            "r": 1.75,
+            "seg": 12,
+            "squash": 0.42
+          },
+          {
+            "op": "dome",
+            "r": 0.45,
+            "seg": 9,
+            "squash": 0.7,
+            "mat": "bubble",
+            "at": [
+              0.4,
+              0.55,
+              0.2
+            ],
+            "name": "gelembung_terasi"
+          },
+          {
+            "op": "dome",
+            "r": 0.32,
+            "seg": 8,
+            "squash": 0.7,
+            "mat": "bubble",
+            "at": [
+              -0.55,
+              0.5,
+              -0.15
+            ],
+            "name": "gelembung_kedua"
+          },
+          {
+            "op": "dome",
+            "r": 0.2,
+            "seg": 7,
+            "mat": "foam",
+            "at": [
+              0,
+              0.6,
+              0
+            ],
+            "name": "buih_panas"
+          },
+          {
+            "op": "card",
+            "shape": {
+              "leaf": {
+                "len": 1.2,
+                "w": 0.2,
+                "bend": 0.35
+              }
+            },
+            "mat": "reed",
+            "cross": 3,
+            "at": [
+              1.15,
+              0.1,
+              0.3
+            ],
+            "rot": [
+              0,
+              25,
+              -14
+            ],
+            "name": "alang_alang"
+          }
+        ],
+        "real_h": 1.5,
+        "size_m": [
+          3.5,
+          1.31,
+          3.5
+        ],
+        "budget": {
+          "tris": 623,
+          "draws": 7
+        }
+      },
+      "tm_pagar_bambu": {
+        "kind": "prop",
+        "mats": {
+          "bamboo": "tale:thatch",
+          "rail": "tale:trunk",
+          "tie": "tale:accent"
+        },
+        "parts": [
+          {
+            "along": "x",
+            "n": 9,
+            "name": "bilah_pagar",
+            "op": "repeat",
+            "part": {
+              "h": 1.1,
+              "mat": "bamboo",
+              "op": "cyl",
+              "r": [
+                0.035,
+                0.045
+              ],
+              "seg": 6
+            },
+            "span": 3.2
+          },
+          {
+            "at": [
+              0,
+              0.82,
+              0.06
+            ],
+            "mat": "rail",
+            "name": "palang_atas",
+            "op": "box",
+            "size": [
+              3.4,
+              0.09,
+              0.07
+            ]
+          },
+          {
+            "at": [
+              0,
+              0.38,
+              0.06
+            ],
+            "mat": "rail",
+            "name": "palang_bawah",
+            "op": "box",
+            "size": [
+              3.4,
+              0.09,
+              0.07
+            ]
+          },
+          {
+            "along": "x",
+            "n": 4,
+            "name": "tali_pagar",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.82,
+                0.06
+              ],
+              "mat": "tie",
+              "op": "box",
+              "size": [
+                0.14,
+                0.16,
+                0.12
+              ]
+            },
+            "span": 2.4
+          }
+        ],
+        "real_h": 1.15,
+        "size_m": [
+          3.4,
+          1.1,
+          0.16
+        ],
+        "budget": {
+          "tris": 360,
+          "draws": 5
+        }
+      },
+      "tm_pisang": {
+        "kind": "flora",
+        "mats": {
+          "fruit": "tale:accent",
+          "leaf": "tale:leaf",
+          "leaf2": "tale:grass",
+          "trunk": "tale:leaf_dark"
+        },
+        "parts": [
+          {
+            "h": 2.4,
+            "mat": "trunk",
+            "name": "batang_pisang",
+            "op": "cyl",
+            "r": [
+              0.14,
+              0.24
+            ],
+            "seg": 8
+          },
+          {
+            "along": "ring",
+            "at": [
+              0,
+              2.35,
+              0
+            ],
+            "jitter": 0.12,
+            "n": 7,
+            "name": "daun_pisang",
+            "op": "repeat",
+            "part": {
+              "mat": "leaf",
+              "op": "card",
+              "rot": [
+                0,
+                90,
+                -62
+              ],
+              "shape": {
+                "leaf": {
+                  "bend": 0.6,
+                  "len": 1.9,
+                  "w": 0.5
+                }
+              }
+            },
+            "radius": 0.16
+          },
+          {
+            "along": "ring",
+            "at": [
+              0,
+              2.5,
+              0
+            ],
+            "n": 5,
+            "name": "daun_muda",
+            "op": "repeat",
+            "part": {
+              "mat": "leaf2",
+              "op": "card",
+              "rot": [
+                0,
+                90,
+                -35
+              ],
+              "shape": {
+                "leaf": {
+                  "bend": 0.35,
+                  "len": 1.4,
+                  "w": 0.42
+                }
+              }
+            },
+            "radius": 0.13
+          },
+          {
+            "along": "ring",
+            "n": 6,
+            "name": "sisir_pisang",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0.25,
+                1.95,
+                0
+              ],
+              "mat": "fruit",
+              "op": "dome",
+              "r": 0.13,
+              "seg": 6
+            },
+            "radius": 0.22
+          }
+        ],
+        "real_h": 3.6,
+        "size_m": [
+          4.11,
+          3.45,
+          4.12
+        ],
+        "budget": {
+          "tris": 1255,
+          "draws": 7
+        }
+      },
+      "tm_rumah_mbok": {
+        "brief": {
+          "features": [
+            "atap_pelana_genteng",
+            "dinding_anyaman",
+            "serambi",
+            "tangga_batu",
+            "tiang_kayu",
+            "pintu_kayu"
+          ],
+          "real_h": 4.6,
+          "source": "the script: Mbok Rondo, a poor Javanese widow, lives in a small kampung house at the field edge; woven gedek walls, clay-tile gable roof, low veranda on wooden posts"
+        },
+        "kind": "architecture",
+        "mats": {
+          "door": "tale:wood_dark",
+          "floor": "tale:wood",
+          "post": "tale:wood_dark",
+          "ridge": "tale:accent",
+          "roof": "tale:accent_2",
+          "step": "tale:stone",
+          "wall": "print:lurik"
+        },
+        "parts": [
+          {
+            "d": 3.4,
+            "h": 0.5,
+            "mat": "floor",
+            "name": "serambi",
+            "op": "deck",
+            "post_mat": "post",
+            "posts": [
+              3,
+              2
+            ],
+            "w": 4.4
+          },
+          {
+            "at": [
+              0,
+              0.5,
+              -0.1
+            ],
+            "mat": "wall",
+            "name": "dinding_anyaman",
+            "op": "box",
+            "size": [
+              3.8,
+              2,
+              3
+            ]
+          },
+          {
+            "at": [
+              -0.7,
+              0.5,
+              1.42
+            ],
+            "mat": "door",
+            "name": "pintu_kayu",
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -0.45,
+                  0
+                ],
+                [
+                  0.45,
+                  0
+                ],
+                [
+                  0.45,
+                  1.5
+                ],
+                [
+                  -0.45,
+                  1.5
+                ]
+              ]
+            }
+          },
+          {
+            "at": [
+              0.9,
+              1.3,
+              1.42
+            ],
+            "mat": "door",
+            "name": "jendela_kayu",
+            "op": "card",
+            "shape": {
+              "poly": [
+                [
+                  -0.4,
+                  0
+                ],
+                [
+                  0.4,
+                  0
+                ],
+                [
+                  0.4,
+                  0.7
+                ],
+                [
+                  -0.4,
+                  0.7
+                ]
+              ]
+            }
+          },
+          {
+            "at": [
+              0,
+              2.35,
+              -0.1
+            ],
+            "d": 3.9,
+            "h": 1.5,
+            "mat": "roof",
+            "name": "atap_pelana_genteng",
+            "op": "prism",
+            "skirt": 0.35,
+            "w": 4.6
+          },
+          {
+            "at": [
+              0,
+              3.82,
+              -0.1
+            ],
+            "mat": "ridge",
+            "name": "bubungan",
+            "op": "box",
+            "size": [
+              4.7,
+              0.14,
+              0.2
+            ]
+          },
+          {
+            "along": "x",
+            "n": 3,
+            "name": "tiang_kayu",
+            "op": "repeat",
+            "part": {
+              "at": [
+                0,
+                0.45,
+                1.55
+              ],
+              "h": 2.1,
+              "mat": "post",
+              "op": "cyl",
+              "r": [
+                0.07,
+                0.09
+              ],
+              "seg": 7
+            },
+            "span": 3.6
+          },
+          {
+            "at": [
+              -0.7,
+              0,
+              2.5
+            ],
+            "mat": "step",
+            "name": "tangga_batu",
+            "op": "stairs",
+            "rise": 0.5,
+            "rot": [
+              0,
+              180,
+              0
+            ],
+            "run": 0.9,
+            "steps": 3,
+            "stringer_mat": "post",
+            "w": 0.9
+          }
+        ],
+        "real_h": 4.6,
+        "size_m": [
+          4.7,
+          4,
+          4.86
+        ],
+        "budget": {
+          "tris": 465,
+          "draws": 9
+        }
+      },
+      "tm_sumur": {
+        "kind": "prop",
+        "mats": {
+          "bucket": "tale:accent",
+          "post": "tale:wood_dark",
+          "roof": "tale:thatch",
+          "rope": "tale:ink",
+          "stone": "tale:stone"
+        },
+        "parts": [
+          {
+            "h": 0.85,
+            "mat": "stone",
+            "name": "bibir_sumur",
+            "op": "cyl",
+            "r": [
+              0.55,
+              0.62
+            ],
+            "seg": 10
+          },
+          {
+            "along": "x",
+            "n": 2,
+            "name": "tiang_sumur",
+            "op": "repeat",
+            "part": {
+              "h": 2.35,
+              "mat": "post",
+              "op": "cyl",
+              "r": [
+                0.05,
+                0.07
+              ],
+              "seg": 7
+            },
+            "span": 1.15
+          },
+          {
+            "at": [
+              0,
+              1.65,
+              0
+            ],
+            "d": 1.3,
+            "h": 0.55,
+            "mat": "roof",
+            "name": "atap_sumur",
+            "op": "prism",
+            "skirt": 0.2,
+            "w": 1.6
+          },
+          {
+            "at": [
+              0,
+              0.8,
+              0
+            ],
+            "h": 1.1,
+            "mat": "rope",
+            "name": "tali_timba",
+            "op": "cyl",
+            "r": [
+              0.02,
+              0.02
+            ],
+            "seg": 5
+          },
+          {
+            "at": [
+              0,
+              0.55,
+              0
+            ],
+            "h": 0.32,
+            "mat": "bucket",
+            "name": "ember_timba",
+            "op": "cyl",
+            "r": [
+              0.2,
+              0.15
+            ],
+            "seg": 8
+          }
+        ],
+        "real_h": 1.9,
+        "size_m": [
+          1.6,
+          2.35,
+          1.63
+        ],
+        "budget": {
+          "tris": 215,
+          "draws": 8
+        }
+      },
+      "tm_tungku_api": {
+        "kind": "prop",
+        "real_h": 0.9,
+        "tags": [
+          "fire"
+        ],
+        "mats": {
+          "stone": "tale:stone_dark",
+          "fire": "tale:accent",
+          "ember": "tale:accent_2",
+          "pot": "tale:ink"
+        },
+        "parts": [
+          {
+            "op": "repeat",
+            "n": 6,
+            "along": "ring",
+            "radius": 0.42,
+            "part": {
+              "op": "dome",
+              "r": 0.2,
+              "seg": 7,
+              "mat": "stone",
+              "at": [
+                0,
+                0,
+                0
+              ]
+            },
+            "name": "batu_tungku"
+          },
+          {
+            "op": "dome",
+            "r": 0.34,
+            "seg": 8,
+            "squash": 0.9,
+            "mat": "fire",
+            "at": [
+              0,
+              0.12,
+              0
+            ],
+            "name": "api_tungku"
+          },
+          {
+            "op": "repeat",
+            "n": 5,
+            "along": "ring",
+            "radius": 0.2,
+            "part": {
+              "op": "dome",
+              "r": 0.11,
+              "seg": 6,
+              "mat": "ember",
+              "at": [
+                0,
+                0.28,
+                0
+              ]
+            },
+            "name": "bara_api"
+          },
+          {
+            "op": "cyl",
+            "r": [
+              0.3,
+              0.24
+            ],
+            "h": 0.34,
+            "seg": 9,
+            "mat": "pot",
+            "at": [
+              0,
+              0.34,
+              0
+            ],
+            "name": "periuk"
+          }
+        ],
+        "size_m": [
+          1.2,
+          0.68,
+          1.13
+        ],
+        "budget": {
+          "tris": 745,
+          "draws": 6
+        }
+      }
+    }
+  },
+  "direction": {
+    "logline": "seorang gadis yang dijanjikan kepada raksasa lari menyelamatkan diri dengan empat bekal dari ibunya",
+    "theme": "kasih ibu mengalahkan kekuatan kasar",
+    "question": "akankah Buto Ijo mengambil Timun Mas?",
+    "pov": "timun",
+    "setups": [
+      {
+        "what": "biji",
+        "setup": 6,
+        "payoff": 8
+      },
+      {
+        "what": "jarum",
+        "setup": 6,
+        "payoff": 9
+      },
+      {
+        "what": "garam",
+        "setup": 6,
+        "payoff": 10
+      },
+      {
+        "what": "terasi",
+        "setup": 6,
+        "payoff": 11
+      }
+    ]
+  },
+  "beats": [
+    {
+      "name": "buto_menagih",
+      "fn": "hook",
+      "feel": 0.6,
+      "mode": "tale",
+      "mood": "bahaya",
+      "why": "the question in the first second: a giant comes for a girl",
+      "cast": [
+        "raksasa"
+      ],
+      "actions": {
+        "raksasa": "point"
+      },
+      "lines": [
+        {
+          "who": "raksasa",
+          "text": "Mbok Rondo! Serahkan Timun Mas!"
+        },
+        {
+          "who": "raksasa",
+          "text": "Hari ini janjimu kutagih!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "raksasa"
+        ],
+        "side_deg": 0
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "janji_lama",
+      "fn": "setup",
+      "feel": 0.3,
+      "mode": "kancil_narrates",
+      "mood": "misteri_malam",
+      "why": "why the giant has a claim: the promise a lonely widow made",
+      "cast": [
+        "mbok"
+      ],
+      "actions": {
+        "mbok": "kneel_pray"
+      },
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Dulu Mbok Rondo memohon seorang anak."
+        },
+        {
+          "who": "kancil",
+          "text": "Buto Ijo memberinya biji emas."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "eye",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": -15
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "bayi_timun_emas",
+      "fn": "setup",
+      "feel": 0.35,
+      "mode": "tale",
+      "mood": "magis",
+      "why": "the child is a gift: we meet her as a baby in the golden cucumber",
+      "cast": [
+        "mbok"
+      ],
+      "actions": {
+        "mbok": "arms_open"
+      },
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Ada bayi di dalam timun emas!"
+        },
+        {
+          "who": "mbok",
+          "text": "Namamu Timun Mas, Nak."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "high",
+        "subject": [
+          "mbok"
+        ],
+        "side_deg": 14,
+        "flip": true
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "timun_besar",
+      "fn": "setup",
+      "feel": 0.35,
+      "mode": "kancil_narrates",
+      "mood": "hangat_kampung",
+      "why": "the bond the giant threatens: years of a mother and daughter in the field",
+      "cast": [
+        "mbok",
+        "timun"
+      ],
+      "actions": {
+        "mbok": "cheer",
+        "timun": "cheer"
+      },
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Bertahun-tahun mereka berladang bersama."
+        },
+        {
+          "who": "kancil",
+          "text": "Tapi janji itu belum lunas."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "high",
+        "subject": [
+          "mbok",
+          "timun"
+        ],
+        "side_deg": -8
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "trio_cemas",
+      "fn": "setup",
+      "feel": 0.4,
+      "mode": "witness",
+      "mood": "duka",
+      "why": "the hosts feel what the audience feels before the chase starts",
+      "cast": [],
+      "actions": {},
+      "lines": [
+        {
+          "who": "kirana",
+          "text": "Mbok tidak mau menyerahkannya."
+        },
+        {
+          "who": "bangau",
+          "text": "Tapi Buto tidak bisa ditawar."
+        }
+      ],
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "bekal_ibu",
+      "fn": "setup",
+      "feel": 0.45,
+      "mode": "tale",
+      "mood": "duka",
+      "why": "the four gifts are planted so every later throw pays off",
+      "cast": [
+        "mbok",
+        "timun"
+      ],
+      "actions": {
+        "mbok": "kneel_plead",
+        "timun": "arms_open"
+      },
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Biji timun, jarum, garam, terasi."
+        },
+        {
+          "who": "timun",
+          "text": "Bekal dari Ibu kubawa, Bu."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "mbok",
+          "timun"
+        ],
+        "side_deg": -24
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "lari_dikejar",
+      "fn": "inciting",
+      "feel": 0.6,
+      "mode": "tale",
+      "mood": "heroik",
+      "why": "the chase begins: she runs, he follows",
+      "cast": [
+        "timun",
+        "raksasa"
+      ],
+      "actions": {
+        "timun": "run",
+        "raksasa": "point"
+      },
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Aku harus lari!"
+        },
+        {
+          "who": "timun",
+          "text": "Ibu, doakan aku!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "timun"
+        ],
+        "side_deg": 22
+      },
+      "place": "ladang_tepi_hutan",
+      "moves": {
+        "timun": {
+          "to": "toward",
+          "gait": "run",
+          "m": 0.6
+        }
+      },
+      "trio": false
+    },
+    {
+      "name": "biji_timun",
+      "fn": "rise",
+      "feel": 0.66,
+      "mode": "tale",
+      "mood": "heroik",
+      "why": "a gift from her mother stops him, for a while",
+      "cast": [
+        "timun",
+        "raksasa"
+      ],
+      "actions": {
+        "timun": "throw",
+        "raksasa": "arms_open"
+      },
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Biji timun, tumbuhlah!"
+        },
+        {
+          "who": "raksasa",
+          "text": "Timun segar! Makan dulu!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "eye",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": 26,
+        "flip": true
+      },
+      "env": [
+        {
+          "kind": "rise",
+          "recipe": "tm_ladang_timun",
+          "at": [
+            0.2,
+            0.7
+          ],
+          "n": 8,
+          "between": [
+            "timun",
+            "raksasa"
+          ]
+        }
+      ],
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "jarum_bambu",
+      "fn": "rise",
+      "feel": 0.72,
+      "mode": "tale",
+      "mood": "heroik",
+      "why": "a gift from her mother stops him, for a while",
+      "cast": [
+        "timun",
+        "raksasa"
+      ],
+      "actions": {
+        "timun": "throw",
+        "raksasa": "weep"
+      },
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Jarum, jadilah hutan bambu!"
+        },
+        {
+          "who": "raksasa",
+          "text": "Aduh! Kakiku tertusuk!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "high",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": -2
+      },
+      "env": [
+        {
+          "kind": "rise",
+          "recipe": "tm_bambu_jarum",
+          "at": [
+            0.2,
+            0.7
+          ],
+          "n": 8,
+          "between": [
+            "timun",
+            "raksasa"
+          ]
+        }
+      ],
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "garam_laut",
+      "fn": "rise",
+      "feel": 0.8,
+      "mode": "tale",
+      "mood": "heroik",
+      "why": "a gift from her mother stops him, for a while",
+      "cast": [
+        "timun",
+        "raksasa"
+      ],
+      "actions": {
+        "timun": "throw",
+        "raksasa": "refuse"
+      },
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Garam, jadilah laut!"
+        },
+        {
+          "who": "raksasa",
+          "text": "Laut kecil tak bisa menahanku!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "high",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": 34,
+        "flip": true
+      },
+      "env": [
+        {
+          "kind": "flood",
+          "tint": "tale:sea",
+          "at": [
+            0.2,
+            0.75
+          ],
+          "level_m": 0.5
+        }
+      ],
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "terasi_lumpur",
+      "fn": "climax",
+      "feel": 0.95,
+      "mode": "tale",
+      "mood": "heroik",
+      "why": "the last gift, her own choice: the mud swallows the giant and answers the question",
+      "cast": [
+        "timun",
+        "raksasa"
+      ],
+      "actions": {
+        "timun": "throw",
+        "raksasa": "fall"
+      },
+      "lines": [
+        {
+          "who": "timun",
+          "text": "Terasi, jadilah lumpur!"
+        },
+        {
+          "who": "raksasa",
+          "text": "Tolong! Aku tenggelam!"
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "eye",
+        "subject": [
+          "timun",
+          "raksasa"
+        ],
+        "side_deg": 4
+      },
+      "trio": false,
+      "env": [
+        {
+          "kind": "flood",
+          "tint": "tale:mud",
+          "at": [
+            0.15,
+            0.6
+          ],
+          "level_m": 0.5
+        }
+      ],
+      "transform": {
+        "who": "raksasa",
+        "to": "tenggelam",
+        "at": [
+          0.5,
+          0.95
+        ]
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "sunyi",
+      "fn": "release",
+      "feel": 0.45,
+      "mode": "kancil_narrates",
+      "mood": "kemenangan",
+      "why": "the breath after the climax: the danger is over",
+      "trio": false,
+      "cast": [
+        "timun"
+      ],
+      "actions": {
+        "timun": "weep"
+      },
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Lumpur itu menelan Buto Ijo selamanya."
+        },
+        {
+          "who": "kancil",
+          "text": "Ladang pun kembali sunyi."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "timun"
+        ],
+        "side_deg": -28
+      },
+      "place": "ladang_tepi_hutan"
+    },
+    {
+      "name": "pulang_peluk",
+      "fn": "resolve",
+      "feel": 0.3,
+      "mode": "tale",
+      "mood": "hangat_kampung",
+      "why": "the theme shown: her mother's gifts brought her home",
+      "trio": false,
+      "cast": [
+        "mbok",
+        "timun"
+      ],
+      "actions": {
+        "mbok": "hug",
+        "timun": "hug"
+      },
+      "lines": [
+        {
+          "who": "mbok",
+          "text": "Kamu selamat, Nak!"
+        },
+        {
+          "who": "timun",
+          "text": "Bekal Ibu menyelamatkanku."
+        }
+      ],
+      "frame": {
+        "size": "medium",
+        "angle": "low",
+        "subject": [
+          "mbok",
+          "timun"
+        ],
+        "side_deg": -30,
+        "flip": true
+      },
+      "place": "ladang_tepi_hutan"
+    }
+  ]
+}

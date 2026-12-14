@@ -68,13 +68,20 @@ If a beat has no job you can name, cut it. A short has no room for a beat that o
   `to` = left / right / toward / away (or `yaw_deg`), `m` metres, `gait` walk / run. `after` = a chase: the chaser
   starts `moves.gap_m` (1.6 m) behind on the same heading.
 - **size** (per cast): `adult` (default), `child`, `baby`, `giant` (2.6x). A card or sub that says raksasa / buto /
-  bayi needs its size (`TALE_SIZE_WORDS`). The engine scales the actor, its name card height and its transforms.
+  bayi needs its size (`TALE_SIZE_WORDS`). The size is a height against an adult (`direction.adult_h`), measured
+  from the character sheet's own drawn height: a sheet already drawn tall or small keeps what it draws (no double
+  scaling). Ordinary people inside `direction.size_band` count as adult for the lens and the stage; a giant stands
+  deeper on the stage and the lens backs off with it (`solver.size_fit_ratio`), so a giant and a girl share a frame.
+- **Narration stays in narration beats**: a line by kancil (or any trio member) inside a `tale` beat fails
+  `TALE_MODE_LINES`; give that line to a `kancil_narrates` beat, or to the tale actor who says it.
 - **places**: a tale that moves (home, field, river, mountain) has a place for each, and each place gets its own
   set pieces (`set[].place`). The planner warns when every piece stands at the first place.
 - **env** (per beat): the world changes in the beat. `{ "kind": "rise", "recipe": "bambu", "at": [0.2, 0.7], "n": 8, "between": ["timun", "raksasa"] }`
   grows a row of pieces between the two; `{ "kind": "flood", "tint": "pal:...", "at": [0.3, 0.8], "level_m": 1.2 }`
   raises water. Limits: `env.rise_n_max`, `env.flood_r`, `env.level_max_m`.
-- **transforms**: `tenggelam` sinks the actor (`sink_m` of its height) besides batu / emas / kayu / garam / menjadi.
+- **transforms**: `tenggelam` sinks the actor (`sink_m` of its POSED height, so a fallen body still goes under)
+  besides batu / emas / kayu / garam / menjadi; a sunk actor is hidden. `transform.at: [u0, u1]` sets the window
+  (default [0.25, 0.8]): put the change where the lens still sees the head (`TALE_TRANSFORM_UNSEEN`).
 
 ## 5. Camera: a size is what the frame shows
 
@@ -86,7 +93,10 @@ and the solver keeps it from choosing `close` itself there. Use close-ups where 
 pov's decision). A frame you chose is never swapped silently: if it repeats an earlier lens the gate says so.
 
 Name cards stay out of the platform UI (right column, caption band, status bar: `direction.ui_safe`,
-`TALE_UI_SAFE`).
+`TALE_UI_SAFE`); the engine slides a card along the lens' right / up axes until its projected box fits.
+When a frame reads sparse (`TALE_FRAME_SPARSE`) or a piece brushes the lens, try another `angle` or `stage_s`
+in the brief before adding pieces: the set dresser also tries a smaller scale of a piece that would hog the frame
+(`craft.dress.shrink`).
 
 ## 6. Voice and subtitles
 

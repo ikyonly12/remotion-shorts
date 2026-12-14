@@ -9,7 +9,7 @@
 // every doc it gets, so a tale.json may mix solved and hand shots. Lines without `at` get sequential times here too.
 import * as THREE from "three";
 import type { ResolvedTale, TaleCastCue, TaleDoc, TaleLine, TaleMode, TaleShot, TaleShotIn } from "./paperTale";
-import { TALE_WORLD } from "./paperTaleWorld";
+import { castRel, TALE_WORLD } from "./paperTaleWorld";
 import recipesJson from "../../config/paper_recipes.json";
 import { registerTaleWorld } from "./paperTaleOwn";
 
@@ -67,6 +67,10 @@ const centroid = (pts: V3[]) => pts.reduce((v, p) => v.add(new THREE.Vector3(p[0
 /** Solve one shot's lens from its intent. prev = the resolved shot before (a witness shot looks back at its trio). */
 /** set pieces the lens must keep clear of (the doc being resolved; a palm brushing the lens, R3 f412) */
 let OBST: { p: THREE.Vector3; r: number }[] = [];
+/** each cast id's scale (config direction.sizes via tale.cast[id].size): a size label is what the frame shows of its
+ * subject, so the lens distance and height scale with the subject (a giant's medium stands back, a child's comes in) */
+let SIZE: Record<string, number> = {};
+export const sizeOf = (who: string) => SIZE[who] ?? 1;
 /** distance from the lens to the nearest set piece's footprint edge (recipe size_m x its scale) */
 const clearAt = (p: THREE.Vector3) => Math.min(Infinity, ...OBST.map((o) => o.p.distanceTo(p.clone().setY(0)) - o.r));
 const NEED = () => TALE_WORLD.probe.brush_m + SOLVER.clear_pad_m;
@@ -102,7 +106,13 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   const closeOn = solo && !f.subject?.length && speakers.length ? mids.filter((c) => c.who === speakers[0]) : [];
   const subj = f.subject?.length ? mids.filter((c) => f.subject!.includes(c.who)) : closeOn.length ? closeOn : mids;
   const C = centroid((subj.length ? subj : mids).map((c) => c.pos));
-  const D = solo ? S.size_m.close_solo ?? S.size_m.close : S.size_m[size], A = S.angle[angle];
+  // the subject's scale (the tallest subject): a giant's "medium" is a giant's medium, not an adult's
+  // with mixed sizes on the stage the lens stands as close as the smallest actor needs, but never so close that the
+  // tallest subject outgrows the label (solver.size_fit_ratio = how many times taller than the label's reference the
+  // tallest may be): a child beside a giant still reads, and the giant still fits a "medium"
+  const kMin = Math.min(...mids.map((c) => sizeOf(c.who)), 9), kMax = Math.max(...(subj.length ? subj : mids).map((c) => sizeOf(c.who)), mids.length ? 0 : 1);
+  const kS = mids.length ? Math.min(kMax, Math.max(kMin, kMax / (S.size_fit_ratio?.[size] ?? 1))) : 1;
+  const D = (solo ? S.size_m.close_solo ?? S.size_m.close : S.size_m[size]) * kS, A0 = S.angle[angle], A = { y: A0.y, look_y: A0.look_y * kS };
   // the audience side (+z of the stage), turned side_deg; then turned (up to max_side_deg) until the speaker's face reaches the lens
   let az = THREE.MathUtils.degToRad(f.side_deg ?? 0);
   const main = speakers.length && shot.mode === "tale" ? mids.find((c) => c.who === speakers[0]) : undefined;
@@ -188,6 +198,7 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
   const hit = cache.get(t);
   if (hit) return hit;
   registerTaleWorld(t);
+  SIZE = Object.fromEntries(Object.entries(t.cast ?? {}).map(([id, c]) => [id, castRel(id, c.size)]));
   const shots: TaleShot[] = [];
   OBST = (t.set ?? []).filter((p) => p.pos[1] < 3 && !TALE_WORLD.scale.far_only.includes(p.recipe)).map((p) => {
     const sz = FOOT[p.recipe]?.size_m ?? [1, 1, 1];

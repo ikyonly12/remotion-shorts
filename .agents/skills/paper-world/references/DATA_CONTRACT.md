@@ -134,7 +134,7 @@ Every new tale brief carries it; `plan_tale` fails without `direction`. Words an
 | `beats[].actions.<id>` | action id | what each actor does; left out = a mood default, reported as a WARN |
 | `beats[].moves.<id>` | `{ to?, yaw_deg?, m?, gait?, after? }` | a walk / run across the beat (`to` left / right / toward / away); `after` = chase that actor from `moves.gap_m` behind |
 | `beats[].env[]` | `{ kind: rise, recipe, at: [u0, u1], n?, between? / near?, spread_m?, scale? }` or `{ kind: flood, tint?, at, level_m? }` | the world changes in the beat (`TALE_ENV_SCHEMA`) |
-| `beats[].transform.to` | `tenggelam`, `batu`, `emas`, `kayu`, `garam`, `menjadi` (+ `into`) | who changes over the beat |
+| `beats[].transform.to` | `tenggelam`, `batu`, `emas`, `kayu`, `garam`, `menjadi` (+ `into`, `at: [u0, u1]`) | who changes over the beat, and when |
 | `beats[].trio` | `false` | the host trio stays off this beat: required for a real close-up |
 | `beats[].frame` | `{ size, angle, side_deg, flip, subject, push_m }` | your frame: locked, never swapped silently (`TALE_FRAMING_REPEAT` reports a repeat) |
 | `beats[].said_not_shown` | `{ word: why }` | a show-word said but meant otherwise (`TALE_WORDS_UNSHOWN`) |
