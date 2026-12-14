@@ -1,0 +1,19 @@
+{
+  "area": "paper-nico-ref",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperTale*.ts",
+    "src/core/paperTravel.ts",
+    "src/core/paperJourney.ts",
+    "config/paper_tale_world.json",
+    "config/paper_journey.json",
+    "config/paper_style_nusantara.json",
+    ".agents/skills/paper-world/**",
+    "src/series/timun-mas-paper/**",
+    "src/lab/paperworld/tales/timun_mas/**",
+    "scripts/qa_paper_*.mjs"
+  ],
+  "since": "2026-12-14T20:20:25Z",
+  "expires": "2026-12-15T06:20:25Z",
+  "note": "iky 2026-12-15: fix TC framing (trio off story, opener), one cloud wipe, rhythm gates vs nicomeetsirrens ref"
+}
