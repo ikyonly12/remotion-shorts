@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-14 20:46 WIB — Timun Mas director-layer episode rendered
+
+- HEAD at writing: `56440f8`
+
+- commits: 2840fbd (lock) 289c872 (episode ready) 3017a75 c07ee1b 56440f8 (visual fix R1-R3)
+- files/areas: tales/timun_mas brief+tale (16 beats, real voice sync), config/paper_tale_world.json craft.dress general tuning, scripts/paper_sync_lines.mjs at re-lay, new scripts/paper_episode_cues.mjs + paper_episode_voice.py, src/series/timun-mas-paper sheet/studio/audio rebuilt
+- locks: claimed paper-timun-mas-tale; releasing it + timun-mas-paper-episode
+- verification: plan PASS, qa_paper_tale --production 0 findings, qa_paper_craft PASS, qa_paper_voice --cast PASS, journey gate only runtime waiver, suite 34/37 (3 FAIL = cv2 missing in this python, env not code; paper_tale/craft/journey/voice/sound_chain PASS), stills R3 run 49294919607 readable, render run 49296024241 success, MP4 79.93s 1080x1920 -14.32 LUFS watched frame-dense
+- residual: qa_paper_sound media metrics vs odyssey ref (sub-bass/stereo/dyn/arc) open engine debt; name card ~73% frame width hardcoded no config knob; probe occlusion blind to env:/card:; scatter in brief not carried by planner; journey runtime waiver + PAPER_FAR_EMPTY Laut Jawa
+- handoff: MP4 out/final/timun-mas-paper/timun-mas-paper-1080p.mp4 (59MB), upload is user's
+
 ## 2026-12-13 23:50 WIB — Builder D: komposisi TimunMasPaperEpisode + stage paper-render (a07da8e)
 
 - HEAD at writing: `a07da8e`
