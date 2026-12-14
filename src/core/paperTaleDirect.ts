@@ -62,6 +62,11 @@ export function checkDirection(tIn: TaleDoc, opts: { production?: boolean } = {}
   const out: TaleIssue[] = [];
   const add = (code: string, msg: string) => out.push({ code, msg });
   const D = TALE_WORLD.direction, t = resolveTale(tIn), d = tIn.direction, shots = t.shots;
+  // the episode-1 studio is not a story (no logline, beats or pov): only its lines' real voice lengths are checked
+  if (tIn.kind === "studio") {
+    if (opts.production) { const n = shots.flatMap((s) => (s.lines ?? []).filter((l) => !(typeof l.dur === "number" && l.dur > 0))).length; if (n) add("TALE_VOICE_UNTIMED", `${n} studio line(s) have no real spoken length (dur) — FIX: the voice's measured length per line`); }
+    return out;
+  }
   if (!d || !d.logline || !d.theme || !d.question || !d.pov) {
     add("TALE_DIRECTION_MISSING", `no director layer (direction {logline, theme, question, pov}) — FIX: write it before the beats (skill references/DIRECTING.md): what the tale is about, the question the hook asks, whose story it is`);
   }

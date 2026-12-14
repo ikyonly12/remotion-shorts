@@ -1,0 +1,1383 @@
+{
+ "_doc": "Episode-1 studio (iky 2026-12-15: 'studionya itu pake sistem T-C tapi di studio dan ketiga karakter kerja kita muncul! dan naik pesawat lalu terbang dan transisi'). The trio's own paper studio, played by the T-C tale engine as one camera move: the hosts greet the viewer (the four studio lines), Kirana and Kancil walk to the paper plane on its pad, then the plane takes off with them aboard (Bangau beside it) out through the window, and the tale ends inside the cloud bank the flight opens out of (launch, TravelSpec.open_cloud). kind studio: not a story (no tale cast, no beats).",
+ "id": "studio_kirana",
+ "title": "Studio Kirana",
+ "region": "jawa_tengah",
+ "fps": 30,
+ "host": {
+  "trio": [
+   "kirana",
+   "bangau",
+   "kancil"
+  ]
+ },
+ "places": {
+  "ruang_kerja_kirana": {
+   "centre": [
+    0,
+    0,
+    0
+   ],
+   "biome": "st_lantai_studio",
+   "shore_z": -30,
+   "sun_az_deg": 185,
+   "landmarks": [
+    {
+     "kind": "hills",
+     "real_h": 250,
+     "real_dist": 4000,
+     "jag": 0.3,
+     "land": true,
+     "az": [
+      160,
+      200
+     ],
+     "name": "bukit_luar_jendela",
+     "why": "the Central Java hills seen through the studio window"
+    }
+   ]
+  }
+ },
+ "set": [
+  {
+   "recipe": "st_dinding_jendela",
+   "pos": [
+    0,
+    0,
+    9.5
+   ],
+   "yaw": 0,
+   "sig": "jendela_studio",
+   "scale": 1
+  },
+  {
+   "recipe": "st_dinding_jendela",
+   "pos": [
+    -7.2,
+    0,
+    3.0
+   ],
+   "yaw": 1.5708,
+   "scale": 1
+  },
+  {
+   "recipe": "st_dinding_jendela",
+   "pos": [
+    7.2,
+    0,
+    3.0
+   ],
+   "yaw": 1.5708,
+   "seed": 7,
+   "scale": 1
+  },
+  {
+   "recipe": "st_peta_dinding",
+   "pos": [
+    -4.4,
+    0,
+    9.3
+   ],
+   "yaw": 0,
+   "sig": "peta_perjalanan",
+   "scale": 1
+  },
+  {
+   "recipe": "st_meja_kerja",
+   "pos": [
+    2.6,
+    0,
+    8.0
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "recipe": "st_rak_buku",
+   "pos": [
+    4.9,
+    0,
+    9.1
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "recipe": "st_lampu_berdiri",
+   "pos": [
+    -2.7,
+    0,
+    7.8
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "recipe": "st_landasan",
+   "pos": [
+    0,
+    0,
+    6.6
+   ],
+   "yaw": 0,
+   "sig": "landasan_pesawat",
+   "scale": 1
+  },
+  {
+   "recipe": "st_pohon_halaman",
+   "pos": [
+    -3.2,
+    0,
+    13.5
+   ],
+   "yaw": 0,
+   "seed": 3,
+   "scale": 1.0
+  },
+  {
+   "recipe": "st_pohon_halaman",
+   "pos": [
+    3.6,
+    0,
+    14.5
+   ],
+   "yaw": 0,
+   "seed": 14,
+   "scale": 1.1
+  },
+  {
+   "recipe": "st_pohon_halaman",
+   "pos": [
+    -1.8,
+    0,
+    19.5
+   ],
+   "yaw": 0,
+   "seed": 25,
+   "scale": 1.2
+  },
+  {
+   "recipe": "st_pohon_halaman",
+   "pos": [
+    2.4,
+    0,
+    22
+   ],
+   "yaw": 0,
+   "seed": 36,
+   "scale": 1.0
+  }
+ ],
+ "cast": {},
+ "culture": "jawa",
+ "extras": [],
+ "shots": [
+  {
+   "id": 1,
+   "name": "halo_kancil",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      0.0,
+      0,
+      4.9
+     ],
+     "yaw": 2.671,
+     "layer": "front"
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.9,
+      0,
+      4.6
+     ],
+     "yaw": 2.406,
+     "layer": "front"
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": 2.937,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "who": "kancil",
+     "text": "Halo! Kancil di sini.",
+     "emotion": "cheerful",
+     "energy": 4,
+     "pace": "fast",
+     "intent": "Kancil menyapa penonton dari studio.",
+     "dur": 1.37,
+     "at": 0.1
+    }
+   ],
+   "why": "episode 1 opens in the trio's own paper studio: the hosts greet the viewer before the trip",
+   "hold_s": 0,
+   "camera": {
+    "from": {
+     "pos": [
+      1.7,
+      2.05,
+      1.7
+     ],
+     "look": [
+      -0.3,
+      0.75,
+      5.0
+     ]
+    },
+    "to": {
+     "pos": [
+      1.3,
+      1.95,
+      2.2
+     ],
+     "look": [
+      -0.3,
+      0.75,
+      5.0
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "follow_bangau",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      0.0,
+      0,
+      4.9
+     ],
+     "yaw": -2.739,
+     "layer": "front"
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.9,
+      0,
+      4.6
+     ],
+     "yaw": -3.038,
+     "layer": "front"
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": -2.423,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "who": "bangau",
+     "text": "Follow dulu, biar nggak ketinggalan!",
+     "emotion": "cheerful",
+     "energy": 3,
+     "pace": "normal",
+     "intent": "Bangau mengajak penonton mengikuti kanal.",
+     "dur": 2.07,
+     "at": 0.1
+    }
+   ],
+   "why": "the call to follow, said to the lens, while the lens drifts along the studio",
+   "hold_s": 0,
+   "camera": {
+    "from": {
+     "pos": [
+      -1.3,
+      1.05,
+      2.0
+     ],
+     "look": [
+      0.7,
+      1.0,
+      4.6
+     ]
+    },
+    "to": {
+     "pos": [
+      -1.0,
+      1.1,
+      2.4
+     ],
+     "look": [
+      0.7,
+      1.0,
+      4.6
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "peta_kirana",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      0.0,
+      0,
+      4.9
+     ],
+     "yaw": 2.973,
+     "layer": "front"
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.9,
+      0,
+      4.6
+     ],
+     "yaw": 2.551,
+     "layer": "front"
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": -2.848,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "who": "kancil",
+     "text": "Satu perjalanan, satu dongeng.",
+     "emotion": "warm",
+     "energy": 3,
+     "pace": "normal",
+     "intent": "Kancil menjelaskan aturan seri di depan peta.",
+     "dur": 2.16,
+     "at": 0.1
+    }
+   ],
+   "why": "the wall map shows where today's trip goes",
+   "hold_s": 0,
+   "camera": {
+    "from": {
+     "pos": [
+      0.5,
+      0.6,
+      2.5
+     ],
+     "look": [
+      -0.9,
+      0.55,
+      4.6
+     ]
+    },
+    "to": {
+     "pos": [
+      0.25,
+      0.65,
+      2.9
+     ],
+     "look": [
+      -1.3,
+      0.9,
+      6.5
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "yuk_terbang",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      0.15,
+      0,
+      4.9
+     ],
+     "yaw": 0,
+     "layer": "front",
+     "walk": [
+      0.45,
+      0.95
+     ],
+     "walk_m": 0.9
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.55,
+      0,
+      4.6
+     ],
+     "yaw": 0,
+     "layer": "front",
+     "walk": [
+      0.45,
+      0.95
+     ],
+     "walk_m": 1.0
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": -2.605,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "who": "bangau",
+     "text": "Yuk, terbang ke Timun Mas!",
+     "emotion": "excited",
+     "energy": 4,
+     "pace": "fast",
+     "intent": "Bangau mengajak berangkat ke pesawat kertas.",
+     "dur": 1.56,
+     "at": 0.1
+    }
+   ],
+   "why": "Bangau calls the trip while Kirana and Kancil already walk to the plane on its pad",
+   "hold_s": 0.9,
+   "camera": {
+    "from": {
+     "pos": [
+      -0.2,
+      1.3,
+      2.2
+     ],
+     "look": [
+      0.95,
+      1.0,
+      4.6
+     ]
+    },
+    "to": {
+     "pos": [
+      -0.4,
+      1.45,
+      2.8
+     ],
+     "look": [
+      0.85,
+      1.05,
+      4.9
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "lepas_landas",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "frames": 72,
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      0.15,
+      0,
+      5.8
+     ],
+     "yaw": 0,
+     "layer": "front"
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.55,
+      0,
+      5.6
+     ],
+     "yaw": 0,
+     "layer": "front"
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": 3.1416,
+     "layer": "front"
+    }
+   ],
+   "lines": [],
+   "camera": {
+    "from": {
+     "pos": [
+      1.5,
+      1.1,
+      2.9
+     ],
+     "look": [
+      0,
+      0.9,
+      7.0
+     ]
+    },
+    "to": {
+     "pos": [
+      0.5,
+      2.0,
+      5.4
+     ],
+     "look": [
+      0,
+      3.6,
+      13.0
+     ]
+    }
+   },
+   "hold_s": 0,
+   "why": "the plane takes off with Kirana and Kancil on its seat and Bangau beside it, out of the window into the clouds of T-A"
+  }
+ ],
+ "world": {
+  "_doc": "the studio's own world: warm paper room, wood floor, the blue of the map seas as the lead",
+  "palette_why": "a warm afternoon studio: cream paper walls, honey wood floor, the map's sea blue leads, the trio's orange plane trim as accent",
+  "palette": {
+   "ground": "#c9a77a",
+   "ground_dark": "#8f6d48",
+   "ground_wet": "#b8946a",
+   "grass": "#9fb070",
+   "grass_dark": "#748a4c",
+   "lead": "#2f6f8f",
+   "lead_dark": "#1f4a60",
+   "accent": "#e0a23a",
+   "accent_2": "#c4553a",
+   "ink": "#2a211d",
+   "shadow": "#4f4660",
+   "haze": "#f3e6cc",
+   "sky": "#cfe3ea",
+   "sky_top": "#9fc3d2",
+   "sea": "#7fa9b8",
+   "sea_far": "#a9c7cf",
+   "foam": "#f4eed8",
+   "wall": "#efe2c6",
+   "wall_dark": "#d8c39c",
+   "wood": "#a2744a",
+   "wood_dark": "#6b4a2c",
+   "paper": "#f7f1e3",
+   "map_sea": "#8fbcc8",
+   "map_land": "#c7b979"
+  },
+  "pieces": {
+   "st_dinding_jendela": {
+    "kind": "architecture",
+    "real_h": 4.2,
+    "size_m": [
+     14,
+     4.2,
+     0.29
+    ],
+    "budget": {
+     "tris": 120,
+     "draws": 6
+    },
+    "mats": {
+     "wall": "tale:wall",
+     "trim": "tale:wall_dark",
+     "frame": "tale:wood"
+    },
+    "parts": [
+     {
+      "op": "box",
+      "name": "dinding_kiri",
+      "at": [
+       -4.75,
+       0,
+       0
+      ],
+      "size": [
+       4.5,
+       4.2,
+       0.22
+      ],
+      "mat": "wall"
+     },
+     {
+      "op": "box",
+      "name": "dinding_kanan",
+      "at": [
+       4.75,
+       0,
+       0
+      ],
+      "size": [
+       4.5,
+       4.2,
+       0.22
+      ],
+      "mat": "wall"
+     },
+     {
+      "op": "box",
+      "name": "ambang_bawah",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "size": [
+       5.0,
+       1.1,
+       0.22
+      ],
+      "mat": "wall"
+     },
+     {
+      "op": "box",
+      "name": "ambang_atas",
+      "at": [
+       0,
+       3.6,
+       0
+      ],
+      "size": [
+       5.0,
+       0.6,
+       0.22
+      ],
+      "mat": "wall"
+     },
+     {
+      "op": "box",
+      "name": "kusen_jendela",
+      "at": [
+       0,
+       1.1,
+       0.12
+      ],
+      "size": [
+       5.0,
+       0.12,
+       0.12
+      ],
+      "mat": "frame"
+     },
+     {
+      "op": "box",
+      "name": "plint",
+      "at": [
+       0,
+       0,
+       0.12
+      ],
+      "size": [
+       14,
+       0.18,
+       0.06
+      ],
+      "mat": "trim"
+     }
+    ],
+    "brief": {
+     "real_h": 4.2,
+     "features": [
+      "kusen_jendela",
+      "ambang_bawah",
+      "ambang_atas"
+     ],
+     "source": "a small home studio wall: plastered panels, a wide wooden-framed window the paper plane takes off through (Kirana's studio, series bible)"
+    }
+   },
+   "st_meja_kerja": {
+    "kind": "prop",
+    "real_h": 0.78,
+    "size_m": [
+     1.8,
+     0.78,
+     0.8
+    ],
+    "budget": {
+     "tris": 80,
+     "draws": 5
+    },
+    "mats": {
+     "top": "tale:wood",
+     "leg": "tale:wood_dark",
+     "paper": "tale:paper",
+     "ink": "tale:accent_2"
+    },
+    "parts": [
+     {
+      "op": "box",
+      "name": "papan_meja",
+      "at": [
+       0,
+       0.7,
+       0
+      ],
+      "size": [
+       1.8,
+       0.08,
+       0.8
+      ],
+      "mat": "top"
+     },
+     {
+      "op": "repeat",
+      "name": "kaki_meja",
+      "n": 2,
+      "along": "x",
+      "span": 1.6,
+      "part": {
+       "op": "box",
+       "name": null,
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.08,
+        0.7,
+        0.7
+       ],
+       "mat": "leg"
+      }
+     },
+     {
+      "op": "box",
+      "name": "kertas_lipat",
+      "at": [
+       -0.4,
+       0.78,
+       0.05
+      ],
+      "size": [
+       0.5,
+       0.02,
+       0.36
+      ],
+      "mat": "paper"
+     },
+     {
+      "op": "box",
+      "name": "buku_catatan",
+      "at": [
+       0.45,
+       0.78,
+       -0.1
+      ],
+      "size": [
+       0.32,
+       0.06,
+       0.24
+      ],
+      "mat": "ink"
+     }
+    ]
+   },
+   "st_peta_dinding": {
+    "kind": "prop",
+    "real_h": 2.6,
+    "size_m": [
+     2.6,
+     2.6,
+     0.18
+    ],
+    "budget": {
+     "tris": 90,
+     "draws": 5
+    },
+    "mats": {
+     "sea": "tale:map_sea",
+     "land": "tale:map_land",
+     "frame": "tale:wood_dark",
+     "pin": "tale:accent_2"
+    },
+    "parts": [
+     {
+      "op": "box",
+      "name": "papan_peta",
+      "at": [
+       0,
+       1.0,
+       0
+      ],
+      "size": [
+       2.6,
+       1.6,
+       0.05
+      ],
+      "mat": "frame"
+     },
+     {
+      "op": "box",
+      "name": "laut_peta",
+      "at": [
+       0,
+       1.08,
+       0.03
+      ],
+      "size": [
+       2.4,
+       1.44,
+       0.02
+      ],
+      "mat": "sea"
+     },
+     {
+      "op": "box",
+      "name": "pulau_jawa",
+      "at": [
+       0.2,
+       1.45,
+       0.05
+      ],
+      "size": [
+       1.3,
+       0.22,
+       0.02
+      ],
+      "mat": "land"
+     },
+     {
+      "op": "box",
+      "name": "pulau_sumatra",
+      "at": [
+       -0.8,
+       1.8,
+       0.05
+      ],
+      "size": [
+       0.5,
+       0.55,
+       0.02
+      ],
+      "mat": "land"
+     },
+     {
+      "op": "box",
+      "name": "pin_tujuan",
+      "at": [
+       0.15,
+       1.62,
+       0.08
+      ],
+      "size": [
+       0.07,
+       0.07,
+       0.07
+      ],
+      "mat": "pin"
+     },
+     {
+      "op": "repeat",
+      "name": "kaki_papan",
+      "n": 2,
+      "along": "x",
+      "span": 2.2,
+      "part": {
+       "op": "box",
+       "at": [
+        0,
+        0,
+        -0.03
+       ],
+       "size": [
+        0.08,
+        1.05,
+        0.06
+       ],
+       "mat": "frame"
+      }
+     }
+    ]
+   },
+   "st_rak_buku": {
+    "kind": "prop",
+    "real_h": 2.0,
+    "size_m": [
+     1.4,
+     2.0,
+     0.4
+    ],
+    "budget": {
+     "tris": 130,
+     "draws": 5
+    },
+    "mats": {
+     "wood": "tale:wood_dark",
+     "b1": "tale:lead",
+     "b2": "tale:accent",
+     "b3": "tale:accent_2"
+    },
+    "parts": [
+     {
+      "op": "box",
+      "name": "rangka_kiri",
+      "at": [
+       -0.68,
+       0,
+       0
+      ],
+      "size": [
+       0.05,
+       2.0,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "rangka_kanan",
+      "at": [
+       0.68,
+       0,
+       0
+      ],
+      "size": [
+       0.05,
+       2.0,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "papan_rak_1",
+      "at": [
+       0,
+       0.0,
+       0
+      ],
+      "size": [
+       1.36,
+       0.05,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "papan_rak_2",
+      "at": [
+       0,
+       0.5,
+       0
+      ],
+      "size": [
+       1.36,
+       0.05,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "papan_rak_3",
+      "at": [
+       0,
+       1.0,
+       0
+      ],
+      "size": [
+       1.36,
+       0.05,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "papan_rak_4",
+      "at": [
+       0,
+       1.5,
+       0
+      ],
+      "size": [
+       1.36,
+       0.05,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "papan_rak_5",
+      "at": [
+       0,
+       1.95,
+       0
+      ],
+      "size": [
+       1.36,
+       0.05,
+       0.4
+      ],
+      "mat": "wood"
+     },
+     {
+      "op": "box",
+      "name": "buku_biru",
+      "at": [
+       -0.35,
+       0.55,
+       0
+      ],
+      "size": [
+       0.5,
+       0.32,
+       0.3
+      ],
+      "mat": "b1"
+     },
+     {
+      "op": "box",
+      "name": "buku_kuning",
+      "at": [
+       0.3,
+       1.05,
+       0
+      ],
+      "size": [
+       0.55,
+       0.3,
+       0.3
+      ],
+      "mat": "b2"
+     },
+     {
+      "op": "box",
+      "name": "buku_merah",
+      "at": [
+       -0.2,
+       1.55,
+       0
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.3
+      ],
+      "mat": "b3"
+     }
+    ]
+   },
+   "st_landasan": {
+    "kind": "prop",
+    "real_h": 0.08,
+    "size_m": [
+     2.6,
+     0.08,
+     3.2
+    ],
+    "budget": {
+     "tris": 40,
+     "draws": 3
+    },
+    "mats": {
+     "wood": "tale:wood",
+     "stripe": "tale:accent",
+     "edge": "tale:accent_2"
+    },
+    "parts": [
+     {
+      "op": "box",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "size": [
+       2.6,
+       0.06,
+       3.2
+      ],
+      "mat": "wood",
+      "name": "papan_landasan"
+     },
+     {
+      "op": "box",
+      "at": [
+       0,
+       0.06,
+       0.6
+      ],
+      "size": [
+       0.14,
+       0.02,
+       1.6
+      ],
+      "mat": "stripe",
+      "name": "garis_tengah"
+     },
+     {
+      "op": "box",
+      "at": [
+       0,
+       0.06,
+       -1.5
+      ],
+      "size": [
+       2.6,
+       0.02,
+       0.16
+      ],
+      "mat": "edge",
+      "name": "tepi_merah"
+     }
+    ]
+   },
+   "st_lampu_berdiri": {
+    "kind": "prop",
+    "real_h": 1.75,
+    "size_m": [
+     0.6,
+     1.75,
+     0.6
+    ],
+    "budget": {
+     "tris": 110,
+     "draws": 3
+    },
+    "mats": {
+     "pole": "tale:ink",
+     "shade": "tale:accent",
+     "base": "tale:wood_dark"
+    },
+    "parts": [
+     {
+      "op": "cyl",
+      "name": "kaki_lampu",
+      "r": [
+       0.22,
+       0.25
+      ],
+      "h": 0.05,
+      "seg": 10,
+      "mat": "base"
+     },
+     {
+      "op": "cyl",
+      "name": "tiang_lampu",
+      "r": [
+       0.025,
+       0.025
+      ],
+      "h": 1.45,
+      "seg": 6,
+      "mat": "pole"
+     },
+     {
+      "op": "cyl",
+      "name": "kap_lampu",
+      "at": [
+       0,
+       1.4,
+       0
+      ],
+      "r": [
+       0.12,
+       0.3
+      ],
+      "h": 0.35,
+      "seg": 10,
+      "mat": "shade"
+     }
+    ]
+   },
+   "st_pohon_halaman": {
+    "kind": "flora",
+    "real_h": 4.5,
+    "size_m": [
+     3.0,
+     4.5,
+     3.0
+    ],
+    "budget": {
+     "tris": 200,
+     "draws": 3
+    },
+    "mats": {
+     "trunk": "tale:wood_dark",
+     "leaf": "tale:grass",
+     "leaf_dark": "tale:grass_dark"
+    },
+    "parts": [
+     {
+      "op": "cyl",
+      "name": "batang_pohon",
+      "r": [
+       0.14,
+       0.2
+      ],
+      "h": 3.5,
+      "seg": 7,
+      "mat": "trunk"
+     },
+     {
+      "op": "dome",
+      "name": "tajuk_pohon",
+      "at": [
+       0,
+       2.0,
+       0
+      ],
+      "r": 1.5,
+      "seg": 10,
+      "squash": 1.0,
+      "mat": "leaf"
+     },
+     {
+      "op": "dome",
+      "name": "tajuk_atas",
+      "at": [
+       0.2,
+       3.0,
+       0.1
+      ],
+      "r": 0.9,
+      "seg": 8,
+      "squash": 1.0,
+      "mat": "leaf_dark"
+     }
+    ]
+   }
+  },
+  "biomes": {
+   "st_lantai_studio": {
+    "label": "studio kertas Kirana: lantai kayu, dinding krem dengan jendela lebar, peta di dinding, meja kerja, rak buku",
+    "ground": {
+     "base": "tale:grass",
+     "wet": "tale:ground_wet",
+     "dry": "tale:ground",
+     "grass": "tale:grass",
+     "grass_dark": "tale:grass_dark",
+     "edge": "tale:ground_dark"
+    },
+    "sea": {
+     "near": "tale:sea",
+     "far": "tale:sea_far",
+     "foam": "tale:foam"
+    },
+    "sky": {
+     "horizon": "tale:haze",
+     "zenith": "tale:sky_top"
+    },
+    "bands": [
+     {
+      "zone": "lantai",
+      "from": -1,
+      "to": 39.4,
+      "ground": "dry"
+     },
+     {
+      "zone": "luar",
+      "from": 39.4,
+      "to": 140,
+      "ground": "grass"
+     }
+    ],
+    "allow": {
+     "lantai": [
+      "st_dinding_jendela",
+      "st_lampu_berdiri",
+      "st_landasan",
+      "st_meja_kerja",
+      "st_peta_dinding",
+      "st_rak_buku"
+     ],
+     "luar": [
+      "st_dinding_jendela",
+      "st_pohon_halaman"
+     ]
+    },
+    "horizon": [
+     {
+      "jag": 0.3,
+      "kind": "hills",
+      "land": true,
+      "real_dist": 4000,
+      "real_h": 250
+     }
+    ],
+    "tufts": {
+     "blades": 3,
+     "h": [
+      0.1,
+      0.2
+     ],
+     "per_m2": {
+      "lantai": 0
+     },
+     "width": 0.08,
+     "zones": []
+    },
+    "creepers": {
+     "leaf": "tale:grass",
+     "leaf_dark": "tale:grass_dark",
+     "per_m2": {},
+     "zones": []
+    },
+    "fill": [],
+    "ambience": {
+     "sway": 0
+    }
+   }
+  }
+ },
+ "kind": "studio",
+ "launch": {
+  "shot": 5,
+  "at": [
+   0.08,
+   1.0
+  ],
+  "from": [
+   0,
+   0.02,
+   6.2
+  ],
+  "via": [
+   0,
+   2.0,
+   9.0
+  ],
+  "to": [
+   0,
+   5.5,
+   16.0
+  ],
+  "cloud_s": 0.4
+ }
+}

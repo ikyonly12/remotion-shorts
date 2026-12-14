@@ -119,6 +119,22 @@ A tale owns its world; nothing comes from a library or another tale. Method and 
 Places in the tale point at their biome with `places.<place>.biome`; `set[]` and `scatter[]` name only
 `world.pieces` ids. Piece ids carry the tale's short prefix so two tales never clash.
 
+## The episode-1 studio (tale `kind: "studio"`)
+
+Episode 1 (`opening: "studio"`) opens in the trio's own 3D paper studio, played by the same T-C engine as a tale
+(iky 2026-12-15: no flat 2D studio). It is a tale.json with `kind: "studio"` (example:
+`src/lab/paperworld/tales/studio_kirana/tale.json`, played by `src/series/timun-mas-paper/StudioTale.tsx`):
+
+| field | meaning |
+|---|---|
+| `kind` | `"studio"`: not a story. No `cast`, no `direction`; the story gates (structure, pov, colour script, modes) are skipped, the craft, framing, line and camera gates still run |
+| `shots[]` | `mode: "witness"`, the trio hand placed in `cast` (speakers face the lens), hand `camera` per shot; the four host lines (greeting, follow, series rule, "let's fly to <tale>") |
+| `launch` | `{ shot, at: [u0, u1], from, via, to, cloud_s? }`: on the LAST shot the travel plane rig takes off with Kirana and Kancil on its seat and Bangau beside it, along the curve from -> via -> to (out through the studio window); the last `cloud_s` seconds a cloud bank covers the lens (`TALE_LAUNCH_SCHEMA`) |
+
+The journey's flight then opens out of that bank by itself (`opening: "studio"` sets `TravelSpec.open_cloud`), so
+studio -> T-A is one cloud transition. Walk Kirana and Kancil onto their final marks next to the plane in the shot
+before the take-off, so the hand-over to the seated riders is a small step, not a jump.
+
 ## A tale brief's director layer (plan_tale; method: `DIRECTING.md`)
 
 Every new tale brief carries it; `plan_tale` fails without `direction`. Words and numbers: `config/paper_tale_world.json` → `direction`.

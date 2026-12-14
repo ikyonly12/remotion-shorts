@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-15 06:39 WIB — Studio 3D episode 1
+
+- HEAD at writing: `87e7342`
+
+iky 2026-12-15: the 2D StudioIntro is replaced by StudioTale, a tale of kind studio (tales/studio_kirana) played by the T-C engine: trio greets, Kirana+Kancil walk to the plane, it takes off (TaleLaunch, travel plane rig + Bangau) out of the window and ends in a cloud bank; the flight opens out of it (TravelSpec.open_cloud for opening studio). Gates: tale (4 tales + production studio), craft, journey (3 sheets + self-test), travel self-test, tale self-test, tsc PASS. New gate TALE_LAUNCH_SCHEMA. Voice/mix of the episode still in the old order: new voice needs iky's yes.
+
 ## 2026-12-15 04:49 WIB — paper-world: tale told like nicomeetsirrens (iky's reference)
 
 - HEAD at writing: `72086f3`

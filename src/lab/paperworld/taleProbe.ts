@@ -23,12 +23,12 @@ export function runTale(id: string, production = false) {
   const tale = TALES[id];
   if (!tale) throw new Error(`[TALE_SCHEMA] unknown tale "${id}" — FIX: one of ${Object.keys(TALES).join(", ")}`);
   const r = runTaleGates(tale, production);
-  if (production || tale.direction) return { ...r, legacy: [] as typeof r.issues };
+  if (production || tale.direction || tale.kind === "studio") return { ...r, legacy: [] as typeof r.issues };
   return { issues: r.issues.filter((i) => !DIRECTION_CODES.has(i.code)), rows: r.rows, legacy: [...checkDirection(tale), ...r.issues.filter((i) => DIRECTION_CODES.has(i.code))] };
 }
 function runTaleGates(tale: TaleDoc, production: boolean) {
   const data = checkTale(tale);
-  if (tale.direction || production) { const dd = checkDirection(tale, { production }); for (const i of dd) if (!data.some((x) => x.code === i.code && x.msg === i.msg)) data.push(i); }
+  if (tale.direction || production || tale.kind === "studio") { const dd = checkDirection(tale, { production }); for (const i of dd) if (!data.some((x) => x.code === i.code && x.msg === i.msg)) data.push(i); }
   if (data.some((i) => i.code === "TALE_SCHEMA" || i.code === "TALE_CAST_UNKNOWN")) return { issues: data, rows: [] };
   const world = createTaleWorld(resolvePaperLook(), tale);
   const { issues, rows } = probeTale(world, tale);
@@ -165,7 +165,15 @@ export function runTaleVariety(selfTest = false) {
     // a HAND camera that copies an earlier lens still fires (the solver only re-picks its own lenses)
     { name: "a hand lens repeated", want: "TALE_FRAMING_REPEAT", got: (() => { const p = planTale(briefOf(a)).tale, r = resolveTale(p); const i = p.shots.findIndex((s, k) => k > 0 && s.mode === "tale"); const j = p.shots.findIndex((s, k) => k > i && s.mode === "tale"); const q = clone(p); q.shots[j] = { ...q.shots[j], camera: JSON.parse(JSON.stringify(r.shots[i].camera)) }; return checkTale(q).map((x) => x.code); })() },
     // the solver re-picks size / angle when its lens would repeat an earlier shot (every registered tale planned from its brief)
-    ...Object.values(TALES).map((t) => ({ name: `planned ${t.id} has no repeat`, want: "", got: checkTale(planTale(briefOf(t)).tale).map((i) => i.code) })),
+    // the episode-1 studio (kind studio) is shot by hand, not planned from a story brief
+    ...Object.values(TALES).filter((t) => t.kind !== "studio").map((t) => ({ name: `planned ${t.id} has no repeat`, want: "", got: checkTale(planTale(briefOf(t)).tale).map((i) => i.code) })),
+    // the episode-1 studio (TaleLaunch, iky 2026-12-15): the trio must take off, on the last shot, and only in the studio
+    ...(TALES.studio_kirana ? [
+      { name: "the studio is clean", want: "", got: checkTale(clone(TALES.studio_kirana)).map((i) => i.code) },
+      { name: "a studio that never takes off", want: "TALE_LAUNCH_SCHEMA", got: (() => { const st = clone(TALES.studio_kirana); delete st.launch; return checkTale(st).map((i) => i.code).filter((c) => c === "TALE_LAUNCH_SCHEMA"); })() },
+      { name: "a take-off before the last shot", want: "TALE_LAUNCH_SCHEMA", got: (() => { const st = clone(TALES.studio_kirana); st.launch!.shot = st.shots[0].id; return checkTale(st).map((i) => i.code).filter((c) => c === "TALE_LAUNCH_SCHEMA"); })() },
+      { name: "a take-off in a story", want: "TALE_LAUNCH_SCHEMA", got: (() => { const st = clone(a); st.launch = clone(TALES.studio_kirana.launch!); return checkTale(st).map((i) => i.code).filter((c) => c === "TALE_LAUNCH_SCHEMA"); })() },
+    ] : []),
     { name: "a solved trio never flips", want: "TALE_FRAMING_MONOTONE", got: (() => { const p = planTale(briefOf(a)).tale; p.shots.forEach((s) => { if (s.frame) s.frame.flip = false; if (s.mode !== "witness") s.trio = true; }); return checkTale(p).map((x) => x.code); })() },
     // iky 2026-12-15 (ref nicomeetsirrens): the story is not filmed from behind the hosts
     { name: "the trio over the story", want: "TALE_TRIO_OVER_STORY", got: (() => { const p = planTale(briefOf(a)).tale; const s = p.shots.find((x) => x.mode === "tale")!; s.trio = true; return checkTale(p).map((x) => x.code); })() },

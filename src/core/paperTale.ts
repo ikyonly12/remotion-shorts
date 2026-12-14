@@ -19,6 +19,7 @@ import { buildTaleEnvironment, checkTaleScale, castScale, checkTaleWorld, REAL_A
 import type { CueShot } from "./paperSound";
 import { pieceRadius, resolveTale, timeLines as timeLinesOf, type TaleFrameIntent } from "./paperTaleSolve";
 import { checkDirection } from "./paperTaleDirect";
+import { buildBangau, buildPlaneRig, buildWipeClouds, placeWipeClouds, TRAVEL } from "./paperTravel";
 export { resolveTale, solveShotCamera, trioMarks, timeLines, pieceRadius, type TaleFrameIntent } from "./paperTaleSolve";
 
 type V3 = [number, number, number];
@@ -81,8 +82,18 @@ export type TaleDirection = {
 };
 /** a resolved shot: camera and the trio's marks filled */
 export type TaleShot = TaleShotIn & { camera: NonNullable<TaleShotIn["camera"]> };
+/** episode-1 studio (TaleDoc.kind "studio", iky 2026-12-15): the paper plane takes off with the trio aboard (Kirana and
+ * Kancil on its seat, Bangau flying beside it, the travel rig itself) over [at] of its shot, along a curve from -> via ->
+ * to (out through the studio window), and the tale ends inside a cloud bank over its last cloud_s seconds; the flight
+ * opens out of that bank (TravelSpec.open_cloud), so studio -> T-A is one cloud transition, never a flat cut */
+export type TaleLaunch = { shot: number | string; at: [number, number]; from: V3; via: V3; to: V3; cloud_s?: number };
 export type TaleDoc = {
   id: string; title: string; region: string; fps: number;
+  /** "studio" = the trio's own studio that opens episode 1 (no story: the story-structure / colour-script / mode gates
+   *  do not apply, the craft, framing and line gates do); default a story */
+  kind?: "story" | "studio";
+  /** kind "studio": the plane's take-off (TaleLaunch) */
+  launch?: TaleLaunch;
   /** legacy: shots used to be this long each; shot length now follows the words (taleTimeline) */
   segment_frames?: number;
   /** the travelling trio, ids from config/paper_characters.json (they keep the variant the user selected) */
@@ -179,7 +190,8 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
   const t = resolveTale(tIn), TL = taleTimeline(t), T = TALE_WORLD.timing;
   const out: TaleIssue[] = [];
   const add = (code: string, msg: string, frame?: number) => out.push({ code, msg, frame });
-  {
+  const story = t.kind !== "studio";
+  if (story) {
     const de = taleColorSpread(t), min = TALE_WORLD.color_script.min_de;
     if (de < min) add("TALE_COLOR_SCRIPT_FLAT", `the beats' moods grade the paper only ${de.toFixed(1)} dE apart (< ${min}): the tale reads as one colour (A4/E10) — FIX: moods further apart per beat (night / storm / gold...), or config/paper_tale_world.json color_script.gain`);
   }
@@ -238,8 +250,8 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const lines = s.lines ?? [], who = new Set(lines.map((l) => l.who));
     if (!TALE_MODES.includes(s.mode)) add("TALE_MODE_SCHEMA", `shot ${s.id}: mode "${String(s.mode)}" — FIX: one of ${TALE_MODES.join(", ")}`, f0);
     // a wordless shot is allowed when it SHOWS something (a move, an acting action, a transform, a world change): shown, not told
-    const shows = (s.env?.length ?? 0) > 0 || s.cast.some((c) => !!c.transform || (!!c.walk && !TALE_HOST_TRIO.includes(c.who)) || (!TALE_HOST_TRIO.includes(c.who) && !!c.action && !TALE_WORLD.acting.plain.includes(c.action)));
-    if (!lines.length && !(s.mode !== "witness" && shows)) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines and nothing shown — FIX: words, or a silent beat that shows an action / move / transform / env change`, f0);
+    const shows = (s.env?.length ?? 0) > 0 || (!!t.launch && String(t.launch.shot) === String(s.id)) || s.cast.some((c) => !!c.transform || (!!c.walk && !TALE_HOST_TRIO.includes(c.who)) || (!TALE_HOST_TRIO.includes(c.who) && !!c.action && !TALE_WORLD.acting.plain.includes(c.action)));
+    if (!lines.length && !((s.mode !== "witness" || (!!t.launch && String(t.launch.shot) === String(s.id))) && shows)) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines and nothing shown — FIX: words, or a silent beat that shows an action / move / transform / env change`, f0);
     for (const l of lines) if (!ids.includes(l.who) && !(s.mode === "kancil_narrates" && l.who === TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who} speaks but is not in the shot`, f0);
     // shot length follows the words: a line must end inside its shot (the max_s clamp or a frames override can cut it)
     for (const l of lines) if (lineSpan(l)[1] > TL.lens[i] / t.fps + 1e-6) add("TALE_LINE_UNFIT", `shot ${s.id}: ${l.who}'s line "${l.text}" ends at ${lineSpan(l)[1].toFixed(2)} s, the shot lasts ${(TL.lens[i] / t.fps).toFixed(2)} s (band ${T.min_s}-${T.max_s} s) — FIX: fewer words, an earlier at, or split it over two shots`, f0);
@@ -294,7 +306,13 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
   }
   // the modes a tale must have come from config (direction.modes_required): the story is SHOWN; witness / narration
   // beats are the director's choice per beat, never a quota (audit Timun Mas: the quota forced narration over action)
-  for (const m of TALE_WORLD.direction.modes_required) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the series format (config direction.modes_required) alternates the tale acting, the trio reacting and the narrator`);
+  if (!story && t.launch) {
+    const L = t.launch, li = t.shots.findIndex((s) => String(s.id) === String(L.shot));
+    const v3ok = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "number");
+    if (li < 0 || li !== t.shots.length - 1 || !(L.at?.[0] >= 0 && L.at[1] > L.at[0] && L.at[1] <= 1) || ![L.from, L.via, L.to].every(v3ok)) add("TALE_LAUNCH_SCHEMA", `launch ${JSON.stringify({ shot: L.shot, at: L.at })} — FIX: shot = the LAST shot's id, at [u0, u1] inside 0..1 ascending, from / via / to [x, y, z]`);
+  } else if (!story) add("TALE_LAUNCH_SCHEMA", "a studio without launch: the trio never takes off — FIX: launch { shot, at, from, via, to } on the last shot");
+  else if (t.launch) add("TALE_LAUNCH_SCHEMA", `launch on a story tale (${t.id}) — FIX: the take-off belongs to kind "studio" (episode 1 opening)`);
+  if (story) for (const m of TALE_WORLD.direction.modes_required) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the series format (config direction.modes_required) alternates the tale acting, the trio reacting and the narrator`);
   out.push(...checkTaleCharacters(t));
   // the director layer blocks any tale that carries one (every new brief: plan_tale requires it); a tale written
   // before the layer is listed as LEGACY by qa_paper_tale and blocks only under --production
@@ -479,6 +497,17 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   const baseScale: Record<string, number> = {};
   for (const id of Object.keys(actors)) { baseScale[id] = castScale(id, tale.cast[id]?.size); actors[id].root.scale.setScalar(baseScale[id]); }
   const heightOf = (id: string) => actors[id].height * (baseScale[id] ?? 1);
+  // the studio's take-off (TaleLaunch): the travel plane rig (its seated Kirana sized to this world's Kirana), Bangau, the bank
+  const launch = tale.launch ? (() => {
+    const L = tale.launch!, li = tale.shots.findIndex((s) => String(s.id) === String(L.shot));
+    const plane = buildPlaneRig(kit), crane = buildBangau(kit), clouds = buildWipeClouds(kit);
+    const kb = new THREE.Box3().setFromObject(plane.kirana.root), kh = Math.max(1e-3, kb.max.y - kb.min.y);
+    const scale = heightOf("kirana") / kh;
+    for (const o of [plane.root, crane.root, clouds]) { o.visible = false; root.add(o); }
+    plane.root.name = "launch:plane"; crane.root.name = "launch:bangau"; clouds.name = "launch:clouds";
+    const P = (k: number) => { const a = new THREE.Vector3(...L.from), b = new THREE.Vector3(...L.via), c = new THREE.Vector3(...L.to); return a.multiplyScalar((1 - k) ** 2).addScaledVector(b, 2 * k * (1 - k)).addScaledVector(c, k * k); };
+    return { L, li, plane, crane, clouds, scale, P };
+  })() : null;
   // places: biome ground / sea / sky / horizon / fill / ambience, off the stage and every lens sightline
   const places: Record<string, THREE.Group> = {};
   const env: Record<string, TaleEnv> = {};
@@ -870,6 +899,24 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
         g.position.addScaledVector(R, dx * dd * tanH).addScaledVector(Up, dy * dd * tanV);
       }
     }
+    if (launch) {
+      const L = launch.L, on = launch.li >= 0 && i >= launch.li;
+      launch.plane.root.visible = launch.crane.root.visible = on;
+      if (on) {
+        // the trio is aboard: Kirana and Kancil on the seat, Bangau on the wing tip (the hosts' standing puppets leave the set)
+        for (const h of TALE_HOST_TRIO) if (actors[h]) actors[h].root.visible = false;
+        const k = smooth((us - L.at[0]) / Math.max(1e-3, L.at[1] - L.at[0])), e = 0.02;
+        const pos = launch.P(k), d = launch.P(Math.min(1, k + e)).sub(launch.P(Math.max(0, k - e)));
+        const yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+        const pose = { stage: "set" as const, pos, yaw, pitch, bank: 0.1 * Math.sin(Math.PI * k), scale: launch.scale, alt01: k };
+        launch.plane.pose(pose, ts);
+        launch.crane.pose(pose, ts);
+      }
+      // the last cloud_s seconds: the bank rises over the lens and covers it at the tale's end (the flight opens out of it)
+      const cs = L.cloud_s ?? TRAVEL.wipe_half_s, tEnd = TL.total / tale.fps;
+      launch.clouds.visible = t > tEnd - cs;
+      if (launch.clouds.visible) placeWipeClouds(launch.clouds, cam, Math.min(0, -1 + (t - (tEnd - cs)) / cs));
+    }
     applyPaperMotion(root, t, mlook, places[shot.place]);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
@@ -995,7 +1042,8 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
     if (world.blendAt(f)) {
       // a camera move that frames no one (stills 49012078030 f412: an empty rice field mid-move) [TALE_MOVE_EMPTY]
       cam.updateMatrixWorld(true);
-      const subj = Object.values(world.actors).some((a) => { if (!a.root.visible) return false; const b = ndcBox(a.root, cam); return !b.behind && area(clip(b)) >= MV.min_area; });
+      // the studio's take-off: the plane carries the trio (TaleLaunch), so it is the move's subject
+      const subj = [...Object.values(world.actors).map((a) => a.root), world.root.getObjectByName("launch:plane")].some((o) => { if (!o?.visible) return false; const b = ndcBox(o, cam); return !b.behind && area(clip(b)) >= MV.min_area; });
       rows.push({ f, shot: shot.id, move: true, subj }); continue;
     }
     const row: Record<string, unknown> = { f, shot: shot.id };

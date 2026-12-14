@@ -6,6 +6,7 @@ import { registerTaleWorld } from "../../../core/paperTaleOwn";
 import malin from "./malin_kundang/tale.json";
 import sawerigading from "./sawerigading/tale.json";
 import timun_mas from "./timun_mas/tale.json";
+import studio_kirana from "./studio_kirana/tale.json";
 
-export const TALES: Record<string, TaleDoc> = { malin_kundang: malin as unknown as TaleDoc, sawerigading: sawerigading as unknown as TaleDoc, timun_mas: timun_mas as unknown as TaleDoc };
+export const TALES: Record<string, TaleDoc> = { malin_kundang: malin as unknown as TaleDoc, sawerigading: sawerigading as unknown as TaleDoc, timun_mas: timun_mas as unknown as TaleDoc, studio_kirana: studio_kirana as unknown as TaleDoc };
 for (const t of Object.values(TALES)) registerTaleWorld(t);

@@ -94,6 +94,7 @@ giant is, where each place is, how the world changes. The gates hold for any tal
 | `TALE_SPEAKER_PERSON` | the narrator speaking a character's line as "aku" |
 | `TALE_WORDS_UNSHOWN` | a word names an act (lari, lempar, tenggelam, jadi...) the beat does not show |
 | `TALE_SIZE_WORDS`, `TALE_ENV_SCHEMA` | a "raksasa" the size of a person; a world change that cannot be built |
+| `TALE_LAUNCH_SCHEMA` | the episode-1 studio (tale `kind: "studio"`) never takes off, takes off before its last shot, or a story carries a take-off (DATA_CONTRACT "The episode-1 studio") |
 | `TALE_HOOK_LATE`, `TALE_CLIMAX_NO_PAUSE`, `TALE_VOICE_UNTIMED` | the first word late, no breath after the climax, lines not timed from the voice |
 | `TALE_SIZE_LABEL`, `TALE_UI_SAFE` | a "close" that is wide; name cards under the platform UI |
 | `TALE_OPEN_FRAME` | the tale does not open on two hosts talking (short), before the lens moves into the story |

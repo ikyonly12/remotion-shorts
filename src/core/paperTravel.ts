@@ -60,6 +60,9 @@ export type TravelSpec = {
   title_card?: TitleCardSpec;
   /** landing set stage seconds after the cloud wipe (0 = no landing, the flight ends on the map) */
   land_s?: number;
+  /** episode 1 (journey opening "studio"): the studio's take-off ends in a cloud bank, so the flight opens out of it
+   * (the bank clears over wipe_half_s; not a cut and not counted as a bank of the flight) */
+  open_cloud?: boolean;
   /** a route longer than the reference pace covers is cut short behind a cloud bank at the top of the cruise
    * (montage, MASTER_PLAN decision 3); false = never skip ([PAPER_TRAVEL_TOO_LONG] instead) */
   skip?: boolean;
@@ -455,6 +458,8 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const mood = (t: number) => moodKeys ? moodAtFrame(moodKeys, t * TRAVEL.fps, TRAVEL.fps) : blendMood(mFrom, mTo, smootherstep(0.55, 0.95, progress(t)));
   // the cloud bank rises through the frame around every declared cut (T-A -> T-B, montage skip, landing)
   const wipe = (t: number) => {
+    // episode 1 (opening "studio"): the studio's take-off ended inside a cloud bank, so the flight opens out of it
+    if (spec.open_cloud && t < TRAVEL.wipe_half_s) return { on: true, u: THREE.MathUtils.clamp(t / TRAVEL.wipe_half_s, 0, 1) };
     if (!cuts.length) return { on: false, u: 0 };
     const c = cuts.reduce((b, x) => (Math.abs(t - x) < Math.abs(t - b) ? x : b));
     const d = (t - c) / TRAVEL.wipe_half_s;
@@ -633,6 +638,46 @@ export function buildBangau(kit: PaperKit) {
   return { root, pose };
 }
 
+/** The cloud bank that covers a cut: two staggered columns of sunlit Nusantara paper clouds, rows overlapping by half
+ * (no gap at any frame point at the cut). Shared by the travel wipes and the episode-1 studio's take-off (paperTale launch). */
+export function buildWipeClouds(kit: PaperKit): THREE.Group {
+  const clouds = new THREE.Group();
+  clouds.name = "travel:clouds";
+  for (let i = 0; i < 12; i++) {
+    const c = megaMendungCloud(kit, 1, 40 + i, TRV.wipe_clouds);
+    c.position.set(i % 2 ? 0.26 : -0.26, (Math.floor(i / 2) - 2.5) * 0.36 + (i % 2) * 0.18 - 0.2, -i * 0.03);
+    c.scale.setScalar(1.45 + (i % 3) * 0.15);
+    clouds.add(c);
+  }
+  clouds.traverse((o) => {
+    o.castShadow = false;
+    const ms = (o as THREE.Mesh).material;
+    if (!ms) return;
+    // soft daylight paper cloud bounce so stacked wipe curves stay luminous rather than slate-grey in shadow
+    const arr = Array.isArray(ms) ? ms : [ms];
+    (o as THREE.Mesh).material = arr.map((mat) => {
+      const m0 = (mat as THREE.MeshStandardMaterial).clone();
+      m0.emissive.copy(m0.color);
+      m0.emissiveIntensity = 0.24;
+      return m0;
+    });
+  });
+  return clouds;
+}
+/** Place the bank in camera space for wipe phase u (-1 below the frame .. 0 covering .. 1 above); returns the cover 0..1
+ * and the point the lens focus is pulled to. */
+export function placeWipeClouds(clouds: THREE.Object3D, cam: THREE.PerspectiveCamera, u: number): { cover: number; at: THREE.Vector3 } {
+  const WIPE_D = 1.1;
+  const Hf = 2 * WIPE_D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  const at = cam.position.clone().addScaledVector(fwd, WIPE_D);
+  clouds.position.copy(at).addScaledVector(up, -u * Hf * 1.9);
+  clouds.quaternion.copy(cam.quaternion);
+  clouds.scale.setScalar(Hf * 0.75);
+  return { cover: smootherstep(0.95, 0.42, Math.abs(u)), at };
+}
+
 export type TravelWorld = {
   root: THREE.Group;
   /** phase 9 (A5): the in-set title card banner (null = the scene has none); corners = the board's 4 world corners */
@@ -753,28 +798,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   tagRole(rig.kancil.root, "cast");
   const bangau = buildBangau(kit);
   root.add(tagRole(bangau.root, "cast"));
-  const clouds = new THREE.Group();
-  clouds.name = "travel:clouds";
-  // two staggered columns of sunlit Nusantara paper clouds, rows overlapping by half (no gap at any frame point at the cut)
-  for (let i = 0; i < 12; i++) {
-    const c = megaMendungCloud(kit, 1, 40 + i, TRV.wipe_clouds);
-    c.position.set(i % 2 ? 0.26 : -0.26, (Math.floor(i / 2) - 2.5) * 0.36 + (i % 2) * 0.18 - 0.2, -i * 0.03);
-    c.scale.setScalar(1.45 + (i % 3) * 0.15);
-    clouds.add(c);
-  }
-  clouds.traverse((o) => {
-    o.castShadow = false;
-    const ms = (o as THREE.Mesh).material;
-    if (!ms) return;
-    // soft daylight paper cloud bounce so stacked wipe curves stay luminous rather than slate-grey in shadow
-    const arr = Array.isArray(ms) ? ms : [ms];
-    (o as THREE.Mesh).material = arr.map((mat) => {
-      const m0 = (mat as THREE.MeshStandardMaterial).clone();
-      m0.emissive.copy(m0.color);
-      m0.emissiveIntensity = 0.24;
-      return m0;
-    });
-  });
+  const clouds = buildWipeClouds(kit);
   root.add(tagRole(clouds, "wipe"));
   const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 
@@ -849,18 +873,11 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     (blob.material as THREE.MeshBasicMaterial).opacity = isTA ? 0 : 0.28 * (1 - 0.75 * pl.alt01) * (onMap ? 1 : clamp01((2.8 - pl.pos.y) / 2.6));
     // cloud wipe: the bank rises through the frame in camera space, covering it at the cut (and pulling lens focus onto itself)
     const w = plan.wipe(t);
-    const WIPE_D = 1.1;
     const wipeCover = w.on ? smootherstep(0.95, 0.42, Math.abs(w.u)) : 0;
     clouds.visible = w.on;
     const focus = pl.pos.clone();
     if (w.on) {
-      const Hf = 2 * WIPE_D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
-      const bankAt = cam.position.clone().addScaledVector(fwd, WIPE_D);
-      clouds.position.copy(bankAt).addScaledVector(up, -w.u * Hf * 1.9);
-      clouds.quaternion.copy(cam.quaternion);
-      clouds.scale.setScalar(Hf * 0.75);
+      const { at: bankAt } = placeWipeClouds(clouds, cam, w.u);
       if (wipeCover > 0) focus.lerp(bankAt, wipeCover);
     }
     return { focus, mood: md, stage: pl.stage, dist: cp.dist, ground: cp.ground, wipeCover };

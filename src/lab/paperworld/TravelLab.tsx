@@ -60,7 +60,7 @@ export function titleCardOf(scene: TravelScene): TitleCardSpec | undefined {
 }
 export function travelFixturePlan(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): TravelPlan {
   const from = scene.travel.from === "@world_state" ? ws.last_pos : scene.travel.from;
-  return createTravelPlan({ ...scene.travel, from, visited: ws.visited, land_shots: landShotsOf(scene), pace: PACE, title_card: titleCardOf(scene) });
+  return createTravelPlan({ ...scene.travel, from, visited: ws.visited, land_shots: landShotsOf(scene), pace: PACE, title_card: titleCardOf(scene), open_cloud: (scene as { opening?: string }).opening === "studio" });
 }
 export const PAPER_TRAVEL_FRAMES = Math.round((TRAVEL_SCENE.travel.duration_s + (TRAVEL_SCENE.travel.land_s ?? 0)) * TRAVEL.fps);
 /** Probe frames (named), resolved against the plan: "reveal" = mid of the first high reveal, "cut" = the cloud cut. */
