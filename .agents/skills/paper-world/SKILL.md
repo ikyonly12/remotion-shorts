@@ -102,6 +102,7 @@ giant is, where each place is, how the world changes. The gates hold for any tal
 | `TALE_NO_BREATH`, `TALE_SIZE_MONOTONE` | 12 s of voice with no 0.7 s rest; fewer than 3 shot sizes or 4 alike in a row |
 
 The style these gates hold (the tale is told like the reference iky chose, nicomeetsirrens): DIRECTING.md section 8.
+The tale is ONE camera move (iky, 2026-12-15): no hard cuts inside a T (`TALE_CAMERA_CUT`); size changes are pushes and pulls.
 
 `node scripts/qa_paper_tale.mjs --production --tale <id>` must PASS before an episode is made. An episode is data
 (a tale + a journey sheet), never a per-tale TSX composition: a story written into code cannot be gated or reused.

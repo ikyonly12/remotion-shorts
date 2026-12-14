@@ -126,7 +126,7 @@ cuts, silence and loudness; nobody listened, and no words were transcribed):
 |---|---|---|---|
 | opening of the tale | two frame characters TALK on camera (0-7 s), then the camera moves past them into the story (6.5-9 s) | the trio seen from behind, then 15 s of their backs over the story | `TALE_OPEN_FRAME` |
 | hosts during the story | gone; back only as short reaction inserts (1.7 s, 3 s) and the closing bookend | backs in the frame for most of the tale | `TALE_TRIO_OVER_STORY`, `TALE_WITNESS_LONG`, `TALE_WITNESS_MANY` |
-| shot length | about 27 cuts in 125 s, mean 4.6 s, with punch-ins | 16 shots, 13 of them medium | `TALE_SIZE_MONOTONE` |
+| shot length | about 27 cuts in 125 s, mean 4.6 s, with punch-ins | 16 shots, 13 of them medium | `TALE_SIZE_MONOTONE` (sizes change by camera moves, never cuts) |
 | breathing | about 19 pauses (one every 6.6 s) | 5 pauses, 20 s of unbroken voice | `TALE_NO_BREATH`, `hold_s` |
 | subtitles | spoken phrases, a keyword marked | 1-3 word flicker | `max_words 5 / max_chars 34` |
 | plane ride | (no plane) | three cloud wipes in five seconds | one cloud bank, `PAPER_CLOUD_SPAM` |
@@ -148,6 +148,9 @@ How to write a tale in this style:
 5. **Phrases on screen.** Subtitles are 4-6 word phrases. Write lines so the last phrase keeps two or more words
    (a lone last word flashes: `PAPER_SUBTITLE_FLASH`).
 
-Still open (a decision for iky, not a gate): the reference cuts hard about 27 times; our rule since 2026-12-12 is a
-seamless "oner" (every boundary is a camera move, `TALE_CAMERA_CUT`). The opener move above works inside the oner,
-but punch-ins and hard cuts on a beat need iky to lift that rule.
+**Decided by iky (2026-12-15): the tale stays ONE camera move, no hard cuts.** We take the reference's grammar
+(hosts open, story alone, short inserts, size variety, breathing, phrases), not its 24 hard cuts. Every shot
+boundary inside a T is a camera move (`flow.blend_frames`); a jump between two frames fails `TALE_CAMERA_CUT`, and
+the sheet has no field for a cut. What a cut or punch-in does in the reference is done here by the move itself: a
+`close` after a `medium` is a push forward, a `wide` after a `close` pulls back, and `hold_s` gives the beat its
+landing before the move starts. Do not ask for hard cuts or propose them as a fix; only iky can reopen this.

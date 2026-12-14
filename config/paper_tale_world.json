@@ -116,7 +116,7 @@
     "min_de": 15
   },
   "flow": {
-    "_doc": "seamless oner inside a T (user 2026-12-12: no cuts, the camera moves from shot A to shot B): each boundary is a move of blend_frames centred on it, the path bulges sideways (bulge x distance) and lifts, to the side clear of the cast; gates: a frame-to-frame jump > cut_m / cut_deg = a cut [TALE_CAMERA_CUT], an actor moving > teleport_m in one frame [TALE_ACTOR_TELEPORT], the lens within through_m of an actor [TALE_CAMERA_THROUGH]",
+    "_doc": "seamless oner inside a T (user 2026-12-12: no cuts, the camera moves from shot A to shot B; confirmed by iky 2026-12-15 after the nicomeetsirrens reference, which cuts hard: we keep its grammar, not its cuts): each boundary is a move of blend_frames centred on it, the path bulges sideways (bulge x distance) and lifts, to the side clear of the cast; gates: a frame-to-frame jump > cut_m / cut_deg = a cut [TALE_CAMERA_CUT], an actor moving > teleport_m in one frame [TALE_ACTOR_TELEPORT], the lens within through_m of an actor [TALE_CAMERA_THROUGH]",
     "blend_frames": 30,
     "reversal": {
       "_doc": "2026-12-13 round 3: a move between a witness shot and a tale / narration shot whose lens turns >= min_deg gets this bridge kind implicitly (no shot.bridge needed): an even swing that wide sweeps bare ground [TALE_MOVE_EMPTY]; a hidden cut under a paper card is the grammar",
