@@ -242,8 +242,11 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     if (typeof s.frames === "number" && (s.frames < T.min_s * t.fps - 1e-6 || s.frames > T.max_s * t.fps + 1e-6)) add("TALE_SHOT_BAND", `shot ${s.id}: frames ${s.frames} (${(s.frames / t.fps).toFixed(2)} s) is outside the shot band ${T.min_s}-${T.max_s} s — FIX: drop frames (the words set the length) or keep it inside config timing`, f0);
     if (s.mode === "tale") {
       if ([...who].some((w) => TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (tale): the trio speaks in a tale shot — FIX: mode "witness" for their reaction`, f0);
-      for (const h of TALE_HOST_TRIO) if (s.trio !== false && !ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching — FIX: the trio stands at the edges of every tale shot as eyewitnesses`, f0);
+      for (const h of TALE_HOST_TRIO) if (s.trio === true && !ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching but the beat asks for the trio (trio: true) — FIX: drop trio: true (default: the story fills the frame), or solve the trio's marks`, f0);
     }
+    // iky 2026-12-15 (ref nicomeetsirrens): the story is never filmed from behind the three hosts; they open the tale and
+    // come back as short full-frame witness inserts. trio: true on a tale / narration shot is an explicit, rare choice
+    if (s.mode !== "witness" && s.trio === true) add("TALE_TRIO_OVER_STORY", `shot ${s.id} (${s.mode}): the trio stands at the frame edges over the story (trio: true) — FIX: drop it; the hosts react in a short witness insert instead (ref: frame characters only in the opening, 1-2 inserts, the close)`, f0);
     if (s.mode === "witness" && [...who].some((w) => !TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (witness): a tale character speaks — FIX: only the trio talks in a witness shot`, f0);
     if (s.mode === "kancil_narrates") {
       if ([...who].some((w) => w !== TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id} (kancil_narrates): ${[...who].join(", ")} speak — FIX: only ${TALE_NARRATOR} narrates`, f0);
@@ -274,11 +277,14 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const ys = t.shots.map((s) => s.camera.from.pos[1]);
     if (!ys.some((y) => y < TALE_FRAMING.low_y || y > TALE_FRAMING.high_y)) add("TALE_FRAMING_MONOTONE", `every lens stands ${Math.min(...ys).toFixed(1)}-${Math.max(...ys).toFixed(1)} m high: all eye level — FIX: one low angle (< ${TALE_FRAMING.low_y} m, power: the proud / cursed) or high angle (> ${TALE_FRAMING.high_y} m, the opening / the small and pleading)`);
     const dist = (s: TaleShot) => { const m = s.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...s.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
-    const first = t.shots[0], rest = t.shots.slice(1).filter((s) => s.mode !== "witness").map(dist);
-    if (first.mode !== "witness" && rest.length && dist(first) < Math.max(...rest) * TALE_FRAMING.open_wide) add("TALE_FRAMING_MONOTONE", `the opening shot ${first.id} is not the widest (${dist(first).toFixed(1)} m to the action vs ${Math.max(...rest).toFixed(1)} m later): the place is never established — FIX: open wide / high on the whole set, then cut in`);
+    // a witness opener (the hosts talk first) hands the establishing job to the first tale / narration shot
+    const fi = t.shots.findIndex((s) => s.mode !== "witness"), first = t.shots[Math.max(0, fi)], rest = t.shots.slice(fi + 1).filter((s) => s.mode !== "witness").map(dist);
+    if (fi >= 0 && rest.length && dist(first) < Math.max(...rest) * TALE_FRAMING.open_wide) add("TALE_FRAMING_MONOTONE", `the opening shot ${first.id} is not the widest (${dist(first).toFixed(1)} m to the action vs ${Math.max(...rest).toFixed(1)} m later): the place is never established — FIX: open wide / high on the whole set, then cut in`);
     const side = (s: TaleShot) => { const { p, d } = camOf(s), right = new THREE.Vector3(-d.z, 0, d.x).normalize(), k = s.cast.find((c) => c.who === TALE_HOST_TRIO[0]); return k ? Math.sign(new THREE.Vector3(...k.pos).sub(p).dot(right)) : 0; };
-    const sides = new Set(t.shots.filter((s) => s.mode !== "witness").map(side).filter((x) => x));
-    if (sides.size < 2) add("TALE_FRAMING_MONOTONE", `${TALE_HOST_TRIO[0]} stands on the same side of every tale / narration frame — FIX: flip the trio's arrangement in at least one shot (a new eyeline, not a template)`);
+    // only shots that show the trio over the story have a side to flip (default: none since 2026-12-15)
+    const withTrio = t.shots.filter((s) => s.mode !== "witness" && s.cast.some((c) => c.who === TALE_HOST_TRIO[0]));
+    const sides = new Set(withTrio.map(side).filter((x) => x));
+    if (withTrio.length >= 3 && sides.size < 2) add("TALE_FRAMING_MONOTONE", `${TALE_HOST_TRIO[0]} stands on the same side of every tale / narration frame — FIX: flip the trio's arrangement in at least one shot (a new eyeline, not a template)`);
   }
   // the modes a tale must have come from config (direction.modes_required): the story is SHOWN; witness / narration
   // beats are the director's choice per beat, never a quota (audit Timun Mas: the quota forced narration over action)

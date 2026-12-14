@@ -34,6 +34,10 @@ export type TaleFrameIntent = {
 };
 
 export const SOLVER = TALE_WORLD.solver;
+/** is the eyewitness trio in this shot? A witness shot always; a tale / narration shot only when the beat asks for it
+ * (trio: true). Default OFF since iky 2026-12-15 (ref nicomeetsirrens): filming the story from behind the three hosts
+ * made it unfocused ("kamera di belakang mereka bertiga"); the hosts open the tale and come back as short inserts. */
+export const trioOn = (s: { mode: TaleMode; trio?: boolean }) => s.mode === "witness" || s.trio === true;
 /** the trio ids in config order (the same trio that flies the plane) */
 export const SOLVER_TRIO = Object.keys(SOLVER.trio);
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -76,20 +80,31 @@ const clearAt = (p: THREE.Vector3) => Math.min(Infinity, ...OBST.map((o) => o.p.
 const NEED = () => TALE_WORLD.probe.brush_m + SOLVER.clear_pad_m;
 /** footprint radius of a set piece (recipe size_m x scale), shared with the camera path */
 export const pieceRadius = (recipe: string, scale = 1) => { const sz = FOOT[recipe]?.size_m ?? [1, 1, 1]; return (Math.max(sz[0], sz[2] ?? sz[0]) / 2) * scale * 0.6; };
-export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: number): TaleShot["camera"] {
+export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: number, next: TaleShotIn | null = null): TaleShot["camera"] {
   const S = SOLVER, f: TaleFrameIntent = shot.frame ?? {};
   const mids = shot.cast.filter((c) => !SOLVER_TRIO.includes(c.who));
   if (shot.mode === "witness") {
     const W = S.witness;
-    const prevTrio = prev ? prev.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
+    // where the trio stood in the shot before; a shot that kept the trio off still had them watching off-frame at the
+    // marks the solver would give its lens (so the witness lens turns back to the same place it always did)
+    const prevHas = prev ? prev.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
+    const prevTrio = prevHas.length || !prev ? prevHas : trioMarks(prev.camera.from, prev.mode === "witness" ? "tale" : prev.mode, !!prev.frame?.flip).map((c) => c.pos);
     const handTrio = shot.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.pos);
-    const T = centroid(handTrio.length ? handTrio : prevTrio.length ? prevTrio : [[0, 0, 4]]);
     const prevMids = prev ? prev.cast.filter((c) => !SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
-    const stage = prevMids.length ? centroid(prevMids) : T.clone().add(new THREE.Vector3(0, 0, -8));
+    // OPENING witness (no shot before, iky 2026-12-15 ref nicomeetsirrens 0-9 s): the two hosts talk to the lens with the
+    // tale's world BEHIND them; the next shot's stage sets where. The trio stands open_m on the audience side (+z) of that
+    // stage and the lens dist_m further out, looking back across the trio INTO the stage, so the next shot is a move
+    // forward over their heads into the story (never a reversal, never filmed from behind them)
+    const nextMids = !prev && next ? next.cast.filter((c) => !SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
+    const opener = !prev && !handTrio.length && nextMids.length > 0;
+    const nextStage = opener ? centroid(nextMids) : null;
+    const T = opener ? nextStage!.clone().add(new THREE.Vector3(0, 0, W.open_m ?? 6)).setY(0) : centroid(handTrio.length ? handTrio : prevTrio.length ? prevTrio : [[0, 0, 4]]);
+    const stage = opener ? nextStage! : prevMids.length ? centroid(prevMids) : T.clone().add(new THREE.Vector3(0, 0, -8));
     // the trio stays where it stood: its layout centre sits on T, the lens dist_m in front of that centre toward the stage
+    // (the opener: dist_m BEHIND it, away from the stage)
     const lay = Object.values(W.trio), dMean = lay.reduce((k, l) => k + l.d, 0) / lay.length;
     // turned (both ways, up to clear_turn_deg) off any set piece the lens would sit in
-    const at = (deg: number) => T.clone().addScaledVector(stage.clone().sub(T).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(deg)), dMean).setY(W.y);
+    const at = (deg: number) => T.clone().addScaledVector(stage.clone().sub(T).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(deg)), opener ? -dMean : dMean).setY(W.y);
     let side = f.side_deg ?? 0;
     for (let k = 1; clearAt(at(side)) < NEED() && k <= S.clear_turn_deg / 4; k++) { const a = (f.side_deg ?? 0) + 4 * k, b = (f.side_deg ?? 0) - 4 * k; side = clearAt(at(a)) >= clearAt(at(b)) ? a : b; }
     const pos = at(side), look = T.clone().setY(W.look_y);
@@ -102,7 +117,9 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   // the subject has to fit the frame (Timun Mas audit: "close" shots framed two full bodies at 9 m, 17-31 % of the frame)
   // a real close-up needs the trio off the beat (shot.trio false): with the trio at the edges a face this close is covered,
   // so a trio shot labelled "close" keeps the old two-body lens and TALE_SIZE_LABEL reports it (the planner warns first)
-  const solo = size === "close" && shot.trio === false;
+  // (trio off by default since 2026-12-15: a close on several actors keeps the two-body lens, only an explicit trio: false
+  // or a lone actor is a true single-face close-up)
+  const solo = size === "close" && !trioOn(shot) && (shot.trio === false || mids.length <= 1);
   const closeOn = solo && !f.subject?.length && speakers.length ? mids.filter((c) => c.who === speakers[0]) : [];
   const subj = f.subject?.length ? mids.filter((c) => f.subject!.includes(c.who)) : closeOn.length ? closeOn : mids;
   const C = centroid((subj.length ? subj : mids).map((c) => c.pos));
@@ -175,14 +192,14 @@ export function autoFrame(modes: TaleMode[], i: number, trioOff?: boolean[]): Ta
 /** a solved lens that repeats an earlier shot's ([TALE_FRAMING_REPEAT], config framing repeat_m / repeat_deg) is solved
  * again with the next size, then the next angle, until it is clear; a hand frame keeps its intent if nothing clears */
 const SIZES: TaleSize[] = ["medium", "close", "wide"], ANGLES: TaleAngle[] = ["eye", "high", "low"];
-function clearOfRepeats(shot: TaleShotIn, done: TaleShot[], i: number): TaleShot["camera"] {
+function clearOfRepeats(shot: TaleShotIn, done: TaleShot[], i: number, next: TaleShotIn | null = null): TaleShot["camera"] {
   const F = TALE_WORLD.framing, f = shot.frame ?? {};
   const lens = (c: TaleShot["camera"]) => { const p = new THREE.Vector3(...c.from.pos); return { p, d: new THREE.Vector3(...c.from.look).sub(p).normalize() }; };
   const repeats = (c: TaleShot["camera"]) => { const a = lens(c); return done.some((s) => { const b = lens(s.camera); return a.p.distanceTo(b.p) < F.repeat_m && THREE.MathUtils.radToDeg(a.d.angleTo(b.d)) < F.repeat_deg; }); };
-  const first = solveShotCamera(shot, done[i - 1] ?? null, i);
+  const first = solveShotCamera(shot, done[i - 1] ?? null, i, next);
   // a LOCKED frame (the author chose it) is never swapped silently: TALE_FRAMING_REPEAT reports it instead
   if (shot.mode === "witness" || f.locked || !repeats(first)) return first;
-  const s0 = f.size ?? "medium", a0 = f.angle ?? "eye", okSizes = SIZES.filter((x) => x !== "close" || shot.trio === false || !shot.fn);
+  const s0 = f.size ?? "medium", a0 = f.angle ?? "eye", okSizes = SIZES.filter((x) => x !== "close" || !trioOn(shot) || !shot.fn);
   const tries: TaleFrameIntent[] = [
     ...okSizes.filter((x) => x !== s0).map((size) => ({ ...f, size })),
     ...ANGLES.filter((x) => x !== a0).flatMap((angle) => [{ ...f, angle }, ...okSizes.filter((x) => x !== s0).map((size) => ({ ...f, size, angle }))]),
@@ -207,26 +224,27 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
   (t.shots ?? []).forEach((s, i) => {
     const lines = timeLines(s.lines ?? []);
     const frame = s.frame ?? (s.camera ? undefined : autoFrame(t.shots.map((x) => x.mode), i));
-    const camera = s.camera ?? clearOfRepeats({ ...s, lines, frame }, shots, i);
+    const camera = s.camera ?? clearOfRepeats({ ...s, lines, frame }, shots, i, t.shots[i + 1] ?? null);
     const have = new Set(s.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
     const speakers = lines.map((l) => l.who);
-    const solved = have.size === SOLVER_TRIO.length || (s.trio === false && s.mode !== "witness") ? [] : trioMarks(camera.from, s.mode, !!frame?.flip, speakers).filter((c) => !have.has(c.who));
+    const solved = have.size === SOLVER_TRIO.length || !trioOn(s) ? [] : trioMarks(camera.from, s.mode, !!frame?.flip, speakers).filter((c) => !have.has(c.who));
     const { frame: _f, ...rest } = s;
     shots.push({ ...rest, frame, lines, camera, cast: [...s.cast, ...solved] } as TaleShot);
   });
   // the solved opener stays the widest: once every later lens is known, back it off to open_wide x the farthest
   // (staging the actors wider pushes later lenses back; the fixed wide size then lost to them: Sawerigading Paket 3)
-  const s0 = t.shots?.[0];
-  if (s0 && !s0.camera && s0.mode !== "witness" && shots.length > 1) {
+  // (a witness opener: the hosts talk first, so the first tale / narration shot is the establishing one)
+  const i0 = (t.shots ?? []).findIndex((s) => s.mode !== "witness"), s0 = i0 >= 0 ? t.shots[i0] : undefined;
+  if (s0 && !s0.camera && shots.length > i0 + 1) {
     const dist = (sh: TaleShot) => { const m = sh.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...sh.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
-    const later = Math.max(0, ...shots.slice(1).filter((sh) => sh.mode !== "witness").map(dist)), d0 = dist(shots[0]), want = later * TALE_WORLD.framing.open_wide * 1.03;
+    const later = Math.max(0, ...shots.slice(i0 + 1).filter((sh) => sh.mode !== "witness").map(dist)), d0 = dist(shots[i0]), want = later * TALE_WORLD.framing.open_wide * 1.03;
     if (d0 > 0 && d0 < want) {
-      const sh = shots[0], L = new THREE.Vector3(...sh.camera.from.look), k = want / d0;
+      const sh = shots[i0], L = new THREE.Vector3(...sh.camera.from.look), k = want / d0;
       const away = (p: [number, number, number]) => { const v = new THREE.Vector3(...p); const xz = v.clone().sub(L).setY(0).multiplyScalar(k); return [+(L.x + xz.x).toFixed(3), p[1], +(L.z + xz.z).toFixed(3)] as [number, number, number]; };
       const camera = { from: { ...sh.camera.from, pos: away(sh.camera.from.pos) }, to: { ...sh.camera.to, pos: away(sh.camera.to.pos) } };
       const have = new Set(s0.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
-      const solved = have.size === SOLVER_TRIO.length || s0.trio === false ? [] : trioMarks(camera.from, s0.mode, !!sh.frame?.flip, sh.lines.map((l) => l.who)).filter((c) => !have.has(c.who));
-      shots[0] = { ...sh, camera, cast: [...s0.cast, ...solved] } as TaleShot;
+      const solved = have.size === SOLVER_TRIO.length || !trioOn(s0) ? [] : trioMarks(camera.from, s0.mode, !!sh.frame?.flip, sh.lines.map((l) => l.who)).filter((c) => !have.has(c.who));
+      shots[i0] = { ...sh, camera, cast: [...s0.cast, ...solved] } as TaleShot;
     }
   }
   const out = { ...t, shots };

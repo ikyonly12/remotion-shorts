@@ -72,7 +72,7 @@ export type TaleWorldDoc = {
     angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number; clear_pad_m: number; clear_turn_deg: number; max_side_back_deg: number; face_pad: number;
     trio: Record<string, { d: number; x: number; yaw: number; action: string; head_m: number; flip_x?: number }>;
     head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number; size_fit_ratio?: Record<string, number>;
-    witness: { dist_m: number; y: number; look_y: number; push_m: number; trio: Record<string, { d: number; x: number; yaw: number }> };
+    witness: { dist_m: number; y: number; look_y: number; push_m: number; open_m?: number; trio: Record<string, { d: number; x: number; yaw: number }> };
     stage_s: number; spacing_m: number; actor_yaw: number;
   };
   /** director layer (paperTaleDirect): beat functions, the emotion curve, pov, words that must be shown, sizes, UI safe area */

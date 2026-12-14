@@ -205,6 +205,8 @@
       "close": 3
     },
     "witness": {
+      "_open_doc": "open_m (iky 2026-12-15, ref nicomeetsirrens): an OPENING witness shot (shot 1) stands the trio this far on the audience side of the next shot's stage, the lens behind them looking across them into the tale world; the next shot moves forward over them into the story",
+      "open_m": 6,
       "dist_m": 3.3,
       "y": 1,
       "look_y": 0.85,

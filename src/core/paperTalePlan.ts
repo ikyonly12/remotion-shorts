@@ -41,7 +41,8 @@ export type TaleBrief = {
     mode: TaleMode; mood: string; place?: string; name?: string;
     /** the beat's dramatic job (config direction.functions), its intensity 0..1 and why it is in the tale */
     fn?: string; feel?: number; why?: string;
-    /** false = the host trio stays off this beat (an intimate or a fast beat); default on */
+    /** true = the host trio watches from the frame edges of this tale / narration beat (rare: TALE_TRIO_OVER_STORY);
+     * default OFF since iky 2026-12-15 (the story fills the frame; the hosts open the tale and react in witness inserts) */
     trio?: boolean;
     /** who moves in this beat: to = left / right / toward / away (or yaw_deg), m metres, gait walk / run (config actions),
      * after = chase that actor (placed gap_m behind it, same heading) */
@@ -174,8 +175,8 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
     const cards = ids.filter((w) => !seen.has(w)).map((who) => ({ who, u: [0.2, 0.95] as [number, number] }));
     ids.forEach((w) => seen.add(w));
     // a frame the author chose is LOCKED: the solver may not swap its size / angle to dodge a repeat (it reports instead)
-    const frame: TaleFrameIntent = bt.frame ? { ...bt.frame, locked: true } : autoFrame(brief.beats.map((x) => x.mode), i, brief.beats.map((x) => x.trio === false));
-    if (bt.frame?.size === "close" && bt.trio !== false && bt.mode !== "witness") notes.push({ level: "warn", msg: `beat ${i + 1}: frame "close" with the trio on the stage cannot be a close-up (the eyewitnesses would cover the face; TALE_SIZE_LABEL) — FIX: trio false for this beat, or size medium` });
+    const frame: TaleFrameIntent = bt.frame ? { ...bt.frame, locked: true } : autoFrame(brief.beats.map((x) => x.mode), i, brief.beats.map((x) => x.trio !== true));
+    if (bt.frame?.size === "close" && bt.trio === true && bt.mode !== "witness") notes.push({ level: "warn", msg: `beat ${i + 1}: frame "close" with the trio on the stage cannot be a close-up (the eyewitnesses would cover the face; TALE_SIZE_LABEL) — FIX: trio false for this beat, or size medium` });
     const sit = bt.situation ?? (i > 0 && place !== prevPlace ? "place_near" : undefined);
     const bridge = i > 0 && sit ? pick(sit) : undefined;
     prevPlace = place;
@@ -185,7 +186,7 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       lines: timeLines(bt.lines.map((l) => ({ ...l, at: l.at as number }))),
       frame, cast, ...(cards.length ? { cards } : {}), ...(bridge ? { bridge } : {}),
       ...(bt.fn ? { fn: bt.fn } : {}), ...(typeof bt.feel === "number" ? { feel: bt.feel } : {}), ...(bt.why ? { why: bt.why } : {}),
-      ...(bt.trio === false ? { trio: false } : {}), ...(bt.env?.length ? { env: bt.env } : {}), ...(bt.said_not_shown ? { said_not_shown: bt.said_not_shown } : {}),
+      ...(bt.trio === true ? { trio: true } : {}), ...(bt.env?.length ? { env: bt.env } : {}), ...(bt.said_not_shown ? { said_not_shown: bt.said_not_shown } : {}),
     };
   });
   if (set.filter((s) => s.sig).length < 2) notes.push({ level: "warn", msg: "fewer than 2 story signatures (set[].sig): mark what only this tale has" });
