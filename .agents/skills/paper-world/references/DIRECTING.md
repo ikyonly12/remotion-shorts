@@ -87,9 +87,9 @@ If a beat has no job you can name, cut it. A short has no room for a beat that o
 
 The solver turns a frame intent (size, angle, side) into a lens. The probe now measures the result
 (`TALE_SIZE_LABEL`): a shot labelled `close` shows its subject at least 38 % of the frame tall, `medium` 18-80 %,
-`wide` at most 36 % (`direction.size_h`). With the host trio at the frame edges a face this close is covered, so a
-real close-up needs `"trio": false` on that beat; the planner warns when a brief asks for `close` with the trio on
-and the solver keeps it from choosing `close` itself there. Use close-ups where `feel` is high (the climax, the
+`wide` at most 36 % (`direction.size_h`). The host trio is no longer at the frame edges of story
+beats (it stays in its own `witness` beats, see section 8), so a close-up shows the face; `"trio": false` forces a
+single face when two actors share the stage. Use close-ups where `feel` is high (the climax, the
 pov's decision). A frame you chose is never swapped silently: if it repeats an earlier lens the gate says so.
 
 Name cards stay out of the platform UI (right column, caption band, status bar: `direction.ui_safe`,
@@ -115,3 +115,39 @@ node scripts/qa_paper_tale.mjs --production --tale <id>    # every director gate
 
 Tales written before this layer print their director findings as `[LEGACY]` in the normal run (non-blocking): they
 are not production-ready until a director pass fixes them.
+
+
+## 8. The style reference: how the tale (T-C) is told (nicomeetsirrens, 2026-12-14)
+
+iky chose the short "nicomeetsirrens" as the reference for the tale part. Measured from the file (ffmpeg scene
+cuts, silence and loudness; nobody listened, and no words were transcribed):
+
+| what | reference | Timun Mas before this fix | rule now |
+|---|---|---|---|
+| opening of the tale | two frame characters TALK on camera (0-7 s), then the camera moves past them into the story (6.5-9 s) | the trio seen from behind, then 15 s of their backs over the story | `TALE_OPEN_FRAME` |
+| hosts during the story | gone; back only as short reaction inserts (1.7 s, 3 s) and the closing bookend | backs in the frame for most of the tale | `TALE_TRIO_OVER_STORY`, `TALE_WITNESS_LONG`, `TALE_WITNESS_MANY` |
+| shot length | about 27 cuts in 125 s, mean 4.6 s, with punch-ins | 16 shots, 13 of them medium | `TALE_SIZE_MONOTONE` |
+| breathing | about 19 pauses (one every 6.6 s) | 5 pauses, 20 s of unbroken voice | `TALE_NO_BREATH`, `hold_s` |
+| subtitles | spoken phrases, a keyword marked | 1-3 word flicker | `max_words 5 / max_chars 34` |
+| plane ride | (no plane) | three cloud wipes in five seconds | one cloud bank, `PAPER_CLOUD_SPAM` |
+
+How to write a tale in this style:
+
+1. **Open on the hosts talking.** The first beats are `witness` beats where at least two hosts speak (about one
+   line each, at most `direction.open.max_s`, 9 s together): one asks the tale's question, one answers. The next
+   beat is the first story beat; the lens of the opener stands BEHIND the first story lens (`solver.witness.open_m`),
+   so the cut between them is a forward move past the hosts into the tale. Give the two witness beats different
+   `frame.side_deg` (e.g. -24 and 22) or they share a lens (`TALE_FRAMING_REPEAT`).
+2. **Then the story alone.** Story beats show only the tale's actors. A host reaction later is a `witness` beat
+   of at most 3.5 s, at most twice in the tale.
+3. **Vary the size.** Use at least three sizes; never more than three alike in a row. A giant is introduced on a
+   `close` with `subject: [giant]` (its lens stands far out; a wide on it breaks the move). A close-up takes one
+   speaker: a close on one actor while another talks fails `TALE_CAMERA_OFF_SPEAKER`.
+4. **Let it breathe.** No more than 12 s of voice without a 0.7 s rest. The planner adds `hold_s` after hook,
+   inciting, climax and release beats; add your own on a beat that lands something (a reveal, a decision).
+5. **Phrases on screen.** Subtitles are 4-6 word phrases. Write lines so the last phrase keeps two or more words
+   (a lone last word flashes: `PAPER_SUBTITLE_FLASH`).
+
+Still open (a decision for iky, not a gate): the reference cuts hard about 27 times; our rule since 2026-12-12 is a
+seamless "oner" (every boundary is a camera move, `TALE_CAMERA_CUT`). The opener move above works inside the oner,
+but punch-ins and hard cuts on a beat need iky to lift that rule.

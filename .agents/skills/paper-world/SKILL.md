@@ -7,7 +7,7 @@ description: >-
   to make a video. Any model can follow it: files + commands only.
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   cross_llm_portable: "true"
   scope: "production of paper-world journeys from data (the process of developing the style itself is skill style-lab)"
 ---
@@ -96,6 +96,12 @@ giant is, where each place is, how the world changes. The gates hold for any tal
 | `TALE_SIZE_WORDS`, `TALE_ENV_SCHEMA` | a "raksasa" the size of a person; a world change that cannot be built |
 | `TALE_HOOK_LATE`, `TALE_CLIMAX_NO_PAUSE`, `TALE_VOICE_UNTIMED` | the first word late, no breath after the climax, lines not timed from the voice |
 | `TALE_SIZE_LABEL`, `TALE_UI_SAFE` | a "close" that is wide; name cards under the platform UI |
+| `TALE_OPEN_FRAME` | the tale does not open on two hosts talking (short), before the lens moves into the story |
+| `TALE_TRIO_OVER_STORY` | the host trio in a story beat (hosts are `witness` beats only; `trio: true` to force) |
+| `TALE_WITNESS_LONG`, `TALE_WITNESS_MANY` | a host reaction over 3.5 s, or more than two in the tale |
+| `TALE_NO_BREATH`, `TALE_SIZE_MONOTONE` | 12 s of voice with no 0.7 s rest; fewer than 3 shot sizes or 4 alike in a row |
+
+The style these gates hold (the tale is told like the reference iky chose, nicomeetsirrens): DIRECTING.md section 8.
 
 `node scripts/qa_paper_tale.mjs --production --tale <id>` must PASS before an episode is made. An episode is data
 (a tale + a journey sheet), never a per-tale TSX composition: a story written into code cannot be gated or reused.
@@ -108,7 +114,8 @@ giant is, where each place is, how the world changes. The gates hold for any tal
 | length | `PAPER_JOURNEY_RUNTIME`, `PAPER_JOURNEY_BEATS` | 20-30 s, 6-8 beats (live bands in the vocabulary) |
 | path | `PAPER_JOURNEY_TIERS`, `PAPER_JOURNEY_SEAM`, `PAPER_JOURNEY_TALE` | tiers A then B then C once; travel shots end at `duration_s + land_s`; tale shots fit their fixture shot |
 | story | `PAPER_NO_ARC`, `PAPER_ARC_ORDER`, `PAPER_TRANSITION_*`, `PAPER_SHOT_*` | roles depart, danger, climax, arrive, resolve in order; a tier change takes a transition allowed for that pair |
-| words | `PAPER_DIALOGUE_OVERFLOW`, `PAPER_SUBTITLE_FLASH/FAST/LONG/TAIL`, `PAPER_NARRATION_THIN` | shorter lines, no lone last word, a narrator line on most beats, nothing in the last 0.6 s |
+| words | `PAPER_DIALOGUE_OVERFLOW`, `PAPER_SUBTITLE_FLASH/FAST/LONG/TAIL`, `PAPER_NARRATION_THIN` | shorter lines, no lone last word (captions are 5-word / 34-char phrases), a narrator line on most beats, nothing in the last 0.6 s |
+| clouds | `PAPER_CLOUD_SPAM` | ONE cloud bank per flight, on the T-A -> T-B cut; every other flight boundary is `"cut"` |
 | title | `PAPER_NO_TITLE_CARD`, `PAPER_TITLE_CARD_*` | `title_card.t` inside the landing set, 1.6-4.5 s, a calm land shot (follow / hold) while it stands |
 | camera | `PAPER_MOTION_CADENCE`, `PAPER_COMPOSITION_*`, `PAPER_DEPTH_LAYERS`, `PAPER_FAR_EMPTY` | keep following the plane in the set; low / medium shots read depth better than wide push-ins |
 | sound | `PAPER_VOICE_BURIED`, `PAPER_DUCK_SHALLOW` | fewer words on a loud mood, or move the line off the storm |

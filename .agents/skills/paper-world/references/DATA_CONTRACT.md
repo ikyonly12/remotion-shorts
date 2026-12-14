@@ -15,6 +15,7 @@ All times are **seconds from the start of the film**. The film has two segments 
 ```
 
 - The flight cuts to the landing set behind a cloud wipe at `travel.duration_s`.
+- That is the ONLY cloud bank of the flight (`travel.cloud: "single"`, the default). Every other boundary of the plane ride (the montage skip, map_low -> landing set) is a hard cut; a second wipe in tiers A/B fails `PAPER_CLOUD_SPAM`. `"every_cut"` exists only for old sheets.
 - The travel segment ends at `duration_s + land_s`; the first tale shot starts exactly there.
 - The film ends where the last shot ends. Runtime *(band 20-30 s)*.
 
@@ -135,10 +136,11 @@ Every new tale brief carries it; `plan_tale` fails without `direction`. Words an
 | `beats[].moves.<id>` | `{ to?, yaw_deg?, m?, gait?, after? }` | a walk / run across the beat (`to` left / right / toward / away); `after` = chase that actor from `moves.gap_m` behind |
 | `beats[].env[]` | `{ kind: rise, recipe, at: [u0, u1], n?, between? / near?, spread_m?, scale? }` or `{ kind: flood, tint?, at, level_m? }` | the world changes in the beat (`TALE_ENV_SCHEMA`) |
 | `beats[].transform.to` | `tenggelam`, `batu`, `emas`, `kayu`, `garam`, `menjadi` (+ `into`, `at: [u0, u1]`) | who changes over the beat, and when |
-| `beats[].trio` | `false` | the host trio stays off this beat: required for a real close-up |
+| `beats[].trio` | `true` / `false` | the host trio is OFF story beats by default (it is not in the film); `true` puts them back at the frame edge (rare), `false` forces a single-face close-up even with two actors on stage. Hosts belong to `witness` beats (`TALE_TRIO_OVER_STORY`) |
+| `beats[].hold_s` | s | silence after the beat's last line before the cut (a breath); the planner adds one by `fn` (`direction.breath.by_fn`) and after the host opener (`open_move_s`) |
 | `beats[].frame` | `{ size, angle, side_deg, flip, subject, push_m }` | your frame: locked, never swapped silently (`TALE_FRAMING_REPEAT` reports a repeat) |
 | `beats[].said_not_shown` | `{ word: why }` | a show-word said but meant otherwise (`TALE_WORDS_UNSHOWN`) |
-| `beats[].lines[].dur` | s | the real spoken length, written by `paper_sync_lines.mjs` from the voice (`TALE_VOICE_UNTIMED` under `--production`) |
+| `beats[].lines[].dur` | s | the real spoken length, written by `paper_sync_lines.mjs` from the voice (`TALE_VOICE_UNTIMED` under `--production`). Keep it in the brief too: the planner times lines back to back from `at` + `dur`, so a re-plan keeps the voice timing |
 
 The probe also measures each frame: `TALE_SIZE_LABEL` (the label matches the subject's height on screen, `direction.size_h`)
 and `TALE_UI_SAFE` (name cards outside the 9:16 platform UI, `direction.ui_safe`).
