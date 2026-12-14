@@ -45,7 +45,7 @@ export const PaperLabJourney: React.FC<PaperLabJourneyProps> = ({ look, subtitle
           )}
         </Sequence>
       ))}
-      {subtitles ? <Subtitles words={words} maxWords={sub.max_words} subtitleStyle="editorial" /> : null}
+      {subtitles ? <Subtitles words={words} maxWords={sub.max_words} maxChars={sub.max_chars} subtitleStyle="editorial" /> : null}
     </AbsoluteFill>
   );
 };

@@ -146,7 +146,7 @@ export const StudioIntro: React.FC = () => {
         </g>
         <rect width="1080" height="1920" fill="#ffffff" opacity={wipe} />
       </svg>
-      <Subtitles words={studioWords} maxWords={4} subtitleStyle="editorial" />
+      <Subtitles words={studioWords} maxWords={5} maxChars={34} subtitleStyle="editorial" />
     </AbsoluteFill>
   );
 };

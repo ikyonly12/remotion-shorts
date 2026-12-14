@@ -176,6 +176,8 @@ export function resolveWatermarkPosition(opts: {
 export const Subtitles: React.FC<{
   words: WordTiming[];
   maxWords?: number;
+  /** Characters per chunk when no channel captionStyle is given (default 16). */
+  maxChars?: number;
   bottomPx?: number;
   fontSize?: number;
   highlightColor?: string;
@@ -192,6 +194,7 @@ export const Subtitles: React.FC<{
 }> = ({
   words,
   maxWords = 3,
+  maxChars,
   bottomPx = 420,
   fontSize,
   highlightColor = "#FACC15",
@@ -210,7 +213,7 @@ export const Subtitles: React.FC<{
     // Explicit channel max_chars (config/channels.json) always wins; only the
     // no-channel default tightened 22 -> 16 (P0-2). Changing a channel's own
     // value is a config decision, not a silent side effect of this default.
-    const effMaxChars = captionStyle ? captionStyle.max_chars : 16;
+    const effMaxChars = captionStyle ? captionStyle.max_chars : maxChars ?? 16;
     const effHighlight = captionStyle ? captionStyle.highlight_color : highlightColor;
     const resolvedFontSize = fontSize ?? custom?.font_size ?? preset.fontSize;
     const anim = custom?.anim ?? "pop";

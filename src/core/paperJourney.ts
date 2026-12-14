@@ -260,7 +260,7 @@ export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): 
   v("flies to no pin", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.to = "atlantis"; });
   v("a mood that does not exist", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.mood_keys = [{ t: 1, mood: "gloomy" }]; });
   v("narrator silent", "PAPER_NARRATION_THIN", (j) => { for (const bt of j.beats) bt.lines = (bt.lines ?? []).filter((l) => l.who !== GRAMMAR.dialogue.narrator); });
-  v("a word flashes by", "PAPER_SUBTITLE_FLASH", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Di balik awan, Sumatra terbentang luas.", emotion: "calm", at: 0.3 }]; });
+  v("a word flashes by", "PAPER_SUBTITLE_FLASH", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Di balik awan, Sumatra terbentang luas sekali, ya.", emotion: "calm", at: 0.3 }]; });
   v("a line too fast to read", "PAPER_SUBTITLE_FAST", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Pemberangkatan internasional.", emotion: "calm", at: 0.3 }]; });
   v("a line at the very end", "PAPER_SUBTITLE_TAIL", (j) => { const last = j.beats[j.beats.length - 1]; const s = last.shots[last.shots.length - 1]; const end = s.t ? s.t[1] : 0; const st = last.shots[0].t ? last.shots[0].t[0] : 0; last.lines = [...(last.lines ?? []), { who: GRAMMAR.dialogue.narrator, text: "Tamat.", emotion: "calm", at: end - st - 0.3 }]; });
   return res;

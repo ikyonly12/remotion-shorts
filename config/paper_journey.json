@@ -23,9 +23,9 @@
     "_doc_hidden": "hidden_max: the most of the board (ray grid 5x3 over its face, lens -> board) that something nearer may hide while it is fully up; still f567 2026-12-11 had Kirana's head over the Malin Kundang name ([PAPER_TITLE_CARD_HIDDEN])"
   },
   "subtitles": {
-    "_doc": "I7 / D1: the lines (narrator + cast) are the only words on screen; chunked like src/core/Subtitles.tsx chunkWords (max_words, max_chars, a pause >= pause_s breaks). A chunk is on screen from lead_s before its first word to hold_s after its last (as Subtitles.tsx shows it). Reading bands: a chunk stays at least min_on_s; characters per second of a chunk <= max_cps (the chunks are word-synced to the voice, so the reader hears them: Indonesian words average ~6 letters, the channel pace 2.9-3.3 words/s of config/channels.json reads ~18-20 chars/s; 21 = faster than the fastest channel pace); narration should cover narration_cover_min of the runtime (the reference talks over most of the film), and no line starts in the last tail_s (it would be cut off by the end).",
-    "max_words": 3,
-    "max_chars": 22,
+    "_doc": "I7 / D1 (phrases since 2026-12-14, nicomeetsirrens reference: a caption is a spoken phrase of 4-6 words, not a 3-word flicker; render and gate share max_words/max_chars via JourneyLab maxChars): the lines (narrator + cast) are the only words on screen; chunked like src/core/Subtitles.tsx chunkWords (max_words, max_chars, a pause >= pause_s breaks). A chunk is on screen from lead_s before its first word to hold_s after its last (as Subtitles.tsx shows it). Reading bands: a chunk stays at least min_on_s; characters per second of a chunk <= max_cps (the chunks are word-synced to the voice, so the reader hears them: Indonesian words average ~6 letters, the channel pace 2.9-3.3 words/s of config/channels.json reads ~18-20 chars/s; 21 = faster than the fastest channel pace); narration should cover narration_cover_min of the runtime (the reference talks over most of the film), and no line starts in the last tail_s (it would be cut off by the end).",
+    "max_words": 5,
+    "max_chars": 34,
     "pause_s": 0.22,
     "lead_s": 0.04,
     "hold_s": 0.14,

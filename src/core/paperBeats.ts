@@ -188,7 +188,8 @@ export function checkBeats(sheet: BeatSheet, fps: number, bands: { roles: string
     if (a.f0 < b.f1 && b.f0 < a.f1) out.push({ code: "PAPER_DIALOGUE_OVERLAP", finding: ["D1"], msg: `${a.who} ("${a.text}") and ${b.who} ("${b.text}") speak at once (f${Math.max(a.f0, b.f0)}-${Math.min(a.f1, b.f1)}) — FIX: one line at a time (drop at, or move one later)` });
   }
   // one cloud bank per flight (iky 2026-12-15): a wipe on more than one shot boundary is spam, not a transition
-  const wipes = ex.shots.filter((b, i) => i > 0 && b.transition && g.transitions[tiers.aliases?.[b.transition] ?? b.transition]?.kind === "wipe");
+  // the plane ride only (tiers A/B): the door into the tale (B -> C, C) is the tale's own business
+  const wipes = ex.shots.filter((b, i) => i > 0 && b.tier !== "C" && b.transition && g.transitions[tiers.aliases?.[b.transition] ?? b.transition]?.kind === "wipe");
   if (wipes.length > 1) out.push({ code: "PAPER_CLOUD_SPAM", finding: ["G3"], shot: wipes[1].id, msg: `${wipes.length} wipe transitions (shots ${wipes.map((w) => w.id).join(", ")}): the cloud bank appears ONCE, on the T-A -> T-B cut only — FIX: transition "cut" on every other shot boundary (the montage skip and the map -> landing set are hard cuts)` });
   // transitions between consecutive shots (G3, G5)
   for (let i = 1; i < ex.shots.length; i++) {
@@ -247,7 +248,7 @@ export function beatsSelfTest(fps = 30, bands = { roles: ["depart", "danger", "c
   v("every shot medium", "PAPER_SHOT_SIZE_FLAT", (s) => { for (const b of s.beats) for (const x of b.shots) x.size = "medium"; });
   v("8 s shots", "PAPER_SHOT_RHYTHM_SLOW", (s) => { for (const b of s.beats) for (const x of b.shots) x.s = 8; });
   v("new place on a plain cut", "PAPER_TRANSITION_MISSING", (s) => { s.beats[3].shots[0].transition = undefined; });
-  v("a second cloud bank", "PAPER_CLOUD_SPAM", (s) => { s.beats[1].shots[1].transition = "cloud_sweep"; s.beats[1].shots[1].place = "laut"; s.beats[2].shots[0].place = "laut"; s.beats[3].shots[0].transition = "cloud_sweep"; });
+  v("a second cloud bank", "PAPER_CLOUD_SPAM", (s) => { s.beats[1].shots[1].transition = "cloud_sweep"; s.beats[1].shots[1].place = "laut"; s.beats[2].shots[0].place = "laut"; s.beats[3].shots[0].transition = "cloud_sweep"; for (const b of s.beats.slice(0, 4)) for (const x of b.shots) x.tier = "A"; });
   v("map_low -> landing set on a hard cut (T-B)", "(none)", (s) => { for (const b of s.beats) for (const x of b.shots) x.tier = "B"; s.beats[2].shots[0].place = "map"; s.beats[1].shots[1].place = "map"; s.beats[1].shots[0].place = "map"; s.beats[0].shots[0].place = "map"; s.beats[3].shots[0].transition = "cut"; });
   v("unknown transition", "PAPER_TRANSITION_UNKNOWN", (s) => { s.beats[3].shots[0].transition = "spin_wipe"; });
   v("tier C -> B on a cut", "PAPER_TIER_HARD_CUT", (s) => { s.beats[3].shots[0].tier = "B"; s.beats[3].shots[0].transition = "cut"; });
