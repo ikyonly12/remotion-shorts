@@ -4,7 +4,9 @@
  *   words.json = scripts/tts_directed.py output: [{ word, s, e, line }], line = the index of the line in the tale's lines
  *   flattened in shot order (shot 1 line 1, shot 1 line 2, shot 2 line 1, ...).
  *   Each line gets dur = last word end - first word start (s): subtitles, lip sync and shot lengths then follow the voice
- *   (paperTale lineSpan / taleShotFrames), not the per-word guess.
+ *   (paperTale lineSpan / taleShotFrames), not the per-word guess. Line placement (at) is re-laid sequentially from
+ *   the real durations (config timing first_at / gap_s): the planner's at was laid from the 0.36 s/word guess, so
+ *   keeping it would overlap lines the voice speaks slower than the guess and cut shots the voice overruns.
  * Usage: node scripts/paper_sync_lines.mjs --tale <tale.json> --words <words.json> [--write]
  *   then: node scripts/qa_paper_tale.mjs --production --tale <id>   (TALE_VOICE_UNTIMED gone, TALE_LINE_UNFIT re-checked)
  * Exit 1 when the words do not cover every line (the voice and the script differ: make the voice again).
@@ -29,6 +31,20 @@ let k = 0;
 for (const l of lines) {
   const ws = byLine.get(k++), s = Math.min(...ws.map((w) => +w.s)), e = Math.max(...ws.map((w) => +w.e));
   l.dur = Math.round((e - s) * 100) / 100;
+}
+// Re-lay at from the real durations, shot by shot (first_at, then gap_s after the line before),
+// mirroring paperTaleSolve timeLines but with dur instead of the word-count guess.
+let timing = { first_at: 0.1, gap_s: 0.25 };
+try {
+  const cfg = JSON.parse(readFileSync(new URL("../config/paper_tale_world.json", import.meta.url), "utf8"));
+  if (cfg.timing) timing = { ...timing, ...cfg.timing };
+} catch { /* defaults above match config/paper_tale_world.json timing */ }
+for (const shot of tale.shots ?? []) {
+  let end = timing.first_at - timing.gap_s;
+  for (const l of shot.lines ?? []) {
+    l.at = Math.round((end + timing.gap_s) * 1000) / 1000;
+    end = l.at + l.dur;
+  }
 }
 const total = lines.reduce((a, l) => a + l.dur, 0);
 console.log(`  ${tale.id}: ${lines.length} lines timed from the voice, ${total.toFixed(1)} s spoken`);

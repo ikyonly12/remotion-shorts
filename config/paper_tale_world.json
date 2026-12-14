@@ -5,7 +5,7 @@
       0.6,
       1.5
     ],
-    "myth_max": 3.0,
+    "myth_max": 3,
     "sky_min_y": 6,
     "real_h": {
       "rumah_gadang": 13,
@@ -24,11 +24,11 @@
       "pisang": 4,
       "bambu": 12,
       "beringin": 22,
-      "padi": 1.0,
+      "padi": 1,
       "batu": 1.2,
-      "ombak": 1.0,
+      "ombak": 1,
       "kerbau": 1.5,
-      "api_unggun": 1.0,
+      "api_unggun": 1,
       "asap": 3,
       "batu_karang": 1.4,
       "rumah_bola_bugis": 9
@@ -97,20 +97,32 @@
     "repeat_m": 0.5,
     "repeat_deg": 8
   },
-  "lens_clear_m": 4.0,
+  "lens_clear_m": 4,
   "_lens_clear": "fill / tufts stay this far off every lens (a bamboo / grass clump on the lens filled the frame, run 48975175779); tufts keep 0.6x",
   "bounce": 0.45,
   "_bounce": "reflector from the lens side x key intensity, 0.35 + 0.65 x how much the sun is behind the action",
   "color_script": {
     "_doc": "T-C colour script per beat (finding A4/E10, media gate PAPER_COLOR_SCRIPT_FLAT 0.50x ref on the round-2 stills): every shot's mood grade is pushed away from neutral by these gains (tint x tint, exposure x exposure, saturation x sat), and the data gate TALE_COLOR_SCRIPT_FLAT predicts the colour spread (largest CIE76 distance between the shots' graded paper colour) before any render. min_de is a pre-render estimate: calibrate it on the next still batch against the media gate.",
-    "gain": { "tint": 3, "exposure": 1.5, "sat": 1 },
-    "paper_rgb": [0.62, 0.55, 0.45],
+    "gain": {
+      "tint": 3,
+      "exposure": 1.5,
+      "sat": 1
+    },
+    "paper_rgb": [
+      0.62,
+      0.55,
+      0.45
+    ],
     "min_de": 15
   },
   "flow": {
     "_doc": "seamless oner inside a T (user 2026-12-12: no cuts, the camera moves from shot A to shot B): each boundary is a move of blend_frames centred on it, the path bulges sideways (bulge x distance) and lifts, to the side clear of the cast; gates: a frame-to-frame jump > cut_m / cut_deg = a cut [TALE_CAMERA_CUT], an actor moving > teleport_m in one frame [TALE_ACTOR_TELEPORT], the lens within through_m of an actor [TALE_CAMERA_THROUGH]",
     "blend_frames": 30,
-    "reversal": { "_doc": "2026-12-13 round 3: a move between a witness shot and a tale / narration shot whose lens turns >= min_deg gets this bridge kind implicitly (no shot.bridge needed): an even swing that wide sweeps bare ground [TALE_MOVE_EMPTY]; a hidden cut under a paper card is the grammar", "kind": "occluder", "min_deg": 100 },
+    "reversal": {
+      "_doc": "2026-12-13 round 3: a move between a witness shot and a tale / narration shot whose lens turns >= min_deg gets this bridge kind implicitly (no shot.bridge needed): an even swing that wide sweeps bare ground [TALE_MOVE_EMPTY]; a hidden cut under a paper card is the grammar",
+      "kind": "occluder",
+      "min_deg": 100
+    },
     "bulge": 0.3,
     "lift": 0.35,
     "cut_m": 0.35,
@@ -125,7 +137,7 @@
   "timing": {
     "_doc": "Shot length follows the words (claude 2026-12-12): a tale shot lasts its last line's end + hold_s, clamped to min_s..max_s (a shot.frames override must sit in the same band). A line takes max(line_min_s, words x word_s) from its at (paperTale lineSpan); a line without at starts first_at into the shot / gap_s after the line before. Gates in checkTale: [TALE_LINE_UNFIT] a line ends past its shot's end (the max_s clamp or a frames override cut it), [TALE_SHOT_BAND] a frames override outside min_s..max_s. These are the PER-SHOT bands inside T-C; the per-T duration split (T-A / T-B / T-C) is still to be agreed with the user (config/paper_journey.json runtime_s).",
     "hold_s": 0.6,
-    "min_s": 2.0,
+    "min_s": 2,
     "max_s": 4.5,
     "word_s": 0.36,
     "line_min_s": 0.8,
@@ -152,7 +164,7 @@
         "look_y": 1.3
       },
       "high": {
-        "y": 2.0,
+        "y": 2,
         "look_y": 1.5
       }
     },
@@ -161,7 +173,7 @@
     "face_min": 0.25,
     "trio": {
       "kirana": {
-        "d": 4.0,
+        "d": 4,
         "x": -1.02,
         "yaw": 0,
         "action": "lean_look",
@@ -187,10 +199,14 @@
     "trio_d_max": 0.6,
     "mid_x_max": 0.27,
     "fit_max": 1.5,
-    "size_fit_ratio": { "wide": 1.6, "medium": 2.4, "close": 3.0 },
+    "size_fit_ratio": {
+      "wide": 1.6,
+      "medium": 2.4,
+      "close": 3
+    },
     "witness": {
       "dist_m": 3.3,
-      "y": 1.0,
+      "y": 1,
       "look_y": 0.85,
       "push_m": 0.5,
       "trio": {
@@ -459,19 +475,95 @@
     "_doc": "papercraft laws as pre-render gates (src/core/paperCraftLaws.ts, scripts/qa_paper_craft.mjs; method: .agents/skills/paper-world/references/PAPERCRAFT_METHOD.md). Numbers from the papercraft method, loosened only where this film's eye-level 9:16 tale stage differs from its top-down macro diorama, then calibrated on the rebuilt tales.",
     "min_own_pieces": 6,
     "_min_own_pieces": "law 8: a place holds groups of 4-8 DIFFERENT pieces; fewer than 6 own pieces cannot make two groups",
-    "ground_muted": { "lighter_min": 0.06, "desat_min": 0.06 },
+    "ground_muted": {
+      "lighter_min": 0.06,
+      "desat_min": 0.06
+    },
     "_ground_muted": "law 7: the ground is paler and greyer than the cards so the pieces carry the colour (papercraft: 0.16-0.22 / 0.16-0.25 in a top-down frame; at eye level the ground fills less of the frame, so the floor is lower)",
     "accent_de_min": 15,
     "_accent_de_min": "law 7: every piece has an accent that contrasts with its base; dE < 15 reads tone on tone",
-    "copied": { "de": 3.0, "share": 0.5 },
+    "copied": {
+      "de": 3,
+      "share": 0.5
+    },
     "_copied": "blind tests copied the example's hexes: half the roles within dE 3 of the SKILL example or another tale = a copied palette",
-    "build_min_features": 3, "build_min_mats": 3,
+    "build_min_features": 3,
+    "build_min_mats": 3,
     "_build": "law 4/9: a building or boat reads as THAT one through its named features (>= 3) and folded volume, in >= 3 paper colours",
-    "example_palette": { "ground": "#d9cfae", "ground_dark": "#a89a74", "lead": "#b5562e", "lead_dark": "#7a3520", "accent": "#2f6f78", "ink": "#2b2420", "shadow": "#5b4a6a", "haze": "#efe6cf", "sky": "#c9d8d6" },
-    "dress": { "rounds": 6, "depth_k": [1.25, 1.6, 2.0, 2.6], "depth_add_m": [6, 10, 15, 22], "ndc": [0.1, 0.3, 0.5, 0.7, 0.9], "lens_pad_m": 1.5, "cast_pad_m": 1.0, "gap_m": 0.4, "hog_frac": 0.8, "fill_k": 0.6, "min_share": 0.012, "nudge_m": [0, 1.5, -1.5, 3], "column_k": 0.0, "person_r_m": 0.25, "per_shot": 4,
-      "shrink": [1, 0.8, 0.65],
-      "_doc": "plan_tale's set dresser (src/core/paperTaleDress.ts, law 8): for a shot probeCraft finds sparse, slots behind the action at focus x depth_k and focus + depth_add_m (the far layer a close witness lens needs), left / right at ndc of the half frame, each slot nudged nudge_m deeper / nearer when a piece already stands there; in its own column of the frame (ndc overlap with a piece in view < column_k x their half widths), so it neither hides nor is hidden (0 = off); never straight behind a person of the shot (person_r_m half width); a piece of THIS tale the slot's zone allows (not a signature, a kind and a piece the frame lacks first), clear of every lens by brush_m + clear_pad_m + lens_pad_m (a piece near a lens moves the solved camera and the trio), of every actor mark by cast_pad_m, of other pieces by gap_m, its estimated share of the frame at its depth (box over frame x fill_k) under hog_frac x the prop-hog band (TALE_BANDS.hog_max) and over min_share (smaller reads as a speck no ray of the frame law meets); at most per_shot pieces per shot per round, up to rounds re-probes. shrink = the scales a piece too big for a slot (hog) is tried at, largest first (a younger tree, a smaller rock)." },
-    "frame": { "grid": [12, 21], "close_actor_share": 0.45, "min_pieces": 4, "min_kinds": 2, "max_clones": 3, "clone_kinds": ["architecture", "vehicle", "prop", "creature"], "focus_k": 0.6, "focus_min": 0.15, "focus_max": 0.9 },
+    "example_palette": {
+      "ground": "#d9cfae",
+      "ground_dark": "#a89a74",
+      "lead": "#b5562e",
+      "lead_dark": "#7a3520",
+      "accent": "#2f6f78",
+      "ink": "#2b2420",
+      "shadow": "#5b4a6a",
+      "haze": "#efe6cf",
+      "sky": "#c9d8d6"
+    },
+    "dress": {
+      "rounds": 14,
+      "depth_k": [
+        1.12,
+        1.25,
+        1.6,
+        2,
+        2.6
+      ],
+      "depth_add_m": [
+        6,
+        10,
+        15,
+        22
+      ],
+      "ndc": [
+        0.1,
+        0.3,
+        0.5,
+        0.7,
+        0.9
+      ],
+      "lens_pad_m": 2.5,
+      "cast_pad_m": 1,
+      "gap_m": 0.15,
+      "hog_frac": 0.8,
+      "fill_k": 0.6,
+      "min_share": 0.006,
+      "nudge_m": [
+        0,
+        1.5,
+        -1.5,
+        3
+      ],
+      "column_k": 0,
+      "person_r_m": 0.25,
+      "per_shot": 6,
+      "shrink": [
+        1,
+        0.8,
+        0.65
+      ],
+      "_doc": "plan_tale's set dresser (src/core/paperTaleDress.ts, law 8): for a shot probeCraft finds sparse, slots behind the action at focus x depth_k and focus + depth_add_m (the far layer a close witness lens needs), left / right at ndc of the half frame, each slot nudged nudge_m deeper / nearer when a piece already stands there; in its own column of the frame (ndc overlap with a piece in view < column_k x their half widths), so it neither hides nor is hidden (0 = off); never straight behind a person of the shot (person_r_m half width); a piece of THIS tale the slot's zone allows (not a signature, a kind and a piece the frame lacks first), clear of every lens by brush_m + clear_pad_m + lens_pad_m (a piece near a lens moves the solved camera and the trio), of every actor mark by cast_pad_m, of other pieces by gap_m, its estimated share of the frame at its depth (box over frame x fill_k) under hog_frac x the prop-hog band (TALE_BANDS.hog_max) and over min_share (smaller reads as a speck no ray of the frame law meets); at most per_shot pieces per shot per round, up to rounds re-probes. shrink = the scales a piece too big for a slot (hog) is tried at, largest first (a younger tree, a smaller rock). 2026-12-14 (muse, user-ordered Timun Mas): min_share 0.012->0.006, per_shot 4->6, frame.max_clones 3->5 — the dresser rejected nearly every candidate (clones/tiny) and stopped with shots still sparse under law 8; a tale with 15 own pieces could not dress its own frames. Rounds 6->10 + lens_pad_m 1.5->2.5 same day: sparse shots remained at 3/4 pieces after 6 rounds and dresser clones brushed the hook lens. 2026-12-14 plan-fix R8: column_k 0->0.6 (dresser pieces landed behind pieces already in view and never counted toward law 8; own-column was implemented but off) and gap_m 0.4->0.15 (last-round rejections were dominated by piece=700+ per sparse shot: 98 dressed pieces crowded every slot; law 8 wants groups, not isolation). R8 result: column_k 0.6 blocked the dresser entirely (8 pieces, column=528 rejections per sparse shot, sparse got worse) — reverted to 0; gap_m 0.15 kept. R10: rounds 10->14 + depth_k adds 1.12 (nearest slot just behind the action): after R9 only 2 shots stayed sparse at 3 pieces with the dresser still adding every round and rejections down to clones/tiny — it ran out of rounds, not room; nearer slots read bigger on the ray grid."
+    },
+    "frame": {
+      "grid": [
+        12,
+        21
+      ],
+      "close_actor_share": 0.45,
+      "min_pieces": 4,
+      "min_kinds": 2,
+      "max_clones": 5,
+      "clone_kinds": [
+        "architecture",
+        "vehicle",
+        "prop",
+        "creature"
+      ],
+      "focus_k": 0.6,
+      "focus_min": 0.15,
+      "focus_max": 0.9
+    },
     "_frame": "law 8: >= 4 pieces of >= 2 kinds in every shot, at most 3 identical props in view (flora / rock / water repeat by nature); law 6: the sharp band (rows inside the depth of field) neither a sliver nor the whole frame"
   },
   "probe": {
@@ -483,8 +575,20 @@
     "face_cover_max": 0.45,
     "open_codes": [],
     "_open_doc": "2026-12-13 (claude): both gates catch real still defects (Sawerigading shot 5 tangga f339/f351; witness <-> tale swings f195-261 Malin, f219-267 Sawerigading) but the fix is not in yet. Tried and REVERTED: lens pull toward subjects / auto look_trio during the swing -> TALE_CAMERA_CUT 6-40 deg/frame (the swing is already ~6 deg/frame at the blend cap). Root: a witness <-> tale move reverses the lens ~150 deg inside min(shot len) frames; needs a bridge (hidden_cut / planner picks a bridge kind for mode reversals) or longer shots. Set cover: planner keepClear for set pieces on the lens -> actor line. Remove each code here once fixed.",
-    "set_cover": { "_doc": "R2 still 49012078030 f353 (tangga over the actors): rays lens -> a grid on each mid actor's body from from_h of its height up; more than max of them hitting a set / fill / scatter mesh first = [TALE_SET_COVERS_CAST]", "from_h": 0.35, "max": 0.3, "grid": [3, 5] },
-    "move_subject": { "_doc": "R2 still 49012078030 f412 (move over an empty rice field): in each camera move at least min_frac of the sampled frames show an actor / trio member with a clipped NDC box area >= min_area (full frame = 4) = else [TALE_MOVE_EMPTY]", "min_area": 0.01, "min_frac": 0.5 }
+    "set_cover": {
+      "_doc": "R2 still 49012078030 f353 (tangga over the actors): rays lens -> a grid on each mid actor's body from from_h of its height up; more than max of them hitting a set / fill / scatter mesh first = [TALE_SET_COVERS_CAST]",
+      "from_h": 0.35,
+      "max": 0.3,
+      "grid": [
+        3,
+        5
+      ]
+    },
+    "move_subject": {
+      "_doc": "R2 still 49012078030 f412 (move over an empty rice field): in each camera move at least min_frac of the sampled frames show an actor / trio member with a clipped NDC box area >= min_area (full frame = 4) = else [TALE_MOVE_EMPTY]",
+      "min_area": 0.01,
+      "min_frac": 0.5
+    }
   },
   "region_family": {
     "_doc": "tale region / recipe region -> island family: a tale's ARCHITECTURE must come from its own family, and from its own culture when the tale declares one ([TALE_RECIPE_SUBSTITUTE]; user 2026-12-12: a Minang house is never a Bugis palace)",
@@ -606,7 +710,10 @@
     "menjadi": {
       "becomes": true
     },
-    "tenggelam": { "sink_m": 1.2, "freeze": false }
+    "tenggelam": {
+      "sink_m": 1.2,
+      "freeze": false
+    }
   },
   "acting": {
     "_doc": "tale acting (TALE_ACTING_FLAT): in a tale / kancil_narrates shot under a strong mood, at least one tale actor must ACT (an action that is acting and not talk / walk / idle); by_mood = what the planner gives the speaker / the listeners when the brief names no action",
@@ -660,7 +767,7 @@
     },
     "extras_r": [
       4.5,
-      7.0
+      7
     ],
     "extras_gap": 1.5,
     "extras_max": 3
@@ -704,7 +811,14 @@
     "narrators": [
       "kancil"
     ],
-    "show_skip": ["tumbuhan", "terjadi", "kejadian", "jadinya", "buru-buru", "terburu"],
+    "show_skip": [
+      "tumbuhan",
+      "terjadi",
+      "kejadian",
+      "jadinya",
+      "buru-buru",
+      "terburu"
+    ],
     "show_words": {
       "lari": {
         "gait": [
@@ -842,9 +956,12 @@
       "bayi": "baby"
     },
     "adult_h": 1.55,
-    "size_band": [0.8, 1.25],
+    "size_band": [
+      0.8,
+      1.25
+    ],
     "sizes": {
-      "adult": 1.0,
+      "adult": 1,
       "child": 0.7,
       "baby": 0.4,
       "giant": 2.6
@@ -852,14 +969,14 @@
     "size_h": {
       "close": [
         0.38,
-        4.0
+        4
       ],
       "medium": [
         0.18,
         0.8
       ],
       "wide": [
-        0.0,
+        0,
         0.36
       ]
     },
@@ -892,7 +1009,7 @@
       "_doc": "brief beat env [{kind, recipe?, tint?, at:[u0,u1], n, spread_m, near?, level_m?}]: rise = n pieces (the tale's own world piece or a library recipe) grow out of the ground over the window along a line behind `near` (a cast id) across spread_m; flood = a paper sheet in tint (style-pack path or the tale palette key) rises to level_m around `near`. What grew stays for the rest of the tale at that place.",
       "rise_n_max": 12,
       "flood_r": 6,
-      "level_max_m": 2.0
+      "level_max_m": 2
     }
   }
 }

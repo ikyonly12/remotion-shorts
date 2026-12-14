@@ -8,11 +8,14 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Subtitles, type WordTiming } from "../../core/Subtitles";
 
 export const STUDIO_FRAMES = 300; // 10 dtk @30fps
+// Teks final yang disuarakan (persis 4 baris pertama audio/lines.json): sapa + ajakan follow +
+// penjelasan format channel + masuk dongeng. Slot = durasi suara asli ElevenLabs (1,37/2,07/2,16/1,56 dtk)
+// + jeda ~0,23 dtk antarbaris; baris terakhir selesai 8,16 dtk, sebelum pesawat lepas landas (f252).
 export const STUDIO_LINES = [
-  { who: "kancil", text: "Halo, teman-teman! Kancil di sini.", s: 0.4, e: 2.6 },
-  { who: "bangau", text: "Follow dulu, biar nggak ketinggalan dongengnya.", s: 2.7, e: 5.0 },
-  { who: "kancil", text: "Malam ini kita ke ladang Timun Mas.", s: 5.1, e: 7.3 },
-  { who: "bangau", text: "Benda dapur? Serius?", s: 7.4, e: 8.8 },
+  { who: "kancil", text: "Halo! Kancil di sini.", s: 0.3, e: 1.67 },
+  { who: "bangau", text: "Follow dulu, biar nggak ketinggalan!", s: 1.9, e: 3.97 },
+  { who: "kancil", text: "Satu perjalanan, satu dongeng.", s: 4.2, e: 6.36 },
+  { who: "bangau", text: "Yuk, terbang ke Timun Mas!", s: 6.6, e: 8.16 },
 ] as const;
 
 const studioWords: WordTiming[] = STUDIO_LINES.flatMap((l) => {
@@ -89,8 +92,8 @@ export const StudioIntro: React.FC = () => {
   const planeX = 540 + planeU * planeU * 760;
   const planeY = 1420 - planeU * 980;
   const wipe = interpolate(f, [288, 300], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const talkK = f >= 12 && f < 78 || f >= 153 && f < 219;
-  const talkB = f >= 81 && f < 150 || f >= 222 && f < 264;
+  const talkK = f >= 9 && f < 50 || f >= 126 && f < 191;
+  const talkB = f >= 57 && f < 119 || f >= 198 && f < 245;
   return (
     <AbsoluteFill style={{ backgroundColor: "#241a2e" }}>
       <svg viewBox="0 0 1080 1920" width="1080" height="1920">

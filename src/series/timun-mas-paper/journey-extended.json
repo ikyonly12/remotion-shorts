@@ -1,5 +1,5 @@
 {
- "_doc": "Paper-world JOURNEY Timun Mas EXTENDED (episode ~120dtk): studio intro 10dtk (segmen terpisah di komposisi) -> travel+land 7dtk -> tale extended penuh 103,2dtk (planEpisode). Sheet tertanam di folder episode agar ikut cloud render; salinan kerja koordinator di out/muse/timun-mas/journey-extended.json harus identik.",
+ "_doc": "Paper-world JOURNEY Timun Mas (episode): studio intro 10dtk (segmen terpisah di komposisi) -> travel+land 7dtk -> tale penuh via planEpisode (glimpse masuk tale shot 1 hook raksasa, tale.shots 7:1/8:1). WAIVER RUNTIME: sheet ini sheet EPISODE, bukan film journey mandiri 20-30dtk, jadi PAPER_JOURNEY_RUNTIME (12dtk = travel 7 + glimpse 5) merah struktural dan diterima sebagai waiver tercatat, bukan PASS; total episode studio 10 + travel/land 7 + tale penuh. Residual dikenal engine (bukan sheet): PAPER_FAR_EMPTY/PAPER_DEPTH_LAYERS di reveal Laut Jawa (far field laut terbuka kosong) — urusan style owner, jangan patch engine dari sheet. Baris journey b1-b5 = teks suara persis di audio/lines.json; b6 tanpa baris (subtitle-nya tidak pernah tampil, kata journey >= awal segmen tale dibuang planEpisode). Shot A dipecah mengikuti marks rute skip 1,5 / ta_cut 3,0 / cut 4,5.",
  "fps": 30,
  "world_state": "config/paper_world_state.json",
  "opening": "studio",
@@ -78,8 +78,8 @@
    "lines": [
     {
      "who": "narrator",
-     "text": "Pesawat kertas melintasi Laut Jawa.",
-     "emotion": "neutral_narration"
+     "text": "Terbang ke Jawa!",
+     "emotion": "cheerful_casual"
     }
    ],
    "shots": [
@@ -87,7 +87,7 @@
      "id": "1",
      "t": [
       0,
-      1.8
+      1.5
      ],
      "tier": "A",
      "size": "wide",
@@ -105,23 +105,24 @@
    "lines": [
     {
      "who": "narrator",
-     "text": "Awan gelap menghadang di depan.",
-     "emotion": "tense"
+     "text": "Awan gelap menghadang!",
+     "emotion": "curious"
     }
    ],
    "shots": [
     {
      "id": "2",
      "t": [
-      1.8,
-      3.2
+      1.5,
+      3.0
      ],
      "tier": "A",
      "size": "wide",
      "move": "follow",
      "anchor": "center",
      "place": "map",
-     "subject": "vehicle"
+     "subject": "vehicle",
+     "transition": "cloud_sweep"
     }
    ]
   },
@@ -132,15 +133,15 @@
    "lines": [
     {
      "who": "narrator",
-     "text": "Ladang timun terbuka di bawah.",
-     "emotion": "excited"
+     "text": "Itu ladang timunnya!",
+     "emotion": "curious"
     }
    ],
    "shots": [
     {
      "id": "3",
      "t": [
-      3.2,
+      3.0,
       4.5
      ],
      "tier": "A",
@@ -148,7 +149,8 @@
      "move": "follow",
      "anchor": "center",
      "place": "map",
-     "subject": "vehicle"
+     "subject": "vehicle",
+     "transition": "cloud_sweep"
     }
    ]
   },
@@ -159,8 +161,8 @@
    "lines": [
     {
      "who": "narrator",
-     "text": "Mereka turun di tepi hutan.",
-     "emotion": "calm"
+     "text": "Kita mendarat!",
+     "emotion": "cheerful_casual"
     }
    ],
    "shots": [
@@ -168,7 +170,7 @@
      "id": "5",
      "t": [
       4.5,
-      5.8
+      5.65
      ],
      "tier": "B",
      "angle": "low",
@@ -187,15 +189,15 @@
    "lines": [
     {
      "who": "narrator",
-     "text": "Selamat datang di ladang Timun Mas.",
-     "emotion": "elder_wise"
+     "text": "Dongengnya dimulai!",
+     "emotion": "neutral_narration"
     }
    ],
    "shots": [
     {
      "id": "6",
      "t": [
-      5.8,
+      5.65,
       7.0
      ],
      "tier": "B",
@@ -212,13 +214,7 @@
    "id": "b6",
    "role": "resolve",
    "event": "Buto Ijo menagih janji di ladang, dongeng dimulai",
-   "lines": [
-    {
-     "who": "narrator",
-     "text": "Dongeng pun dimulai.",
-     "emotion": "elder_wise"
-    }
-   ],
+   "lines": [],
    "shots": [
     {
      "id": "7",
@@ -254,7 +250,7 @@
   "fixture": "tale:timun_mas",
   "shots": {
    "7": 1,
-   "8": 2
+   "8": 1
   }
  }
 }

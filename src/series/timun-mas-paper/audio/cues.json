@@ -1,7 +1,7 @@
 {
  "version": 1,
  "fps": 30,
- "frames": 3607,
+ "frames": 2398,
  "cues": [
   {
    "id": "amb_room_tone",
@@ -29,8 +29,8 @@
    "gain_db": -8,
    "pan": 0,
    "room": "open",
-   "why": "peta dibuka",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: peta dibuka"
   },
   {
    "id": "cardboard_tap",
@@ -38,8 +38,8 @@
    "gain_db": -12,
    "pan": 0,
    "room": "open",
-   "why": "Kancil melompat ke peta",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: host melompat ke peta"
   },
   {
    "id": "paper_flap",
@@ -47,8 +47,8 @@
    "gain_db": -14,
    "pan": 0,
    "room": "open",
-   "why": "kepak kecil Bangau",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: kepak kecil host"
   },
   {
    "id": "page_turn",
@@ -56,8 +56,8 @@
    "gain_db": -12,
    "pan": 0,
    "room": "open",
-   "why": "halaman dongeng",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: halaman dongeng"
   },
   {
    "id": "sting_kenong",
@@ -65,8 +65,8 @@
    "gain_db": -10,
    "pan": 0,
    "room": "open",
-   "why": "lonceng follow",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: lonceng follow"
   },
   {
    "id": "paper_rustle",
@@ -74,8 +74,8 @@
    "gain_db": -12,
    "pan": 0,
    "room": "open",
-   "why": "pesawat mulai dilipat",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: pesawat mulai dilipat"
   },
   {
    "id": "paper_fold",
@@ -83,8 +83,8 @@
    "gain_db": -10,
    "pan": 0,
    "room": "open",
-   "why": "lipatan pesawat",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: lipatan pesawat"
   },
   {
    "id": "cardboard_tap",
@@ -92,8 +92,8 @@
    "gain_db": -14,
    "pan": 0,
    "room": "open",
-   "why": "pesawat ditaruh",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: pesawat ditaruh"
   },
   {
    "id": "whoosh_soft",
@@ -101,102 +101,900 @@
    "gain_db": -8,
    "pan": 0,
    "room": "open",
-   "why": "pesawat diangkat",
-   "vary": 0.06
+   "vary": 0.06,
+   "why": "studio: pesawat diangkat"
+  },
+  {
+   "id": "amb_kampung_day",
+   "frame": 300,
+   "end": 354,
+   "gain_db": -5.800000000000001,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
+  },
+  {
+   "id": "mus_gamelan_lancaran",
+   "frame": 300,
+   "end": 354,
+   "gain_db": -11.8,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
+  },
+  {
+   "id": "amb_bamboo_chime",
+   "frame": 300,
+   "end": 354,
+   "gain_db": -11.8,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
   },
   {
    "id": "wind_flight",
    "frame": 300,
-   "end": 516,
-   "gain_db": -1,
+   "end": 510,
+   "gain_db": 0,
+   "gain_keys": [
+    [
+     300,
+     0
+    ],
+    [
+     303,
+     0
+    ],
+    [
+     306,
+     0
+    ],
+    [
+     309,
+     0
+    ],
+    [
+     312,
+     0
+    ],
+    [
+     315,
+     0
+    ],
+    [
+     318,
+     0
+    ],
+    [
+     321,
+     0
+    ],
+    [
+     324,
+     0
+    ],
+    [
+     327,
+     0
+    ],
+    [
+     330,
+     0
+    ],
+    [
+     333,
+     0
+    ],
+    [
+     336,
+     0
+    ],
+    [
+     339,
+     0
+    ],
+    [
+     342,
+     0
+    ],
+    [
+     345,
+     0
+    ],
+    [
+     348,
+     0
+    ],
+    [
+     351,
+     0
+    ],
+    [
+     354,
+     0
+    ],
+    [
+     357,
+     0
+    ],
+    [
+     360,
+     0
+    ],
+    [
+     363,
+     0
+    ],
+    [
+     366,
+     0
+    ],
+    [
+     369,
+     0
+    ],
+    [
+     372,
+     0
+    ],
+    [
+     375,
+     0
+    ],
+    [
+     378,
+     0
+    ],
+    [
+     381,
+     0
+    ],
+    [
+     384,
+     0
+    ],
+    [
+     387,
+     0
+    ],
+    [
+     390,
+     -14
+    ],
+    [
+     393,
+     -14
+    ],
+    [
+     396,
+     -14
+    ],
+    [
+     399,
+     -14
+    ],
+    [
+     402,
+     -14
+    ],
+    [
+     405,
+     -14
+    ],
+    [
+     408,
+     -14
+    ],
+    [
+     411,
+     -14
+    ],
+    [
+     414,
+     -14
+    ],
+    [
+     417,
+     -14
+    ],
+    [
+     420,
+     -14
+    ],
+    [
+     423,
+     -14
+    ],
+    [
+     426,
+     -14
+    ],
+    [
+     429,
+     -14
+    ],
+    [
+     432,
+     -14
+    ],
+    [
+     435,
+     -14
+    ],
+    [
+     438,
+     -14.67
+    ],
+    [
+     441,
+     -15.33
+    ],
+    [
+     444,
+     -16
+    ],
+    [
+     447,
+     -16.67
+    ],
+    [
+     450,
+     -17.33
+    ],
+    [
+     453,
+     -18
+    ],
+    [
+     456,
+     -18.67
+    ],
+    [
+     459,
+     -19.33
+    ],
+    [
+     462,
+     -20
+    ],
+    [
+     465,
+     -20.67
+    ],
+    [
+     468,
+     -21.33
+    ],
+    [
+     471,
+     -22
+    ],
+    [
+     474,
+     -22
+    ],
+    [
+     477,
+     -22
+    ],
+    [
+     480,
+     -22
+    ],
+    [
+     483,
+     -22
+    ],
+    [
+     486,
+     -22
+    ],
+    [
+     489,
+     -22
+    ],
+    [
+     492,
+     -22
+    ],
+    [
+     495,
+     -22
+    ],
+    [
+     498,
+     -22
+    ],
+    [
+     501,
+     -22
+    ],
+    [
+     504,
+     -22
+    ],
+    [
+     507,
+     -22
+    ]
+   ],
    "pan": 0,
    "room": "open",
-   "fade_s": 0.8,
-   "why": "angin terbang pesawat kertas"
-  },
-  {
-   "id": "sea_waves",
-   "frame": 300,
-   "end": 516,
-   "gain_db": -5,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 0.8,
-   "why": "Laut Jawa di bawah"
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 302,
-   "gain_db": -7,
-   "pan": 0,
-   "room": "open",
-   "why": "lepas landas",
-   "vary": 0.06
+   "fade_s": 0.3,
+   "why": "wind follows altitude01"
   },
   {
    "id": "paper_flap",
-   "frame": 330,
+   "frame": 300,
+   "end": 480,
    "gain_db": -12,
+   "gain_keys": [
+    [
+     300,
+     4.9
+    ],
+    [
+     303,
+     4.9
+    ],
+    [
+     306,
+     4.9
+    ],
+    [
+     309,
+     4.9
+    ],
+    [
+     312,
+     4.9
+    ],
+    [
+     315,
+     4.9
+    ],
+    [
+     318,
+     4.9
+    ],
+    [
+     321,
+     4.9
+    ],
+    [
+     324,
+     4.9
+    ],
+    [
+     327,
+     4.9
+    ],
+    [
+     330,
+     4.9
+    ],
+    [
+     333,
+     4.9
+    ],
+    [
+     336,
+     4.9
+    ],
+    [
+     339,
+     4.9
+    ],
+    [
+     342,
+     4.9
+    ],
+    [
+     345,
+     4.9
+    ],
+    [
+     348,
+     4.9
+    ],
+    [
+     351,
+     4.9
+    ],
+    [
+     354,
+     4.9
+    ],
+    [
+     357,
+     4.9
+    ],
+    [
+     360,
+     4.9
+    ],
+    [
+     363,
+     4.9
+    ],
+    [
+     366,
+     4.9
+    ],
+    [
+     369,
+     4.9
+    ],
+    [
+     372,
+     4.9
+    ],
+    [
+     375,
+     4.9
+    ],
+    [
+     378,
+     4.9
+    ],
+    [
+     381,
+     4.9
+    ],
+    [
+     384,
+     4.9
+    ],
+    [
+     387,
+     4.9
+    ],
+    [
+     390,
+     0
+    ],
+    [
+     393,
+     0
+    ],
+    [
+     396,
+     0
+    ],
+    [
+     399,
+     0
+    ],
+    [
+     402,
+     0
+    ],
+    [
+     405,
+     0
+    ],
+    [
+     408,
+     0
+    ],
+    [
+     411,
+     0
+    ],
+    [
+     414,
+     0
+    ],
+    [
+     417,
+     0
+    ],
+    [
+     420,
+     0
+    ],
+    [
+     423,
+     0
+    ],
+    [
+     426,
+     0
+    ],
+    [
+     429,
+     0
+    ],
+    [
+     432,
+     0
+    ],
+    [
+     435,
+     0
+    ],
+    [
+     438,
+     -0.23
+    ],
+    [
+     441,
+     -0.47
+    ],
+    [
+     444,
+     -0.7
+    ],
+    [
+     447,
+     -0.93
+    ],
+    [
+     450,
+     -1.17
+    ],
+    [
+     453,
+     -1.4
+    ],
+    [
+     456,
+     -1.63
+    ],
+    [
+     459,
+     -1.87
+    ],
+    [
+     462,
+     -2.1
+    ],
+    [
+     465,
+     -2.33
+    ],
+    [
+     468,
+     -2.57
+    ],
+    [
+     471,
+     -2.8
+    ],
+    [
+     474,
+     -2.8
+    ],
+    [
+     477,
+     -2.8
+    ]
+   ],
    "pan": 0,
    "room": "open",
-   "why": "sayap pesawat",
-   "vary": 0.06
-  },
-  {
-   "id": "ink_brush",
-   "frame": 366,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "rute digambar",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_fold",
-   "frame": 420,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "ladang kertas berdiri",
-   "vary": 0.06
+   "fade_s": 0.4,
+   "why": "plane wings"
   },
   {
    "id": "whoosh_soft",
-   "frame": 462,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "awan tersapu",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_birds_morning",
-   "frame": 465,
-   "end": 516,
+   "frame": 300,
    "gain_db": -8,
    "pan": 0,
    "room": "open",
-   "fade_s": 0.8,
-   "why": "burung ladang masuk saat turun",
-   "layer": "place"
+   "vary": 0.04,
+   "why": "climb to the reveal"
+  },
+  {
+   "id": "whoosh_soft",
+   "frame": 333,
+   "gain_db": -6,
+   "pan": 0,
+   "room": "open",
+   "why": "through a cloud bank (montage skip)"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 340,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 342,
+   "gain_db": 0,
+   "pan": 0.09519225664847902,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x168"
   },
   {
    "id": "paper_rustle",
-   "frame": 480,
-   "gain_db": -12,
+   "frame": 342,
+   "end": 370,
+   "gain_db": -4,
    "pan": 0,
    "room": "open",
-   "why": "set popup",
-   "vary": 0.06
+   "fade_s": 0.25,
+   "why": "1266 pieces fold up"
   },
   {
-   "id": "sting_gong_ageng",
-   "frame": 496,
+   "id": "paper_rustle",
+   "frame": 343,
+   "gain_db": -11,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "paper clouds cover the skip"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 345,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 348,
+   "gain_db": 0,
+   "pan": 0.07888485413143616,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x203"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 350,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "amb_wind_strong",
+   "frame": 354,
+   "end": 390,
+   "gain_db": -0.3999999999999986,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed bahaya"
+  },
+  {
+   "id": "sfx_kentongan_titir",
+   "frame": 354,
+   "end": 390,
+   "gain_db": -6.399999999999999,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed bahaya"
+  },
+  {
+   "id": "amb_drone_low",
+   "frame": 354,
+   "end": 390,
+   "gain_db": -6.399999999999999,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed bahaya"
+  },
+  {
+   "id": "sting_kendang_roll",
+   "frame": 354,
+   "gain_db": -4,
+   "pan": 0,
+   "room": "open",
+   "why": "enter bahaya"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 354,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 354,
+   "gain_db": 0,
+   "pan": 0.15114788948530097,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x4"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 359,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 362,
+   "gain_db": -3,
+   "pan": 0.39405395787375785,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x1"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 364,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 368,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.50"
+  },
+  {
+   "id": "whoosh_soft",
+   "frame": 378,
+   "gain_db": -5,
+   "pan": 0,
+   "room": "open",
+   "why": "through a cloud bank (T-A -> T-B)"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 387,
+   "gain_db": -6,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.08,
+   "why": "ink run starts"
+  },
+  {
+   "id": "paper_rustle",
+   "frame": 388,
+   "gain_db": -10,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "paper clouds cover tier cut"
+  },
+  {
+   "id": "amb_birds_morning",
+   "frame": 390,
+   "end": 510,
+   "gain_db": -8.2,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed tenang_pagi"
+  },
+  {
+   "id": "amb_rooster_far",
+   "frame": 390,
+   "end": 510,
+   "gain_db": -14.2,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed tenang_pagi"
+  },
+  {
+   "id": "amb_bamboo_chime",
+   "frame": 390,
+   "end": 510,
+   "gain_db": -14.2,
+   "pan": 0,
+   "room": "open",
+   "fade_s": 1.2,
+   "why": "bed tenang_pagi"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 410,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 10.20"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 411,
+   "gain_db": -10,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.1,
+   "why": "ink run continues"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 416,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 9.77"
+  },
+  {
+   "id": "whoosh_soft",
+   "frame": 423,
+   "gain_db": -4,
+   "pan": 0,
+   "room": "open",
+   "why": "into the cloud bank"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 432,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 15.00"
+  },
+  {
+   "id": "paper_rustle",
+   "frame": 433,
    "gain_db": -9,
    "pan": 0,
    "room": "open",
-   "why": "title card Timun Mas",
-   "vary": 0.06
+   "vary": 0.05,
+   "why": "paper clouds cover the cut"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 440,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 13.00"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 444,
+   "gain_db": -3,
+   "pan": -0.5140426482755059,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x1"
+  },
+  {
+   "id": "ink_brush",
+   "frame": 446,
+   "gain_db": -2,
+   "pan": 0,
+   "room": "open",
+   "vary": 0.05,
+   "why": "ink flood r 14.00"
+  },
+  {
+   "id": "paper_fold",
+   "frame": 452,
+   "gain_db": -3,
+   "pan": 0.3558591826639999,
+   "room": "open",
+   "vary": 0.06,
+   "why": "fold up x1"
   },
   {
    "id": "amb_wind_strong",
@@ -231,7 +1029,7 @@
   {
    "id": "amb_birds_morning",
    "frame": 510,
-   "end": 3607,
+   "end": 2398,
    "gain_db": -4.399999999999999,
    "pan": 0,
    "room": "open",
@@ -240,27 +1038,9 @@
    "layer": "place"
   },
   {
-   "id": "impact_boom",
-   "frame": 514,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "langkah Buto menagih",
-   "vary": 0.06
-  },
-  {
-   "id": "dull_thud",
-   "frame": 558,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "langkah kedua Buto",
-   "vary": 0.06
-  },
-  {
    "id": "amb_night_crickets",
    "frame": 645,
-   "end": 771,
+   "end": 780,
    "gain_db": -6.399999999999999,
    "pan": 0,
    "room": "open",
@@ -270,7 +1050,7 @@
   {
    "id": "amb_frogs_night",
    "frame": 645,
-   "end": 771,
+   "end": 780,
    "gain_db": -12.399999999999999,
    "pan": 0,
    "room": "open",
@@ -280,7 +1060,7 @@
   {
    "id": "mus_gamelan_wayang",
    "frame": 645,
-   "end": 771,
+   "end": 780,
    "gain_db": -12.399999999999999,
    "pan": 0,
    "room": "open",
@@ -296,74 +1076,9 @@
    "why": "enter misteri_malam"
   },
   {
-   "id": "paper_rustle",
-   "frame": 651,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "daun beringin flashback",
-   "vary": 0.06
-  },
-  {
-   "id": "sting_angklung",
-   "frame": 717,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "biji emas terlihat",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 771,
-   "end": 886,
-   "gain_db": -0.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sfx_kentongan_titir",
-   "frame": 771,
-   "end": 886,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "amb_drone_low",
-   "frame": 771,
-   "end": 886,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 771,
-   "gain_db": -4,
-   "pan": 0,
-   "room": "open",
-   "why": "enter bahaya"
-  },
-  {
-   "id": "foot_soft",
-   "frame": 777,
-   "gain_db": -14,
-   "pan": 0,
-   "room": "open",
-   "why": "Mbok mundur gemetar",
-   "vary": 0.06
-  },
-  {
    "id": "mus_angklung_shimmer",
-   "frame": 886,
-   "end": 1138,
+   "frame": 780,
+   "end": 915,
    "gain_db": -4,
    "pan": 0,
    "room": "open",
@@ -372,8 +1087,8 @@
   },
   {
    "id": "amb_magic_shimmer",
-   "frame": 886,
-   "end": 1138,
+   "frame": 780,
+   "end": 915,
    "gain_db": -10,
    "pan": 0,
    "room": "open",
@@ -382,8 +1097,8 @@
   },
   {
    "id": "amb_night_crickets",
-   "frame": 886,
-   "end": 1138,
+   "frame": 780,
+   "end": 915,
    "gain_db": -10,
    "pan": 0,
    "room": "open",
@@ -392,52 +1107,16 @@
   },
   {
    "id": "sting_angklung",
-   "frame": 886,
+   "frame": 780,
    "gain_db": -7,
    "pan": 0,
    "room": "open",
    "why": "enter magis"
   },
   {
-   "id": "chime_magic",
-   "frame": 894,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "biji ditanam magis",
-   "vary": 0.06
-  },
-  {
-   "id": "jamu_pour_tea",
-   "frame": 930,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "menyiram biji",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_rustle",
-   "frame": 1019,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "daun timun merekah",
-   "vary": 0.06
-  },
-  {
-   "id": "cardboard_tap",
-   "frame": 1056,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "buah berdenyut",
-   "vary": 0.06
-  },
-  {
    "id": "amb_kampung_day",
-   "frame": 1138,
-   "end": 1379,
+   "frame": 915,
+   "end": 1050,
    "gain_db": -5.800000000000001,
    "pan": 0,
    "room": "open",
@@ -446,8 +1125,8 @@
   },
   {
    "id": "mus_gamelan_lancaran",
-   "frame": 1138,
-   "end": 1379,
+   "frame": 915,
+   "end": 1050,
    "gain_db": -11.8,
    "pan": 0,
    "room": "open",
@@ -456,8 +1135,8 @@
   },
   {
    "id": "amb_bamboo_chime",
-   "frame": 1138,
-   "end": 1379,
+   "frame": 915,
+   "end": 1050,
    "gain_db": -11.8,
    "pan": 0,
    "room": "open",
@@ -465,45 +1144,9 @@
    "why": "bed hangat_kampung"
   },
   {
-   "id": "sting_kenong",
-   "frame": 1144,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "motif ibu: bayi Timun Mas",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_rustle",
-   "frame": 1194,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "kain gendong",
-   "vary": 0.06
-  },
-  {
-   "id": "cardboard_tap",
-   "frame": 1278,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "lesung montage",
-   "vary": 0.06
-  },
-  {
-   "id": "jamu_pour_tea",
-   "frame": 1320,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "air sumur montage",
-   "vary": 0.06
-  },
-  {
    "id": "amb_rain_light",
-   "frame": 1379,
-   "end": 1505,
+   "frame": 1050,
+   "end": 1429,
    "gain_db": -8.8,
    "pan": 0,
    "room": "open",
@@ -512,8 +1155,8 @@
   },
   {
    "id": "mus_suling_duka",
-   "frame": 1379,
-   "end": 1505,
+   "frame": 1050,
+   "end": 1429,
    "gain_db": -14.8,
    "pan": 0,
    "room": "open",
@@ -522,202 +1165,16 @@
   },
   {
    "id": "sting_gong_ageng",
-   "frame": 1379,
+   "frame": 1050,
    "gain_db": -11,
    "pan": 0,
    "room": "open",
    "why": "enter duka"
   },
   {
-   "id": "fire_crackle",
-   "frame": 1386,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "tungku serambi celah ibu",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 1505,
-   "end": 1766,
-   "gain_db": -0.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sfx_kentongan_titir",
-   "frame": 1505,
-   "end": 1766,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "amb_drone_low",
-   "frame": 1505,
-   "end": 1766,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 1505,
-   "gain_db": -4,
-   "pan": 0,
-   "room": "open",
-   "why": "enter bahaya"
-  },
-  {
-   "id": "dull_thud",
-   "frame": 1510,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "tanah bergetar jejak raksasa",
-   "vary": 0.06
-  },
-  {
-   "id": "dull_thud",
-   "frame": 1548,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "langkah raksasa mendekat",
-   "vary": 0.06
-  },
-  {
-   "id": "impact_boom",
-   "frame": 1636,
-   "gain_db": -8,
-   "pan": 0,
-   "room": "open",
-   "why": "Buto tiba",
-   "vary": 0.06
-  },
-  {
-   "id": "door_creak",
-   "frame": 1708,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "pintu rumah Mbok",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_kampung_day",
-   "frame": 1766,
-   "end": 2007,
-   "gain_db": -5.800000000000001,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "mus_gamelan_lancaran",
-   "frame": 1766,
-   "end": 2007,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "amb_bamboo_chime",
-   "frame": 1766,
-   "end": 2007,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "dull_thud",
-   "frame": 1773,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "Buto duduk makan",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_rustle",
-   "frame": 1812,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "daun timun robek dimakan",
-   "vary": 0.06
-  },
-  {
-   "id": "cardboard_tap",
-   "frame": 1899,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "benda buntelan ditaruh",
-   "vary": 0.06
-  },
-  {
-   "id": "sting_kenong",
-   "frame": 1932,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "motif buntelan kenong",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_rain_light",
-   "frame": 2007,
-   "end": 2142,
-   "gain_db": -8.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed duka"
-  },
-  {
-   "id": "mus_suling_duka",
-   "frame": 2007,
-   "end": 2142,
-   "gain_db": -14.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed duka"
-  },
-  {
-   "id": "sting_gong_ageng",
-   "frame": 2007,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "enter duka"
-  },
-  {
-   "id": "paper_rustle",
-   "frame": 2013,
-   "gain_db": -13,
-   "pan": 0,
-   "room": "open",
-   "why": "pelukan buntelan",
-   "vary": 0.06
-  },
-  {
    "id": "mus_gamelan_heroik",
-   "frame": 2142,
-   "end": 2383,
+   "frame": 1429,
+   "end": 2135,
    "gain_db": 1.3999999999999986,
    "pan": 0,
    "room": "open",
@@ -726,8 +1183,8 @@
   },
   {
    "id": "amb_wind_strong",
-   "frame": 2142,
-   "end": 2383,
+   "frame": 1429,
+   "end": 2135,
    "gain_db": -4.600000000000001,
    "pan": 0,
    "room": "open",
@@ -736,7 +1193,7 @@
   },
   {
    "id": "sting_kendang_roll",
-   "frame": 2142,
+   "frame": 1429,
    "gain_db": -2.5,
    "pan": 0,
    "room": "open",
@@ -744,400 +1201,71 @@
   },
   {
    "id": "foot_soft",
-   "frame": 2148,
-   "gain_db": -11,
-   "pan": 0,
+   "frame": 1433,
+   "gain_db": -10,
+   "pan": 0.11354694603432947,
    "room": "open",
-   "why": "langkah lari Timun",
-   "vary": 0.06
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
    "id": "foot_soft",
-   "frame": 2169,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "lari rapat",
-   "vary": 0.06
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 2264,
+   "frame": 1448,
    "gain_db": -10,
-   "pan": 0,
+   "pan": 0.005344955299462136,
    "room": "open",
-   "why": "biji timun dilempar",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_rustle",
-   "frame": 2298,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "ladang tumbuh sekejap",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_kampung_day",
-   "frame": 2383,
-   "end": 2498,
-   "gain_db": -5.800000000000001,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "mus_gamelan_lancaran",
-   "frame": 2383,
-   "end": 2498,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "amb_bamboo_chime",
-   "frame": 2383,
-   "end": 2498,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "dull_thud",
-   "frame": 2390,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "Buto tersangkut sulur",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 2498,
-   "end": 2717,
-   "gain_db": -0.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sfx_kentongan_titir",
-   "frame": 2498,
-   "end": 2717,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "amb_drone_low",
-   "frame": 2498,
-   "end": 2717,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 2498,
-   "gain_db": -4,
-   "pan": 0,
-   "room": "open",
-   "why": "enter bahaya"
-  },
-  {
-   "id": "debris_paper",
-   "frame": 2505,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "jembatan roboh",
-   "vary": 0.06
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 2558,
-   "gain_db": -11,
-   "pan": 0,
-   "room": "open",
-   "why": "tangan Buto menyambar",
-   "vary": 0.06
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 2674,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "jarum dilempar",
-   "vary": 0.06
-  },
-  {
-   "id": "paper_fold",
-   "frame": 2697,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "hutan bambu jarum tumbuh",
-   "vary": 0.06
-  },
-  {
-   "id": "mus_gamelan_heroik",
-   "frame": 2717,
-   "end": 2821,
-   "gain_db": 1.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed heroik"
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 2717,
-   "end": 2821,
-   "gain_db": -4.600000000000001,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed heroik"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 2717,
-   "gain_db": -2.5,
-   "pan": 0,
-   "room": "open",
-   "why": "enter heroik"
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
    "id": "foot_soft",
-   "frame": 2730,
+   "frame": 1463,
    "gain_db": -10,
-   "pan": 0,
+   "pan": -0.018534063315902752,
    "room": "open",
-   "why": "Buto lompat-lompat",
-   "vary": 0.06
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
    "id": "foot_soft",
-   "frame": 2760,
+   "frame": 1478,
    "gain_db": -10,
-   "pan": 0,
+   "pan": -0.05307873659993553,
    "room": "open",
-   "why": "lompat kedua",
-   "vary": 0.06
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
-   "id": "amb_wind_strong",
-   "frame": 2821,
-   "end": 3062,
-   "gain_db": -0.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sfx_kentongan_titir",
-   "frame": 2821,
-   "end": 3062,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "amb_drone_low",
-   "frame": 2821,
-   "end": 3062,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 2821,
-   "gain_db": -4,
-   "pan": 0,
-   "room": "open",
-   "why": "enter bahaya"
-  },
-  {
-   "id": "cardboard_tap",
-   "frame": 2829,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "tongkat bambu diambil",
-   "vary": 0.06
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 2954,
+   "id": "foot_soft",
+   "frame": 1493,
    "gain_db": -10,
-   "pan": 0,
+   "pan": -0.08763557532082113,
    "room": "open",
-   "why": "garam dilempar",
-   "vary": 0.06
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
-   "id": "sea_waves",
-   "frame": 2988,
-   "gain_db": -14,
-   "pan": 0,
+   "id": "foot_soft",
+   "frame": 1508,
+   "gain_db": -10,
+   "pan": -0.1205456749844846,
    "room": "open",
-   "why": "laut asin muncul",
-   "vary": 0.06
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
-   "id": "amb_kampung_day",
-   "frame": 3062,
-   "end": 3177,
-   "gain_db": -5.800000000000001,
-   "pan": 0,
+   "id": "foot_soft",
+   "frame": 1523,
+   "gain_db": -10,
+   "pan": -0.08061059315799217,
    "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
+   "vary": 0.1,
+   "why": "timun walks"
   },
   {
    "id": "mus_gamelan_lancaran",
-   "frame": 3062,
-   "end": 3177,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "amb_bamboo_chime",
-   "frame": 3062,
-   "end": 3177,
-   "gain_db": -11.8,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed hangat_kampung"
-  },
-  {
-   "id": "dull_thud",
-   "frame": 3069,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "Buto tercebur laut garam",
-   "vary": 0.06
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 3177,
-   "end": 3262,
-   "gain_db": -0.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sfx_kentongan_titir",
-   "frame": 3177,
-   "end": 3262,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "amb_drone_low",
-   "frame": 3177,
-   "end": 3262,
-   "gain_db": -6.399999999999999,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed bahaya"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 3177,
-   "gain_db": -4,
-   "pan": 0,
-   "room": "open",
-   "why": "enter bahaya"
-  },
-  {
-   "id": "sting_kenong",
-   "frame": 3183,
-   "gain_db": -12,
-   "pan": 0,
-   "room": "open",
-   "why": "motif ibu: benda terakhir",
-   "vary": 0.06
-  },
-  {
-   "id": "mus_gamelan_heroik",
-   "frame": 3262,
-   "end": 3377,
-   "gain_db": 1.3999999999999986,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed heroik"
-  },
-  {
-   "id": "amb_wind_strong",
-   "frame": 3262,
-   "end": 3377,
-   "gain_db": -4.600000000000001,
-   "pan": 0,
-   "room": "open",
-   "fade_s": 1.2,
-   "why": "bed heroik"
-  },
-  {
-   "id": "sting_kendang_roll",
-   "frame": 3262,
-   "gain_db": -2.5,
-   "pan": 0,
-   "room": "open",
-   "why": "enter heroik"
-  },
-  {
-   "id": "whoosh_soft",
-   "frame": 3268,
-   "gain_db": -9,
-   "pan": 0,
-   "room": "open",
-   "why": "terasi dilempar",
-   "vary": 0.06
-  },
-  {
-   "id": "volcano_rumble",
-   "frame": 3306,
-   "gain_db": -10,
-   "pan": 0,
-   "room": "open",
-   "why": "lumpur panas mendidih",
-   "vary": 0.06
-  },
-  {
-   "id": "mus_gamelan_lancaran",
-   "frame": 3377,
-   "end": 3607,
+   "frame": 2135,
+   "end": 2270,
    "gain_db": -1.6000000000000014,
    "pan": 0,
    "room": "open",
@@ -1146,8 +1274,8 @@
   },
   {
    "id": "amb_crowd_cheer",
-   "frame": 3377,
-   "end": 3607,
+   "frame": 2135,
+   "end": 2270,
    "gain_db": -7.600000000000001,
    "pan": 0,
    "room": "open",
@@ -1156,8 +1284,8 @@
   },
   {
    "id": "mus_angklung_shimmer",
-   "frame": 3377,
-   "end": 3607,
+   "frame": 2135,
+   "end": 2270,
    "gain_db": -7.600000000000001,
    "pan": 0,
    "room": "open",
@@ -1166,47 +1294,69 @@
   },
   {
    "id": "sting_gong_ageng",
-   "frame": 3377,
+   "frame": 2135,
    "gain_db": -5,
    "pan": 0,
    "room": "open",
    "why": "enter kemenangan"
   },
   {
-   "id": "impact_boom",
-   "frame": 3384,
-   "gain_db": -10,
+   "id": "amb_kampung_day",
+   "frame": 2270,
+   "end": 2398,
+   "gain_db": -5.800000000000001,
    "pan": 0,
    "room": "open",
-   "why": "Buto tenggelam",
-   "vary": 0.06
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
   },
   {
-   "id": "sting_kenong",
-   "frame": 3498,
-   "gain_db": -10,
+   "id": "mus_gamelan_lancaran",
+   "frame": 2270,
+   "end": 2398,
+   "gain_db": -11.8,
    "pan": 0,
    "room": "open",
-   "why": "motif ibu: pulang pelukan",
-   "vary": 0.06
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
   },
   {
-   "id": "paper_rustle",
-   "frame": 3552,
-   "gain_db": -13,
+   "id": "amb_bamboo_chime",
+   "frame": 2270,
+   "end": 2398,
+   "gain_db": -11.8,
    "pan": 0,
    "room": "open",
-   "why": "pelukan ibu-anak",
-   "vary": 0.06
+   "fade_s": 1.2,
+   "why": "bed hangat_kampung"
   }
  ],
  "events": {
-  "popups": [],
+  "popups": [
+   342,
+   348,
+   354,
+   362,
+   444,
+   452
+  ],
   "impacts": [],
   "strikes": [],
   "gunungan": [],
   "dissolves": [],
   "moods": [
+   {
+    "frame": 300,
+    "mood": "hangat_kampung"
+   },
+   {
+    "frame": 354,
+    "mood": "bahaya"
+   },
+   {
+    "frame": 390,
+    "mood": "tenang_pagi"
+   },
    {
     "frame": 510,
     "mood": "bahaya"
@@ -1216,80 +1366,630 @@
     "mood": "misteri_malam"
    },
    {
-    "frame": 771,
-    "mood": "bahaya"
-   },
-   {
-    "frame": 886,
+    "frame": 780,
     "mood": "magis"
    },
    {
-    "frame": 1138,
+    "frame": 915,
     "mood": "hangat_kampung"
    },
    {
-    "frame": 1379,
+    "frame": 1050,
     "mood": "duka"
    },
    {
-    "frame": 1505,
-    "mood": "bahaya"
-   },
-   {
-    "frame": 1766,
-    "mood": "hangat_kampung"
-   },
-   {
-    "frame": 2007,
-    "mood": "duka"
-   },
-   {
-    "frame": 2142,
+    "frame": 1429,
     "mood": "heroik"
    },
    {
-    "frame": 2383,
-    "mood": "hangat_kampung"
-   },
-   {
-    "frame": 2498,
-    "mood": "bahaya"
-   },
-   {
-    "frame": 2717,
-    "mood": "heroik"
-   },
-   {
-    "frame": 2821,
-    "mood": "bahaya"
-   },
-   {
-    "frame": 3062,
-    "mood": "hangat_kampung"
-   },
-   {
-    "frame": 3177,
-    "mood": "bahaya"
-   },
-   {
-    "frame": 3262,
-    "mood": "heroik"
-   },
-   {
-    "frame": 3377,
+    "frame": 2135,
     "mood": "kemenangan"
+   },
+   {
+    "frame": 2270,
+    "mood": "hangat_kampung"
    }
-  ]
+  ],
+  "inks": [
+   340,
+   345,
+   350,
+   354,
+   359,
+   364,
+   368,
+   387,
+   410,
+   416,
+   432,
+   440,
+   446
+  ],
+  "cut": [
+   435
+  ],
+  "skips": [
+   345,
+   390
+  ],
+  "reveals": [
+   300
+  ],
+  "wind": [
+   {
+    "frame": 300,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 303,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 306,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 309,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 312,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 315,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 318,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 321,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 324,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 327,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 330,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 333,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 336,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 339,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 342,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 345,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 348,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 351,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 354,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 357,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 360,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 363,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 366,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 369,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 372,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 375,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 378,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 381,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 384,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 387,
+    "alt01": 1,
+    "db": 0
+   },
+   {
+    "frame": 390,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 393,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 396,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 399,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 402,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 405,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 408,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 411,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 414,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 417,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 420,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 423,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 426,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 429,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 432,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 435,
+    "alt01": 0,
+    "db": -14
+   },
+   {
+    "frame": 438,
+    "alt01": 0,
+    "db": -14.67
+   },
+   {
+    "frame": 441,
+    "alt01": 0,
+    "db": -15.33
+   },
+   {
+    "frame": 444,
+    "alt01": 0,
+    "db": -16
+   },
+   {
+    "frame": 447,
+    "alt01": 0,
+    "db": -16.67
+   },
+   {
+    "frame": 450,
+    "alt01": 0,
+    "db": -17.33
+   },
+   {
+    "frame": 453,
+    "alt01": 0,
+    "db": -18
+   },
+   {
+    "frame": 456,
+    "alt01": 0,
+    "db": -18.67
+   },
+   {
+    "frame": 459,
+    "alt01": 0,
+    "db": -19.33
+   },
+   {
+    "frame": 462,
+    "alt01": 0,
+    "db": -20
+   },
+   {
+    "frame": 465,
+    "alt01": 0,
+    "db": -20.67
+   },
+   {
+    "frame": 468,
+    "alt01": 0,
+    "db": -21.33
+   },
+   {
+    "frame": 471,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 474,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 477,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 480,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 483,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 486,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 489,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 492,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 495,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 498,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 501,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 504,
+    "alt01": 0,
+    "db": -22
+   },
+   {
+    "frame": 507,
+    "alt01": 0,
+    "db": -22
+   }
+  ],
+  "world": {
+   "sea": [
+    {
+     "frame": 300,
+     "p": 0
+    },
+    {
+     "frame": 306,
+     "p": 0
+    },
+    {
+     "frame": 312,
+     "p": 0
+    },
+    {
+     "frame": 318,
+     "p": 0
+    },
+    {
+     "frame": 324,
+     "p": 0
+    },
+    {
+     "frame": 330,
+     "p": 0
+    },
+    {
+     "frame": 336,
+     "p": 0
+    },
+    {
+     "frame": 342,
+     "p": 0
+    },
+    {
+     "frame": 348,
+     "p": 0
+    },
+    {
+     "frame": 354,
+     "p": 0
+    },
+    {
+     "frame": 360,
+     "p": 0
+    },
+    {
+     "frame": 366,
+     "p": 0
+    },
+    {
+     "frame": 372,
+     "p": 0
+    },
+    {
+     "frame": 378,
+     "p": 0
+    },
+    {
+     "frame": 384,
+     "p": 0
+    },
+    {
+     "frame": 390,
+     "p": 0
+    },
+    {
+     "frame": 396,
+     "p": 0
+    },
+    {
+     "frame": 402,
+     "p": 0
+    },
+    {
+     "frame": 408,
+     "p": 0
+    },
+    {
+     "frame": 414,
+     "p": 0
+    },
+    {
+     "frame": 420,
+     "p": 0
+    },
+    {
+     "frame": 426,
+     "p": 0
+    },
+    {
+     "frame": 432,
+     "p": 0
+    }
+   ],
+   "volcano": [
+    {
+     "frame": 300,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 306,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 312,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 318,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 324,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 330,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 336,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 342,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 348,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 354,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 360,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 366,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 372,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 378,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 384,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 390,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 396,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 402,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 408,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 414,
+     "p": 0,
+     "id": null
+    },
+    {
+     "frame": 420,
+     "p": 0.022,
+     "id": "merbabu"
+    },
+    {
+     "frame": 426,
+     "p": 0.048,
+     "id": "merbabu"
+    },
+    {
+     "frame": 432,
+     "p": 0.061,
+     "id": "merbabu"
+    }
+   ]
+  }
  },
  "score": {
   "version": 1,
   "fps": 30,
-  "frames": 3607,
+  "frames": 2398,
   "tale": "timun_mas",
   "region": "jawa_tengah",
   "palette": "jawa_tengah",
   "seed": 60710,
-  "mood": "bahaya",
+  "mood": "heroik",
   "contour": "rise",
   "theme": [
    0,
@@ -1312,15 +2012,39 @@
   "intensity": [
    [
     0,
-    0.35
+    0.337
+   ],
+   [
+    299,
+    0.438
    ],
    [
     300,
-    0.5
+    0.367
    ],
    [
-    509,
-    0.55
+    345,
+    0.607
+   ],
+   [
+    372,
+    0.9
+   ],
+   [
+    393,
+    0.057
+   ],
+   [
+    426,
+    0.488
+   ],
+   [
+    444,
+    0.938
+   ],
+   [
+    465,
+    0.637
    ],
    [
     510,
@@ -1335,672 +2059,447 @@
     0.405
    ],
    [
-    770,
+    779,
     0.405
    ],
    [
-    771,
-    0.83
-   ],
-   [
-    885,
-    0.83
-   ],
-   [
-    886,
+    780,
     0.575
    ],
    [
-    1011,
+    914,
     0.575
    ],
    [
-    1012,
-    0.575
-   ],
-   [
-    1137,
-    0.575
-   ],
-   [
-    1138,
+    915,
     0.447
    ],
    [
-    1252,
+    1049,
     0.447
    ],
    [
-    1253,
-    0.447
-   ],
-   [
-    1378,
-    0.447
-   ],
-   [
-    1379,
+    1050,
     0.235
    ],
    [
-    1504,
+    1128,
     0.235
    ],
    [
-    1505,
-    0.83
-   ],
-   [
-    1630,
-    0.83
-   ],
-   [
-    1631,
-    0.83
-   ],
-   [
-    1765,
-    0.83
-   ],
-   [
-    1766,
-    0.447
-   ],
-   [
-    1891,
-    0.447
-   ],
-   [
-    1892,
-    0.447
-   ],
-   [
-    2006,
-    0.447
-   ],
-   [
-    2007,
+    1129,
     0.235
    ],
    [
-    2141,
+    1235,
     0.235
    ],
    [
-    2142,
+    1236,
+    0.235
+   ],
+   [
+    1356,
+    0.235
+   ],
+   [
+    1357,
+    0.235
+   ],
+   [
+    1428,
+    0.235
+   ],
+   [
+    1429,
     0.957
    ],
    [
-    2256,
+    1535,
     0.957
    ],
    [
-    2257,
+    1536,
     0.957
    ],
    [
-    2382,
+    1670,
     0.957
    ],
    [
-    2383,
+    1671,
+    0.957
+   ],
+   [
+    1750,
+    0.957
+   ],
+   [
+    1751,
+    0.957
+   ],
+   [
+    1865,
+    0.957
+   ],
+   [
+    1866,
+    0.957
+   ],
+   [
+    1999,
+    0.957
+   ],
+   [
+    2000,
+    0.957
+   ],
+   [
+    2134,
+    0.957
+   ],
+   [
+    2135,
+    0.745
+   ],
+   [
+    2269,
+    0.745
+   ],
+   [
+    2270,
     0.447
    ],
    [
-    2497,
+    2397,
     0.447
    ],
    [
-    2498,
-    0.83
-   ],
-   [
-    2601,
-    0.83
-   ],
-   [
-    2602,
-    0.83
-   ],
-   [
-    2716,
-    0.83
-   ],
-   [
-    2717,
-    0.957
-   ],
-   [
-    2820,
-    0.957
-   ],
-   [
-    2821,
-    0.83
-   ],
-   [
-    2946,
-    0.83
-   ],
-   [
-    2947,
-    0.83
-   ],
-   [
-    3061,
-    0.83
-   ],
-   [
-    3062,
+    2398,
     0.447
-   ],
-   [
-    3176,
-    0.447
-   ],
-   [
-    3177,
-    0.83
-   ],
-   [
-    3261,
-    0.83
-   ],
-   [
-    3262,
-    0.957
-   ],
-   [
-    3376,
-    0.957
-   ],
-   [
-    3377,
-    0.745
-   ],
-   [
-    3491,
-    0.745
-   ],
-   [
-    3492,
-    0.745
-   ],
-   [
-    3606,
-    0.745
-   ],
-   [
-    3607,
-    0.745
    ]
   ],
   "beats": [
-   0.0,
-   0.75,
-   1.5,
-   2.25,
-   3.0,
-   3.75,
-   4.5,
-   5.25,
-   6.0,
-   6.75,
-   7.5,
-   8.25,
-   9.0,
-   9.75,
-   10.5,
-   11.25,
-   12.0,
-   12.75,
-   13.5,
-   14.25,
-   15.0,
-   15.75,
-   16.5,
-   17,
-   17.75,
-   18.5,
-   19.25,
-   20,
-   20.75,
+   0,
+   0.7188,
+   1.4375,
+   2.1563,
+   2.875,
+   3.5938,
+   4.3125,
+   5.0313,
+   5.75,
+   6.4688,
+   7.1875,
+   7.9063,
+   8.625,
+   9.3438,
+   10.0625,
+   10.7813,
+   11.5,
+   12.25,
+   13,
+   13.75,
+   14.5,
+   15.2,
+   15.9,
+   16.6,
+   17.3,
+   18,
+   18.7,
+   19.4,
+   20.1,
+   20.8,
    21.5,
-   22.2,
-   22.9,
-   23.6,
-   24.3,
-   25,
-   25.7,
-   26.339,
-   26.978,
-   27.617,
-   28.256,
-   28.894,
-   29.533,
-   30.233,
-   30.933,
-   31.633,
-   32.333,
-   33.033,
-   33.733,
-   34.433,
-   35.133,
-   35.833,
-   36.533,
-   37.233,
-   37.933,
-   38.572,
-   39.211,
-   39.85,
-   40.489,
-   41.128,
-   41.767,
-   42.467,
-   43.167,
-   43.867,
-   44.567,
-   45.267,
-   45.967,
-   46.667,
-   47.367,
-   48.067,
-   48.767,
-   49.467,
-   50.167,
-   50.867,
-   51.567,
-   52.267,
-   52.967,
-   53.667,
-   54.367,
-   55.117,
-   55.867,
-   56.617,
-   57.367,
-   58.117,
-   58.867,
-   59.567,
-   60.267,
-   60.967,
-   61.667,
-   62.367,
-   63.067,
-   63.706,
-   64.344,
-   64.983,
-   65.622,
-   66.261,
-   66.9,
-   67.543,
-   68.186,
-   68.829,
-   69.471,
-   70.114,
-   70.757,
-   71.4,
-   72.039,
-   72.678,
-   73.317,
-   73.956,
-   74.594,
-   75.233,
-   75.933,
-   76.633,
-   77.333,
-   78.033,
-   78.733,
-   79.433,
-   80.072,
-   80.711,
-   81.35,
-   81.989,
-   82.628,
-   83.267,
-   83.96,
-   84.653,
-   85.347,
-   86.04,
-   86.733,
-   87.372,
-   88.011,
-   88.65,
-   89.289,
-   89.928,
-   90.567,
-   91.26,
-   91.953,
-   92.647,
-   93.34,
-   94.033,
-   94.733,
-   95.433,
-   96.133,
-   96.833,
-   97.533,
-   98.233,
-   98.872,
-   99.511,
-   100.15,
-   100.789,
-   101.428,
-   102.067,
-   102.706,
-   103.344,
-   103.983,
-   104.622,
-   105.261,
-   105.9,
-   106.608,
-   107.317,
-   108.025,
-   108.733,
-   109.372,
-   110.011,
-   110.65,
-   111.289,
-   111.928,
-   112.567,
-   113.206,
-   113.844,
-   114.483,
-   115.122,
-   115.761,
-   116.4,
-   117.039,
-   117.678,
-   118.317,
-   118.956,
-   119.594
+   22.25,
+   23,
+   23.75,
+   24.5,
+   25.25,
+   26,
+   26.75,
+   27.5,
+   28.25,
+   29,
+   29.75,
+   30.5,
+   31.25,
+   32,
+   32.75,
+   33.5,
+   34.25,
+   35,
+   35.6583,
+   36.3167,
+   36.975,
+   37.6333,
+   38.3467,
+   39.06,
+   39.7733,
+   40.4867,
+   41.2,
+   41.8722,
+   42.5444,
+   43.2167,
+   43.8889,
+   44.5611,
+   45.2333,
+   46.0333,
+   46.8333,
+   47.6333,
+   48.3467,
+   49.06,
+   49.7733,
+   50.4867,
+   51.2,
+   51.95,
+   52.7,
+   53.45,
+   54.2,
+   54.95,
+   55.7,
+   56.3667,
+   57.0333,
+   57.7,
+   58.3667,
+   59.0056,
+   59.6444,
+   60.2833,
+   60.9222,
+   61.5611,
+   62.2,
+   62.8381,
+   63.4762,
+   64.1143,
+   64.7524,
+   65.3905,
+   66.0286,
+   66.6667,
+   67.3095,
+   67.9524,
+   68.5952,
+   69.2381,
+   69.881,
+   70.5238,
+   71.1667,
+   71.8095,
+   72.4524,
+   73.0952,
+   73.7381,
+   74.381,
+   75.0238,
+   75.6667,
+   76.3778,
+   77.0889,
+   77.8,
+   78.5111,
+   79.2222
   ],
   "sections": [
    {
     "a": 0,
-    "b": 17,
-    "beats": 23,
+    "b": 11.5,
+    "beats": 16,
+    "bpm": 83.48
+   },
+   {
+    "a": 11.5,
+    "b": 13,
+    "beats": 2,
     "bpm": 80
    },
    {
-    "a": 17,
-    "b": 21.5,
-    "beats": 6,
+    "a": 13,
+    "b": 14.5,
+    "beats": 2,
     "bpm": 80
+   },
+   {
+    "a": 14.5,
+    "b": 21.5,
+    "beats": 10,
+    "bpm": 85.71
    },
    {
     "a": 21.5,
-    "b": 25.7,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 25.7,
-    "b": 29.533,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 29.533,
-    "b": 33.733,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 33.733,
-    "b": 37.933,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 37.933,
-    "b": 41.767,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 41.767,
-    "b": 45.967,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 45.967,
-    "b": 50.167,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 50.167,
-    "b": 54.367,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 54.367,
-    "b": 58.867,
+    "b": 26,
     "beats": 6,
     "bpm": 80
    },
    {
-    "a": 58.867,
-    "b": 63.067,
+    "a": 26,
+    "b": 30.5,
     "beats": 6,
-    "bpm": 85.71
+    "bpm": 80
    },
    {
-    "a": 63.067,
-    "b": 66.9,
+    "a": 30.5,
+    "b": 35,
+    "beats": 6,
+    "bpm": 80
+   },
+   {
+    "a": 35,
+    "b": 37.633,
+    "beats": 4,
+    "bpm": 91.14
+   },
+   {
+    "a": 37.633,
+    "b": 41.2,
+    "beats": 5,
+    "bpm": 84.11
+   },
+   {
+    "a": 41.2,
+    "b": 45.233,
+    "beats": 6,
+    "bpm": 89.26
+   },
+   {
+    "a": 45.233,
+    "b": 47.633,
+    "beats": 3,
+    "bpm": 75
+   },
+   {
+    "a": 47.633,
+    "b": 51.2,
+    "beats": 5,
+    "bpm": 84.11
+   },
+   {
+    "a": 51.2,
+    "b": 55.7,
+    "beats": 6,
+    "bpm": 80
+   },
+   {
+    "a": 55.7,
+    "b": 58.367,
+    "beats": 4,
+    "bpm": 90
+   },
+   {
+    "a": 58.367,
+    "b": 62.2,
     "beats": 6,
     "bpm": 93.91
    },
    {
-    "a": 66.9,
-    "b": 71.4,
+    "a": 62.2,
+    "b": 66.667,
+    "beats": 7,
+    "bpm": 94.03
+   },
+   {
+    "a": 66.667,
+    "b": 71.167,
     "beats": 7,
     "bpm": 93.33
    },
    {
-    "a": 71.4,
-    "b": 75.233,
+    "a": 71.167,
+    "b": 75.667,
+    "beats": 7,
+    "bpm": 93.33
+   },
+   {
+    "a": 75.667,
+    "b": 79.933,
     "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 75.233,
-    "b": 79.433,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 79.433,
-    "b": 83.267,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 83.267,
-    "b": 86.733,
-    "beats": 5,
-    "bpm": 86.54
-   },
-   {
-    "a": 86.733,
-    "b": 90.567,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 90.567,
-    "b": 94.033,
-    "beats": 5,
-    "bpm": 86.54
-   },
-   {
-    "a": 94.033,
-    "b": 98.233,
-    "beats": 6,
-    "bpm": 85.71
-   },
-   {
-    "a": 98.233,
-    "b": 102.067,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 102.067,
-    "b": 105.9,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 105.9,
-    "b": 108.733,
-    "beats": 4,
-    "bpm": 84.71
-   },
-   {
-    "a": 108.733,
-    "b": 112.567,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 112.567,
-    "b": 116.4,
-    "beats": 6,
-    "bpm": 93.91
-   },
-   {
-    "a": 116.4,
-    "b": 120.233,
-    "beats": 6,
-    "bpm": 93.91
+    "bpm": 84.38
    }
   ],
   "accents": [
+   {
+    "t": 11.5,
+    "frame": 345,
+    "kind": "skip"
+   },
+   {
+    "t": 13,
+    "frame": 390,
+    "kind": "tier_cut"
+   },
+   {
+    "t": 14.5,
+    "frame": 435,
+    "kind": "cut"
+   },
    {
     "t": 21.5,
     "frame": 645,
     "kind": "move"
    },
    {
-    "t": 25.7,
-    "frame": 771,
+    "t": 26,
+    "frame": 780,
     "kind": "move"
    },
    {
-    "t": 29.533,
-    "frame": 886,
+    "t": 30.5,
+    "frame": 915,
     "kind": "move"
    },
    {
-    "t": 33.733,
-    "frame": 1012,
+    "t": 35,
+    "frame": 1050,
     "kind": "move"
    },
    {
-    "t": 37.933,
-    "frame": 1138,
+    "t": 37.6333,
+    "frame": 1129,
     "kind": "move"
    },
    {
-    "t": 41.767,
-    "frame": 1253,
+    "t": 41.2,
+    "frame": 1236,
     "kind": "move"
    },
    {
-    "t": 45.967,
-    "frame": 1379,
+    "t": 45.2333,
+    "frame": 1357,
     "kind": "move"
    },
    {
-    "t": 50.167,
-    "frame": 1505,
+    "t": 47.6333,
+    "frame": 1429,
     "kind": "move"
    },
    {
-    "t": 54.367,
-    "frame": 1631,
+    "t": 51.2,
+    "frame": 1536,
     "kind": "move"
    },
    {
-    "t": 58.867,
-    "frame": 1766,
+    "t": 55.7,
+    "frame": 1671,
     "kind": "move"
    },
    {
-    "t": 63.067,
-    "frame": 1892,
+    "t": 58.3667,
+    "frame": 1751,
     "kind": "move"
    },
    {
-    "t": 66.9,
-    "frame": 2007,
+    "t": 62.2,
+    "frame": 1866,
     "kind": "move"
    },
    {
-    "t": 71.4,
-    "frame": 2142,
+    "t": 66.6667,
+    "frame": 2000,
     "kind": "move"
    },
    {
-    "t": 75.233,
-    "frame": 2257,
+    "t": 71.1667,
+    "frame": 2135,
     "kind": "move"
    },
    {
-    "t": 79.433,
-    "frame": 2383,
-    "kind": "move"
-   },
-   {
-    "t": 83.267,
-    "frame": 2498,
-    "kind": "move"
-   },
-   {
-    "t": 86.733,
-    "frame": 2602,
-    "kind": "move"
-   },
-   {
-    "t": 90.567,
-    "frame": 2717,
-    "kind": "move"
-   },
-   {
-    "t": 94.033,
-    "frame": 2821,
-    "kind": "move"
-   },
-   {
-    "t": 98.233,
-    "frame": 2947,
-    "kind": "move"
-   },
-   {
-    "t": 102.067,
-    "frame": 3062,
-    "kind": "move"
-   },
-   {
-    "t": 105.9,
-    "frame": 3177,
-    "kind": "move"
-   },
-   {
-    "t": 108.733,
-    "frame": 3262,
-    "kind": "move"
-   },
-   {
-    "t": 112.567,
-    "frame": 3377,
-    "kind": "move"
-   },
-   {
-    "t": 116.4,
-    "frame": 3492,
+    "t": 75.6667,
+    "frame": 2270,
     "kind": "move"
    }
   ],
@@ -2011,9 +2510,44 @@
     "why": "studio intro"
    },
    {
+    "frame": 299,
+    "i": 0.45,
+    "why": "studio intro ends"
+   },
+   {
     "frame": 300,
-    "i": 0.5,
-    "why": "terbang"
+    "i": 0.38,
+    "why": "berangkat: tema dongeng tujuan diperkenalkan pelan"
+   },
+   {
+    "frame": 345,
+    "i": 0.62,
+    "why": "naik ke pemandangan laut: orkestra mengembang"
+   },
+   {
+    "frame": 372,
+    "i": 0.8,
+    "why": "menembus awan ke tingkat bawah"
+   },
+   {
+    "frame": 393,
+    "i": 0.12,
+    "why": "hening sebelum tiba (lembah, napas sebelum klimaks)"
+   },
+   {
+    "frame": 426,
+    "i": 0.55,
+    "why": "terbang rendah: denyut tetap jalan"
+   },
+   {
+    "frame": 444,
+    "i": 1,
+    "why": "tiba di dunia dongeng: klimaks, gong"
+   },
+   {
+    "frame": 465,
+    "i": 0.7,
+    "why": "resolusi"
    },
    {
     "frame": 510,
@@ -2031,251 +2565,151 @@
     "why": "shot ladang_tepi_hutan (misteri_malam)"
    },
    {
-    "frame": 770,
+    "frame": 779,
     "i": 0.43,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 771,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 885,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 886,
+    "frame": 780,
     "i": 0.55,
     "why": "shot ladang_tepi_hutan (magis)"
    },
    {
-    "frame": 1011,
+    "frame": 914,
     "i": 0.55,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 1012,
-    "i": 0.55,
-    "why": "shot ladang_tepi_hutan (magis)"
-   },
-   {
-    "frame": 1137,
-    "i": 0.55,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 1138,
+    "frame": 915,
     "i": 0.45999999999999996,
     "why": "shot ladang_tepi_hutan (hangat_kampung)"
    },
    {
-    "frame": 1252,
+    "frame": 1049,
     "i": 0.45999999999999996,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 1253,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan (hangat_kampung)"
-   },
-   {
-    "frame": 1378,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 1379,
+    "frame": 1050,
     "i": 0.31,
     "why": "shot ladang_tepi_hutan (duka)"
    },
    {
-    "frame": 1504,
+    "frame": 1128,
     "i": 0.31,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 1505,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 1630,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 1631,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 1765,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 1766,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan (hangat_kampung)"
-   },
-   {
-    "frame": 1891,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 1892,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan (hangat_kampung)"
-   },
-   {
-    "frame": 2006,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2007,
+    "frame": 1129,
     "i": 0.31,
     "why": "shot ladang_tepi_hutan (duka)"
    },
    {
-    "frame": 2141,
+    "frame": 1235,
     "i": 0.31,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 2142,
+    "frame": 1236,
+    "i": 0.31,
+    "why": "shot ladang_tepi_hutan (duka)"
+   },
+   {
+    "frame": 1356,
+    "i": 0.31,
+    "why": "shot ladang_tepi_hutan ends"
+   },
+   {
+    "frame": 1357,
+    "i": 0.31,
+    "why": "shot ladang_tepi_hutan (duka)"
+   },
+   {
+    "frame": 1428,
+    "i": 0.31,
+    "why": "shot ladang_tepi_hutan ends"
+   },
+   {
+    "frame": 1429,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan (heroik)"
    },
    {
-    "frame": 2256,
+    "frame": 1535,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 2257,
-    "i": 0.82,
-    "why": "shot ladang_tepi_hutan (heroik)"
-   },
-   {
-    "frame": 2382,
-    "i": 0.82,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2383,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan (hangat_kampung)"
-   },
-   {
-    "frame": 2497,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2498,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 2601,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2602,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 2716,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2717,
+    "frame": 1536,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan (heroik)"
    },
    {
-    "frame": 2820,
+    "frame": 1670,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 2821,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 2946,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 2947,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 3061,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 3062,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan (hangat_kampung)"
-   },
-   {
-    "frame": 3176,
-    "i": 0.45999999999999996,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 3177,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan (bahaya)"
-   },
-   {
-    "frame": 3261,
-    "i": 0.73,
-    "why": "shot ladang_tepi_hutan ends"
-   },
-   {
-    "frame": 3262,
+    "frame": 1671,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan (heroik)"
    },
    {
-    "frame": 3376,
+    "frame": 1750,
     "i": 0.82,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 3377,
+    "frame": 1751,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan (heroik)"
+   },
+   {
+    "frame": 1865,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan ends"
+   },
+   {
+    "frame": 1866,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan (heroik)"
+   },
+   {
+    "frame": 1999,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan ends"
+   },
+   {
+    "frame": 2000,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan (heroik)"
+   },
+   {
+    "frame": 2134,
+    "i": 0.82,
+    "why": "shot ladang_tepi_hutan ends"
+   },
+   {
+    "frame": 2135,
     "i": 0.6699999999999999,
     "why": "shot ladang_tepi_hutan (kemenangan)"
    },
    {
-    "frame": 3491,
+    "frame": 2269,
     "i": 0.6699999999999999,
     "why": "shot ladang_tepi_hutan ends"
    },
    {
-    "frame": 3492,
-    "i": 0.6699999999999999,
-    "why": "shot ladang_tepi_hutan (kemenangan)"
+    "frame": 2270,
+    "i": 0.45999999999999996,
+    "why": "shot ladang_tepi_hutan (hangat_kampung)"
    },
    {
-    "frame": 3606,
-    "i": 0.6699999999999999,
+    "frame": 2397,
+    "i": 0.45999999999999996,
     "why": "shot ladang_tepi_hutan ends"
    }
   ]
  },
- "_doc": "Timun Mas extended 120,23 dtk: studio 0-10 + terbang 10-17 (beds+foley manual) + tale cues runTaleCues offset 510f; score gamelan slendro jawa_tengah diperpanjang ke studio/terbang; foley manual sinkron aksi manifest ids."
+ "_doc": "paper episode cues (scripts/paper_episode_cues.mjs): tale timun_mas, studio 0..300f (pola manual, tanpa mood key) + travel 300..510f (runCues sheet journey-extended.json) + tale 510..2398f (runTaleCues offset 510f); score dibangun ulang 0..2398f (buildScoreSheet, identitas score tale); events travel+tale ter-offset."
 }
