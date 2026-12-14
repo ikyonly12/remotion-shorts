@@ -46,7 +46,7 @@
         { "who": "narrator", "text": "Di balik awan, Sumatra menanti.", "emotion": "wonder_awe" },
         { "who": "kirana", "text": "Lihat, itu Sumatra!", "emotion": "excited" }
       ],
-      "shots": [{ "id": "3", "t": [5.2, 10.4], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cloud_sweep" }]
+      "shots": [{ "id": "3", "t": [5.2, 10.4], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cut" }]
     },
     {
       "id": "b4", "role": "arrive",
@@ -54,7 +54,7 @@
       "lines": [{ "who": "narrator", "text": "Mereka turun di pantai Sumatra Barat.", "emotion": "calm" }],
       "shots": [
         { "id": "4", "t": [10.4, 14], "tier": "B", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cloud_sweep" },
-        { "id": "5", "t": [14, 17], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "malin_kundang", "subject": "vehicle", "transition": "cloud_sweep" }
+        { "id": "5", "t": [14, 17], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "malin_kundang", "subject": "vehicle", "transition": "cut" }
       ]
     },
     {

@@ -63,6 +63,11 @@ export type TravelSpec = {
   /** a route longer than the reference pace covers is cut short behind a cloud bank at the top of the cruise
    * (montage, MASTER_PLAN decision 3); false = never skip ([PAPER_TRAVEL_TOO_LONG] instead) */
   skip?: boolean;
+  /** how many cloud banks the flight shows (iky 2026-12-15, ref nicomeetsirrens): "single" (default) = ONE bank, on the
+   * T-A -> T-B tier cut (high map -> low approach; a short route without tiers: map -> set); the montage skip and the
+   * map_low -> landing set cut are plain hard cuts (plan.hardCuts) that the beat sheet must place on a shot boundary. "every_cut" = legacy (a bank on skip, ta_cut and cut:
+   * three banks in ~3 s, [PAPER_CLOUD_SPAM] in the gates). */
+  cloud?: "single" | "every_cut";
   seed?: number;
   /** phase 8: the set stage's shots (from the scene's beat sheet, windows in seconds of the whole travel). Each runs
    * ONE committed move from paperShot.shotCamera around the landing (a "follow" locks the lens to the gliding vehicle);
@@ -142,6 +147,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const taFov = (TRAVEL as { ta_fov?: number }).ta_fov ?? TRAVEL.fov;
   const frameW = (dist: number, fov = TRAVEL.fov) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * TRAVEL.aspect;
   const twoStep = spec.reveal !== "none" && routeLen > TRAVEL.tb_len * 1.5;
+  const single = (spec.cloud ?? "single") === "single";
 
   // ---- Tier A (high giant Nusantara map, oblique ~40 deg, whole coastlines visible) -> cloud wipe -> Tier B (low approach)
   const DT = 1 / 240;
@@ -283,7 +289,12 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   // houses stand (view-cone dressing), so the set layer is drawn in within the first second after the bank clears
   const setInk: InkState = { visited: [], blooms: [{ x: 0, z: 0, r: 15, t0: mapS - 0.1, dur: 1.3 }, { x: 0, z: -10, r: 13, t0: mapS + 0.15, dur: 1.3 }, { x: 0, z: -21, r: 14, t0: mapS + 0.35, dur: 1.4 }] };
   const cutS = landS > 0 ? mapS : null;
-  const cuts = [...(skipS !== null ? [skipS] : []), ...(taCutS !== null ? [taCutS] : []), ...(cutS !== null ? [cutS] : [])].sort((x, y) => x - y);
+  // single cloud (iky 2026-12-15): ONE bank, on the T-A -> T-B tier cut (no tier: the map -> set cut, else the skip).
+  // The montage skip and the map_low -> set cut become plain hard cuts (hardCuts) on the beat sheet's shot boundaries.
+  const allCuts = [...new Set([...(skipS !== null ? [skipS] : []), ...(taCutS !== null ? [taCutS] : []), ...(cutS !== null ? [cutS] : [])])].sort((x, y) => x - y);
+  const cloudAt = taCutS ?? cutS ?? skipS;
+  const cuts = single ? (cloudAt !== null ? [cloudAt] : []) : allCuts;
+  const plainTravelCuts = allCuts.filter((c) => !cuts.includes(c));
   const worldT = (t: number) => stepped(t, TRAVEL.worldFps);
 
   // smoothed heading in TIME inside the active segment (never blends across skipS / taCutS cuts)
@@ -362,7 +373,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     if (last && same(last.shots[last.shots.length - 1].spec, sh.spec)) { last.shots.push(sh); last.t1 = sh.t1; }
     else landGroups.push({ t0: Math.max(mapS, sh.t0), t1: sh.t1, shots: [sh] });
   }
-  const hardCuts = landGroups.slice(1).map((g) => g.t0);
+  const hardCuts = [...new Set([...plainTravelCuts, ...landGroups.slice(1).map((g) => g.t0)])].sort((x, y) => x - y);
   // the vehicle faces along its glide; each shot's view (grammar views) places the lens around that front
   const landYaw = Math.atan2(landing.x - SET_START.x, landing.z - SET_START.z);
   const landFacing = new THREE.Vector3(Math.sin(landYaw), 0, Math.cos(landYaw));

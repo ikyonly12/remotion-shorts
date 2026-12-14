@@ -187,6 +187,9 @@ export function checkBeats(sheet: BeatSheet, fps: number, bands: { roles: string
     const a = ex.dialogue[i], b = ex.dialogue[j];
     if (a.f0 < b.f1 && b.f0 < a.f1) out.push({ code: "PAPER_DIALOGUE_OVERLAP", finding: ["D1"], msg: `${a.who} ("${a.text}") and ${b.who} ("${b.text}") speak at once (f${Math.max(a.f0, b.f0)}-${Math.min(a.f1, b.f1)}) — FIX: one line at a time (drop at, or move one later)` });
   }
+  // one cloud bank per flight (iky 2026-12-15): a wipe on more than one shot boundary is spam, not a transition
+  const wipes = ex.shots.filter((b, i) => i > 0 && b.transition && g.transitions[tiers.aliases?.[b.transition] ?? b.transition]?.kind === "wipe");
+  if (wipes.length > 1) out.push({ code: "PAPER_CLOUD_SPAM", finding: ["G3"], shot: wipes[1].id, msg: `${wipes.length} wipe transitions (shots ${wipes.map((w) => w.id).join(", ")}): the cloud bank appears ONCE, on the T-A -> T-B cut only — FIX: transition "cut" on every other shot boundary (the montage skip and the map -> landing set are hard cuts)` });
   // transitions between consecutive shots (G3, G5)
   for (let i = 1; i < ex.shots.length; i++) {
     const a = ex.shots[i - 1], b = ex.shots[i];
@@ -197,7 +200,9 @@ export function checkBeats(sheet: BeatSheet, fps: number, bands: { roles: string
     if (tierChange) {
       const ok = (tiers.transitions[`${a.tier}>${b.tier}`] ?? []) as string[];
       if (!name || !ok.includes(name)) out.push({ code: "PAPER_TIER_HARD_CUT", finding: ["G5"], shot: b.id, msg: `shots ${a.id} -> ${b.id}: tier ${a.tier} -> ${b.tier} by ${name ?? "a plain cut"}; this tier change takes ${ok.join(" / ") || "(none listed)"} — FIX: transition on shot ${b.id}` });
-    } else if (placeChange && (!def || def.kind === "cut")) {
+    } else if (placeChange && (!def || def.kind === "cut") && !(a.place === "map" && a.tier === "B" && b.tier === "B")) {
+      // (iky 2026-12-15, ref nicomeetsirrens: one cloud only, on the T-A -> T-B cut) the low approach -> landing set inside
+      // T-B is a hard cut on the descending plane (match on action), never a second cloud bank
       out.push({ code: "PAPER_TRANSITION_MISSING", finding: ["G3"], shot: b.id, msg: `shots ${a.id} -> ${b.id}: the place changes (${a.place ?? "?"} -> ${b.place ?? "?"}) on a plain cut — FIX: a sweep (${Object.entries(g.transitions).filter(([, d]) => d.kind === "wipe").map(([k]) => k).join(" / ")}) or travel_sweep on one map` });
     }
     if (def?.kind === "move" && def.same_map && placeChange && !(a.place === "map" || b.place === "map")) out.push({ code: "PAPER_TRANSITION_OFF_MAP", finding: ["G3"], shot: b.id, msg: `shots ${a.id} -> ${b.id}: ${name} is a camera move across one map / table, but ${a.place} -> ${b.place} are separate sets — FIX: a sweep (wipe) or a gate / title card` });
@@ -242,6 +247,8 @@ export function beatsSelfTest(fps = 30, bands = { roles: ["depart", "danger", "c
   v("every shot medium", "PAPER_SHOT_SIZE_FLAT", (s) => { for (const b of s.beats) for (const x of b.shots) x.size = "medium"; });
   v("8 s shots", "PAPER_SHOT_RHYTHM_SLOW", (s) => { for (const b of s.beats) for (const x of b.shots) x.s = 8; });
   v("new place on a plain cut", "PAPER_TRANSITION_MISSING", (s) => { s.beats[3].shots[0].transition = undefined; });
+  v("a second cloud bank", "PAPER_CLOUD_SPAM", (s) => { s.beats[1].shots[1].transition = "cloud_sweep"; s.beats[1].shots[1].place = "laut"; s.beats[2].shots[0].place = "laut"; s.beats[3].shots[0].transition = "cloud_sweep"; });
+  v("map_low -> landing set on a hard cut (T-B)", "(none)", (s) => { for (const b of s.beats) for (const x of b.shots) x.tier = "B"; s.beats[2].shots[0].place = "map"; s.beats[1].shots[1].place = "map"; s.beats[1].shots[0].place = "map"; s.beats[0].shots[0].place = "map"; s.beats[3].shots[0].transition = "cut"; });
   v("unknown transition", "PAPER_TRANSITION_UNKNOWN", (s) => { s.beats[3].shots[0].transition = "spin_wipe"; });
   v("tier C -> B on a cut", "PAPER_TIER_HARD_CUT", (s) => { s.beats[3].shots[0].tier = "B"; s.beats[3].shots[0].transition = "cut"; });
   v("travel_sweep between two sets", "PAPER_TRANSITION_OFF_MAP", (s) => { s.beats[3].shots[0].transition = "travel_sweep"; });

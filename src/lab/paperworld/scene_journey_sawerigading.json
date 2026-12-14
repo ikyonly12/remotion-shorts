@@ -48,7 +48,7 @@
         { "who": "kirana", "text": "Lihat, itu Sulawesi!", "emotion": "excited" }
       ],
       "shots": [
-        { "id": "3", "t": [5.2, 7.8], "tier": "A", "size": "extreme_wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cloud_sweep" },
+        { "id": "3", "t": [5.2, 7.8], "tier": "A", "size": "extreme_wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cut" },
         { "id": "4", "t": [7.8, 10.4], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle" }
       ]
     },
@@ -62,7 +62,7 @@
       "id": "b5",
       "event": "the plane glides in over the waves and lands on the sand of Luwu",
       "lines": [{ "who": "narrator", "text": "Ombak Teluk Bone menyambut mereka.", "emotion": "tender_soft" }],
-      "shots": [{ "id": "6", "t": [14, 17], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "sawerigading", "subject": "vehicle", "transition": "cloud_sweep" }]
+      "shots": [{ "id": "6", "t": [14, 17], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "sawerigading", "subject": "vehicle", "transition": "cut" }]
     },
     {
       "id": "b6",

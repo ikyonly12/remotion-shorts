@@ -122,7 +122,7 @@
      "anchor": "center",
      "place": "map",
      "subject": "vehicle",
-     "transition": "cloud_sweep"
+     "transition": "cut"
     }
    ]
   },
@@ -144,7 +144,7 @@
       3.0,
       4.5
      ],
-     "tier": "A",
+     "tier": "B",
      "size": "wide",
      "move": "follow",
      "anchor": "center",
@@ -179,7 +179,7 @@
      "anchor": "center",
      "place": "timun_mas",
      "subject": "vehicle",
-     "transition": "cloud_sweep"
+     "transition": "cut"
     }
    ]
   },

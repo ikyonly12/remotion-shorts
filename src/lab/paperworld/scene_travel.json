@@ -53,7 +53,7 @@
           "anchor": "center",
           "place": "map",
           "subject": "vehicle",
-          "transition": "cloud_sweep"
+          "transition": "cut"
         }
       ]
     },
@@ -94,7 +94,7 @@
           "move": "follow",
           "place": "malin_kundang",
           "subject": "vehicle",
-          "transition": "cloud_sweep",
+          "transition": "cut",
           "anchor": "center"
         }
       ]
