@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-15 04:49 WIB — paper-world: tale told like nicomeetsirrens (iky's reference)
+
+- HEAD at writing: `72086f3`
+
+Commits 5e9b2cc 6174724 54d6566 04ae689 83d42f5 72086f3: one cloud bank per flight (PAPER_CLOUD_SPAM), trio off story beats (TALE_TRIO_OVER_STORY), hosts open the tale then the lens moves into the story (TALE_OPEN_FRAME), short/few reaction inserts, breathing (TALE_NO_BREATH, hold_s), shot-size variety (TALE_SIZE_MONOTONE), phrase captions 5w/34c with render = gate, Timun Mas re-briefed (production PASS), skill 1.3.0 DIRECTING section 8. Not done: Timun Mas audio mix still in the old beat order (producer rebuilds from the same lines), loop/bookend voice, keyword captions, oner-vs-cut decision for iky. Audit: /mnt/project-files/review_timun_mas/AUDIT_REFERENSI_NICO.md
+
 ## 2026-12-13 23:10 WIB — papercraft round 2: geometry gates inside plan_tale, dresser clone limit, blind test 3/3
 
 This commit. plan_tale now runs the recipe geometry gates on every piece a tale owns (PART_DETACHED, SIZE, BUDGET,
