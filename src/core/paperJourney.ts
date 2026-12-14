@@ -196,6 +196,14 @@ export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY, ws: Ope
   const p = planJourney(j, b);
   // K7 shape: runtime, beat count, the tier path, the seam between travel and tale
   if (p.runtimeS < b.runtime_s[0] || p.runtimeS > b.runtime_s[1]) add("PAPER_JOURNEY_RUNTIME", ["K7"], `the journey runs ${p.runtimeS.toFixed(2)} s, outside ${b.runtime_s[0]}-${b.runtime_s[1]} s — FIX: shot windows (t) that end inside the band`);
+  // the plane ride's two halves (iky 2026-12-15: 10 s high + 10 s low): seconds of the sheet's shots per tier
+  const TS = (b as { tier_s?: Record<string, unknown> }).tier_s;
+  if (TS) for (const tier of ["A", "B"]) {
+    const band = TS[tier] as [number, number] | undefined;
+    if (!Array.isArray(band)) continue;
+    const secs = p.ex.shots.filter((s) => s.tier === tier).reduce((n, s) => n + (s.f1 - s.f0), 0) / p.fps;
+    if (secs < band[0] - 1e-6 || secs > band[1] + 1e-6) add("PAPER_JOURNEY_TIER_TIME", ["K7"], `tier ${tier} runs ${secs.toFixed(2)} s, outside ${band[0]}-${band[1]} s (the plane ride is ~10 s high over the map, ~10 s low to the landing set) — FIX: ${tier === "A" ? "travel.duration_s so the ta_cut mark lands near 10 s (qa_paper_journey --marks)" : "travel.land_s (and the map_low stretch) so tier B adds up to ~10 s"}, then the shot windows`);
+  }
   if (j.beats.length < b.beats[0] || j.beats.length > b.beats[1]) add("PAPER_JOURNEY_BEATS", ["K7"], `${j.beats.length} beats, outside ${b.beats[0]}-${b.beats[1]} — FIX: one beat per story step (depart, danger, climax, arrive, the title card, resolve)`);
   const path: string[] = [];
   for (const s of p.ex.shots) if (s.tier && path[path.length - 1] !== s.tier) path.push(s.tier);
@@ -245,6 +253,7 @@ export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): 
   v("too long", "PAPER_JOURNEY_RUNTIME", (j) => { const last = j.beats[j.beats.length - 1], s = last.shots[last.shots.length - 1]; if (s.t) s.t = [s.t[0], s.t[0] + 20]; });
   v("too few beats", "PAPER_JOURNEY_BEATS", (j) => { j.beats = j.beats.slice(0, 2).concat(j.beats.slice(-1)); });
   v("never enters the tale", "PAPER_JOURNEY_TIERS", (j) => { for (const bt of j.beats) for (const s of bt.shots) if (s.tier === taleTier(b)) s.tier = "B"; });
+  v("a 3 s flight over the map", "PAPER_JOURNEY_TIER_TIME", (j) => { for (const bt of j.beats) for (const x of bt.shots) if (x.tier === "A") x.tier = "B"; const a = j.beats[0].shots[0]; a.tier = "A"; });
   v("travel and tale do not meet", "PAPER_JOURNEY_SEAM", (j) => { j.travel.land_s = (j.travel.land_s ?? 0) - 2; });
   v("tale shot the fixture lacks", "PAPER_JOURNEY_TALE", (j) => { const k = Object.keys(j.tale.shots)[0]; j.tale.shots[k] = 99; });
   v("unknown tale fixture", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "Z"; });

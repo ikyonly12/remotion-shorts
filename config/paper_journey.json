@@ -1,6 +1,7 @@
 {
   "_doc": "Paper-world JOURNEY (MASTER_PLAN phase 9, findings A5 I7 K7): one beat sheet on one timeline that runs the whole short-film path, T-A map flight (Jawa -> sea -> Sumatra) -> T-B landing set -> T-C inside the tale. src/core/paperJourney.ts expands it (travel segment = the TravelLab plan, tale segment = a PaperLab fixture shot entered through the B>C transition of config/paper_tiers.json), turns the narrator and cast lines into subtitle words, and checks it; scripts/qa_paper_journey.mjs is the gate. Every band here is data: a new journey only writes its scene file.",
   "runtime_s": [20, 30],
+  "tier_s": { "_doc": "iky 2026-12-15: the plane ride is 20 s, about 10 s high over the map (tier A, up to the ta_cut cloud bank) and 10 s low (tier B: map_low + the landing set with its title card). Seconds of the sheet's shots per tier (PAPER_JOURNEY_TIER_TIME).", "A": [9, 11], "B": [9, 11] },
   "beats": [6, 8],
   "tier_path": ["A", "B", "C"],
   "tale_fixtures": ["C"],

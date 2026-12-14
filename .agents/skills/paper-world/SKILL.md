@@ -112,7 +112,7 @@ The tale is ONE camera move (iky, 2026-12-15): no hard cuts inside a T (`TALE_CA
 | area | codes | the usual fix |
 |---|---|---|
 | shape | `PAPER_JOURNEY_SCHEMA` | the block it names, a word from the vocabulary |
-| length | `PAPER_JOURNEY_RUNTIME`, `PAPER_JOURNEY_BEATS` | 20-30 s, 6-8 beats (live bands in the vocabulary) |
+| length | `PAPER_JOURNEY_RUNTIME`, `PAPER_JOURNEY_BEATS`, `PAPER_JOURNEY_TIER_TIME` | 20-30 s, 6-8 beats; the plane ride is ~20 s: ~10 s tier A (high, up to `ta_cut`) + ~10 s tier B (map_low + landing set) (iky 2026-12-15) |
 | path | `PAPER_JOURNEY_TIERS`, `PAPER_JOURNEY_SEAM`, `PAPER_JOURNEY_TALE` | tiers A then B then C once; travel shots end at `duration_s + land_s`; tale shots fit their fixture shot |
 | story | `PAPER_NO_ARC`, `PAPER_ARC_ORDER`, `PAPER_TRANSITION_*`, `PAPER_SHOT_*` | roles depart, danger, climax, arrive, resolve in order; a tier change takes a transition allowed for that pair |
 | words | `PAPER_DIALOGUE_OVERFLOW`, `PAPER_SUBTITLE_FLASH/FAST/LONG/TAIL`, `PAPER_NARRATION_THIN` | shorter lines, no lone last word (captions are 5-word / 34-char phrases), a narrator line on most beats, nothing in the last 0.6 s |

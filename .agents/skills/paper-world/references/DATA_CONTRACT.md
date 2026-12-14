@@ -18,6 +18,7 @@ All times are **seconds from the start of the film**. The film has two segments 
 - That is the ONLY cloud bank of the flight (`travel.cloud: "single"`, the default). Every other boundary of the plane ride (the montage skip, map_low -> landing set) is a hard cut; a second wipe in tiers A/B fails `PAPER_CLOUD_SPAM`. `"every_cut"` exists only for old sheets.
 - The travel segment ends at `duration_s + land_s`; the first tale shot starts exactly there.
 - The film ends where the last shot ends. Runtime *(band 20-30 s)*.
+- The plane ride is about 20 s (iky 2026-12-15): tier A about 10 s (choose `duration_s` so `--marks` puts `ta_cut` near 10; tier B map_low is `tb_s` 3.6 s of it) and tier B about 10 s (map_low + `land_s`). Example: `duration_s` 13.6, `land_s` 6.4 (`PAPER_JOURNEY_TIER_TIME`).
 
 ## Top level
 
