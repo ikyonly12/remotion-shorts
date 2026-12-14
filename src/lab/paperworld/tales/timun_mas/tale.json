@@ -349,57 +349,57 @@
     {
       "recipe": "tm_batu_kali",
       "pos": [
-        2.08,
+        0.96,
         0,
-        22.13
+        20.8
       ],
       "yaw": 5.72,
       "seed": 950,
       "scale": 1.26
     },
     {
-      "recipe": "tm_ladang_timun",
+      "recipe": "tm_bambu_jarum",
       "pos": [
-        2.01,
+        1.2,
         0,
-        24.17
+        22.28
       ],
       "yaw": 1.04,
       "seed": 951,
-      "scale": 0.92
+      "scale": 0.744
     },
     {
-      "recipe": "tm_laut_garam",
+      "recipe": "tm_batu_kali",
       "pos": [
-        2.58,
+        2.55,
         0,
-        27.12
+        20.52
       ],
       "yaw": 2.6,
       "seed": 952,
-      "scale": 1.25
+      "scale": 1.26
     },
     {
-      "recipe": "tm_batu_kali",
+      "recipe": "tm_bambu_jarum",
       "pos": [
-        0.03,
+        2.96,
         0,
-        24.52
+        21.97
       ],
       "yaw": 4.16,
       "seed": 953,
-      "scale": 1.26
+      "scale": 0.744
     },
     {
-      "recipe": "tm_batu_kali",
+      "recipe": "tm_pisang",
       "pos": [
-        0.15,
+        -0.64,
         0,
-        26.02
+        21.08
       ],
       "yaw": 5.72,
       "seed": 954,
-      "scale": 1.26
+      "scale": 0.65
     }
   ],
   "cast": {
@@ -450,7 +450,8 @@
       "frame": {
         "size": "close",
         "angle": "low",
-        "side_deg": -16,
+        "side_deg": 28,
+        "push_m": 2.5,
         "locked": true
       },
       "cast": [
@@ -1370,8 +1371,8 @@
           "mbok",
           "timun"
         ],
-        "side_deg": -14,
-        "flip": true,
+        "side_deg": 2,
+        "push_m": 3,
         "locked": true
       },
       "cast": [

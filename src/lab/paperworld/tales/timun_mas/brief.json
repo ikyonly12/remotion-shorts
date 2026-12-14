@@ -2078,7 +2078,8 @@
       "frame": {
         "size": "close",
         "angle": "low",
-        "side_deg": -16
+        "side_deg": 28,
+        "push_m": 2.5
       },
       "place": "ladang_tepi_hutan",
       "trio": false
@@ -2724,8 +2725,8 @@
           "mbok",
           "timun"
         ],
-        "side_deg": -14,
-        "flip": true
+        "side_deg": 2,
+        "push_m": 3
       },
       "place": "ladang_tepi_hutan"
     }
