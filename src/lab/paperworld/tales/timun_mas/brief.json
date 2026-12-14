@@ -91,7 +91,7 @@
     {
       "recipe": "tm_pisang",
       "zone": "ladang",
-      "x": -3.0
+      "x": -5.5
     },
     {
       "recipe": "tm_pagar_bambu",
@@ -151,7 +151,7 @@
     {
       "recipe": "tm_pisang",
       "zone": "tepi_kali",
-      "x": 2.6
+      "x": 6.0
     },
     {
       "recipe": "tm_batu_kali",
@@ -161,12 +161,12 @@
     {
       "recipe": "tm_bambu_jarum",
       "zone": "ladang",
-      "x": -2.6
+      "x": 5.2
     },
     {
       "recipe": "tm_pisang",
       "zone": "tepi_kali",
-      "x": -1.7
+      "x": -5.0
     }
   ],
   "world": {
@@ -2052,12 +2052,10 @@
       "mood": "bahaya",
       "why": "the question in the first second: a giant comes for a girl",
       "cast": [
-        "raksasa",
-        "mbok"
+        "raksasa"
       ],
       "actions": {
-        "raksasa": "point",
-        "mbok": "kneel_plead"
+        "raksasa": "point"
       },
       "lines": [
         {
@@ -2080,9 +2078,6 @@
       "frame": {
         "size": "close",
         "angle": "low",
-        "subject": [
-          "raksasa"
-        ],
         "side_deg": -16
       },
       "place": "ladang_tepi_hutan",
@@ -2432,10 +2427,10 @@
             0.2,
             0.7
           ],
-          "n": 6,
+          "n": 5,
           "near": "raksasa",
           "spread_m": 5,
-          "scale": 0.8
+          "scale": 0.7
         }
       ],
       "place": "ladang_tepi_hutan"
@@ -2482,10 +2477,10 @@
             0.2,
             0.7
           ],
-          "n": 5,
+          "n": 4,
           "near": "raksasa",
-          "spread_m": 4.5,
-          "scale": 0.8
+          "spread_m": 5.5,
+          "scale": 0.7
         }
       ],
       "place": "ladang_tepi_hutan"
@@ -2577,7 +2572,7 @@
             0.2,
             0.75
           ],
-          "level_m": 0.5
+          "level_m": 0.35
         }
       ],
       "place": "ladang_tepi_hutan"
@@ -2633,7 +2628,7 @@
             0.15,
             0.6
           ],
-          "level_m": 0.5
+          "level_m": 0.35
         }
       ],
       "transform": {
@@ -2729,7 +2724,7 @@
           "mbok",
           "timun"
         ],
-        "side_deg": -34,
+        "side_deg": -14,
         "flip": true
       },
       "place": "ladang_tepi_hutan"
