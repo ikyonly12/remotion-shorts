@@ -50,6 +50,9 @@ export type TaleShotIn = {
   frame?: TaleFrameIntent;
   /** hand shot length in frames (override, must sit in timing min_s..max_s); absent = from the words */
   frames?: number;
+  /** extra silence held after the last line, s (a breath, a look, the move into the next beat): adds to timing.hold_s and
+   * to the max_s clamp (plan_tale fills it from config direction.breath; reference nicomeetsirrens breathes every ~6 s) */
+  hold_s?: number;
   /** how the oner gets INTO this shot when the place changes or time skips (config bridges: kind fit for the story situation) */
   bridge?: { kind: string; situation: string };
   cast: TaleCastCue[];
@@ -119,7 +122,8 @@ export type TaleTimeline = { starts: number[]; lens: number[]; total: number };
 export function taleShotFrames(t: TaleDoc, s: TaleShotIn): number {
   if (typeof s.frames === "number") return Math.round(s.frames);
   const T = TALE_WORLD.timing, end = Math.max(0, ...resolveTaleLines(s).map((l) => lineSpan(l)[1]));
-  return Math.round(Math.min(T.max_s, Math.max(T.min_s, end + T.hold_s)) * t.fps);
+  const H = Math.max(0, s.hold_s ?? 0);
+  return Math.round(Math.min(T.max_s + H, Math.max(T.min_s, end + T.hold_s + H)) * t.fps);
 }
 const resolveTaleLines = (s: TaleShotIn) => (s.lines ?? []).some((l) => typeof l.at !== "number") ? timeLinesOf(s.lines) : s.lines ?? [];
 export function taleTimeline(t: TaleDoc): TaleTimeline {
@@ -277,9 +281,11 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const ys = t.shots.map((s) => s.camera.from.pos[1]);
     if (!ys.some((y) => y < TALE_FRAMING.low_y || y > TALE_FRAMING.high_y)) add("TALE_FRAMING_MONOTONE", `every lens stands ${Math.min(...ys).toFixed(1)}-${Math.max(...ys).toFixed(1)} m high: all eye level — FIX: one low angle (< ${TALE_FRAMING.low_y} m, power: the proud / cursed) or high angle (> ${TALE_FRAMING.high_y} m, the opening / the small and pleading)`);
     const dist = (s: TaleShot) => { const m = s.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...s.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
-    // a witness opener (the hosts talk first) hands the establishing job to the first tale / narration shot
+    // a witness opener (the hosts talk first, reference nicomeetsirrens) IS the establishing shot: its lens stands beyond
+    // the first story lens and looks across the hosts into the whole stage (paperTaleSolve openAt), so only a tale that
+    // opens on the story itself has to open widest
     const fi = t.shots.findIndex((s) => s.mode !== "witness"), first = t.shots[Math.max(0, fi)], rest = t.shots.slice(fi + 1).filter((s) => s.mode !== "witness").map(dist);
-    if (fi >= 0 && rest.length && dist(first) < Math.max(...rest) * TALE_FRAMING.open_wide) add("TALE_FRAMING_MONOTONE", `the opening shot ${first.id} is not the widest (${dist(first).toFixed(1)} m to the action vs ${Math.max(...rest).toFixed(1)} m later): the place is never established — FIX: open wide / high on the whole set, then cut in`);
+    if (fi === 0 && rest.length && dist(first) < Math.max(...rest) * TALE_FRAMING.open_wide) add("TALE_FRAMING_MONOTONE", `the opening shot ${first.id} is not the widest (${dist(first).toFixed(1)} m to the action vs ${Math.max(...rest).toFixed(1)} m later): the place is never established — FIX: open wide / high on the whole set, then cut in`);
     const side = (s: TaleShot) => { const { p, d } = camOf(s), right = new THREE.Vector3(-d.z, 0, d.x).normalize(), k = s.cast.find((c) => c.who === TALE_HOST_TRIO[0]); return k ? Math.sign(new THREE.Vector3(...k.pos).sub(p).dot(right)) : 0; };
     // only shots that show the trio over the story have a side to flip (default: none since 2026-12-15)
     const withTrio = t.shots.filter((s) => s.mode !== "witness" && s.cast.some((c) => c.who === TALE_HOST_TRIO[0]));

@@ -110,10 +110,10 @@ export function briefOf(t: TaleDoc): TaleBrief {
     cast: t.cast,
     // the signatures, and the fire a smoky mood's air comes from (TALE_AIR_MISFIT)
     set: t.set.filter((s) => s.sig || (registerTaleWorld(t), (RECIPES.recipes[s.recipe]?.tags ?? []).includes("fire"))).map((s) => ({ recipe: s.recipe, ...(s.sig ? { sig: s.sig } : {}), ...(s.myth ? { myth: s.myth } : {}) })),
-    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])),
+    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text, ...(typeof l.dur === "number" ? { dur: l.dur } : {}) })), ...(typeof s.hold_s === "number" ? { hold_s: s.hold_s } : {}), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])),
       // who walks / runs in the beat (heading, metres, gait) — the words "lari" / "pergi" need it shown (TALE_WORDS_UNSHOWN)
       ...(s.cast.some((c) => !host.has(c.who) && c.walk_m) ? { moves: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.walk_m).map((c) => [c.who, { yaw_deg: Math.round((c.yaw ?? 0) * 180 / Math.PI), m: c.walk_m, ...(c.gait ? { gait: c.gait } : {}) }])) } : {}),
-      ...(s.fn ? { fn: s.fn } : {}), ...(typeof s.feel === "number" ? { feel: s.feel } : {}), ...(s.why ? { why: s.why } : {}), ...(s.trio === true ? { trio: true } : {}),
+      ...(s.fn ? { fn: s.fn } : {}), ...(typeof s.feel === "number" ? { feel: s.feel } : {}), ...(s.why ? { why: s.why } : {}), ...(s.trio === true ? { trio: true } : s.trio === false ? { trio: false } : {}),
       ...(s.env?.length ? { env: s.env } : {}), ...(s.said_not_shown ? { said_not_shown: s.said_not_shown } : {}) })),
   };
 }
@@ -207,6 +207,8 @@ export function runTaleVariety(selfTest = false) {
         t.direction = { logline: "a son who forgets his mother", theme: "a child owes the mother", question: "will he own her?", pov: "malin", setups: [{ what: "batu", setup: 5, payoff: 6 }] };
         t.shots.forEach((x, i) => { x.fn = fn[i]; x.feel = feel[i]; });
         t.shots[4].said_not_shown = { jadi: "the curse is spoken; the stone comes in the next beat" };
+        // T-C opens on the hosts talking (reference nicomeetsirrens, TALE_OPEN_FRAME): the witness beat's two lines open the tale
+        t.shots[0] = { ...clone(t.shots[3]), id: t.shots[0].id, name: "hosts_open", fn: "hook", feel: 0.4 };
         return t;
       };
       const run = (name: string, want: string, mut: (t: TaleDoc) => void, production = false) => { const t = D(); mut(t); return { name, want, got: [...new Set(checkDirection(t, { production }).map((i) => i.code))] }; };
@@ -230,18 +232,25 @@ export function runTaleVariety(selfTest = false) {
         run("the pov leaves the end", "TALE_POV", (t) => { t.shots[5].cast = t.shots[5].cast.filter((c) => c.who !== "malin"); }),
         run("the climax only told", "TALE_CLIMAX_TOLD", (t) => { t.shots[4].mode = "kancil_narrates"; t.shots[4].lines = [{ who: "kancil", text: "Mande berdoa.", at: 0.1 }]; }),
         run("a setup never paid", "TALE_SETUP_PAYOFF", (t) => { t.shots[5].cast.forEach((c) => { delete c.transform; c.action = "idle"; }); }),
-        run("the narrator says aku", "TALE_SPEAKER_PERSON", (t) => { t.shots[0].lines[0].text = "Aku melihat Malin pulang."; }),
-        run("the narrator says kakiku", "TALE_SPEAKER_PERSON", (t) => { t.shots[0].lines[0].text = "Aduh, kakiku!"; }),
-        run("the narrator quotes a character", "", (t) => { t.shots[0].lines[0].text = "Malin berkata, \"Aku pulang.\""; }),
-        run("kuku is not my", "", (t) => { t.shots[0].lines[0].text = "Kuku Malin kotor."; }),
+        run("the narrator says aku", "TALE_SPEAKER_PERSON", (t) => { t.shots[5].lines[0].text = "Aku melihat Malin pulang."; }),
+        run("the narrator says kakiku", "TALE_SPEAKER_PERSON", (t) => { t.shots[5].lines[0].text = "Aduh, kakiku!"; }),
+        run("the narrator quotes a character", "", (t) => { t.shots[5].lines[0].text = "Malin berkata, \"Aku pulang.\""; }),
+        run("kuku is not my", "", (t) => { t.shots[5].lines[0].text = "Kuku Malin kotor."; }),
         run("a run said, not shown", "TALE_WORDS_UNSHOWN", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; }),
         run("a run said and shown", "", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; Object.assign(midOf(t, 2, "malin"), { walk: [0.12, 0.88], walk_m: 3, gait: "run" }); }),
         run("a word meant otherwise", "", (t) => { t.shots[2].lines[0].text = "Malin lari dari ibunya!"; t.shots[2].said_not_shown = { lari: "he runs from the truth, not on his feet" }; }),
         run("a sinking said, not shown", "TALE_WORDS_UNSHOWN", (t) => { t.shots[5].lines[0].text = "Kapal Malin tenggelam."; }),
         run("a giant the size of a man", "TALE_SIZE_WORDS", (t) => { t.cast.malin.sub = "raksasa durhaka"; }),
         run("a giant sized as one", "", (t) => { t.cast.malin.sub = "raksasa durhaka"; t.cast.malin.size = "giant"; }),
-        run("a late hook", "TALE_HOOK_LATE", (t) => { t.shots[0].lines[0].at = 2.5; }),
+        run("a late hook", "TALE_HOOK_LATE", (t) => { t.shots[0].lines.forEach((l) => { l.at = (l.at ?? 0) + 2.5; }); t.shots[0].frames = Math.round(4.5 * t.fps); }),
         run("no breath after the climax", "TALE_CLIMAX_NO_PAUSE", (t) => { t.shots[4].frames = Math.round(2.4 * t.fps); t.shots[5].lines[0].at = 0; }),
+        // reference style (nicomeetsirrens): hosts open, short and few inserts, breathing, varied sizes
+        run("the tale opens on the story", "TALE_OPEN_FRAME", (t) => { t.shots[0] = { ...t.shots[0], mode: "kancil_narrates", lines: [{ who: "kancil", text: "Malin pulang ke kampung.", at: 0.1 }] }; }),
+        run("one host opens alone", "TALE_OPEN_FRAME", (t) => { t.shots[0].lines = t.shots[0].lines.slice(0, 1); }),
+        run("a long reaction stops the story", "TALE_WITNESS_LONG", (t) => { t.shots[3].frames = Math.round(4.4 * t.fps); }),
+        run("the hosts keep cutting in", "TALE_WITNESS_MANY", (t) => { const w = (id: string) => ({ ...clone(t.shots[3]), id, fn: "setup", feel: 0.4 }); t.shots.splice(5, 0, w("react_b")); t.shots.splice(2, 0, w("react_a")); }),
+        run("the voice never stops", "TALE_NO_BREATH", (t) => { t.shots.forEach((x) => { x.frames = Math.round(4.5 * t.fps); x.lines = [{ ...x.lines[0], at: 0.05, dur: 4.4 }]; }); }),
+        run("one size all through", "TALE_SIZE_MONOTONE", (t) => { t.shots.forEach((x) => { if (x.mode !== "witness") x.frame = { ...(x.frame ?? {}), size: "medium" } as typeof x.frame; }); }),
         run("voice lengths missing (production)", "TALE_VOICE_UNTIMED", () => undefined, true),
         run("voice lengths given (production)", "", (t) => { t.shots.forEach((x) => x.lines.forEach((l) => { l.dur = 1.2; })); }, true),
         { name: "a planned chase runs behind", want: "", got: chase.ok ? [] : ["CHASE_NOT_STAGED"] },

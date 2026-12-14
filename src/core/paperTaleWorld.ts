@@ -87,6 +87,13 @@ export type TaleDirectionConfig = {
   ui_safe: { top: number; bottom: number; left: number; right: number }; modes_required: string[];
   moves: { walk_window: [number, number]; gap_m: number; dirs: Record<string, number> };
   env: { rise_n_max: number; flood_r: number; level_max_m: number };
+  /** reference style (nicomeetsirrens, claude 2026-12-14): the hosts open T-C talking, witness inserts stay short and few */
+  open?: { host_speakers_min: number; max_s: number };
+  witness_insert?: { max_s: number; max_n: number };
+  /** voice breathing: a pause >= long_s at least every run_max_s; plan_tale holds by_fn[fn] s after a beat (open_move_s after a witness opener) */
+  breath?: { long_s: number; run_max_s: number; by_fn: Record<string, number>; open_move_s: number };
+  /** shot-size variety among the story shots: >= distinct_min sizes, never more than run_max alike in a row */
+  shot_sizes?: { distinct_min: number; run_max: number };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */

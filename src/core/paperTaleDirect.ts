@@ -16,6 +16,12 @@
 //   TALE_HOOK_LATE           the first word comes after hook_s
 //   TALE_CLIMAX_NO_PAUSE     no silence after the climax's last word
 //   TALE_VOICE_UNTIMED       (production) a line without its real spoken length (dur): subtitles would follow a guess
+// Reference style (nicomeetsirrens, iky 2026-12-14; config direction open / witness_insert / breath / shot_sizes):
+//   TALE_OPEN_FRAME          T-C does not open on the hosts talking (>= 2 host speakers in a leading witness run), or the run is too long
+//   TALE_WITNESS_LONG        a later witness insert runs longer than witness_insert.max_s (the story stops for the hosts)
+//   TALE_WITNESS_MANY        more than witness_insert.max_n later witness inserts
+//   TALE_NO_BREATH           the voice runs on for more than breath.run_max_s with no silence >= breath.long_s
+//   TALE_SIZE_MONOTONE       the story shots use too few sizes or too many alike in a row (one medium after another)
 // The probe adds TALE_SIZE_LABEL (frame.size vs the subject's height on screen) and TALE_UI_SAFE (cards out of the UI).
 import { lineSpan, taleTimeline, TALE_HOST_TRIO, type TaleDoc, type TaleIssue, type TaleShot } from "./paperTale";
 import { resolveTale } from "./paperTaleSolve";
@@ -25,7 +31,8 @@ import { TALE_WORLD } from "./paperTaleWorld";
 export const DIRECTION_CODES = new Set([
   "TALE_DIRECTION_MISSING", "TALE_BEAT_FN_UNKNOWN", "TALE_STRUCTURE", "TALE_EMOTION_CURVE", "TALE_POV", "TALE_CLIMAX_TOLD",
   "TALE_SETUP_PAYOFF", "TALE_SPEAKER_PERSON", "TALE_WORDS_UNSHOWN", "TALE_SIZE_WORDS", "TALE_HOOK_LATE", "TALE_CLIMAX_NO_PAUSE",
-  "TALE_VOICE_UNTIMED", "TALE_SIZE_LABEL", "TALE_UI_SAFE",
+  "TALE_VOICE_UNTIMED", "TALE_SIZE_LABEL", "TALE_UI_SAFE", "TALE_OPEN_FRAME", "TALE_WITNESS_LONG", "TALE_WITNESS_MANY",
+  "TALE_NO_BREATH", "TALE_SIZE_MONOTONE",
 ]);
 
 /** words of a text, lower case, quotes removed when asked (a narrator may quote a character) */
@@ -134,6 +141,37 @@ export function checkDirection(tIn: TaleDoc, opts: { production?: boolean } = {}
   // the hook: the first word comes quickly
   const first = shots[0]?.lines?.length ? Math.min(...shots[0].lines.map((l) => l.at ?? 0)) : Infinity;
   if (shots.length && first > D.hook_s) add("TALE_HOOK_LATE", `the first word comes at ${Number.isFinite(first) ? first.toFixed(2) + " s" : "never in the first beat"} (> ${D.hook_s} s) — FIX: the hook line at the start of the first beat`);
+  // ---- reference style (nicomeetsirrens): the hosts open, short inserts, breathing, varied sizes ----
+  const TLs = taleTimeline(t), secOf = (i: number) => TLs.lens[i] / t.fps, hosts = new Set<string>(TALE_HOST_TRIO);
+  const runs: [number, number][] = [];
+  shots.forEach((s, i) => { if (s.mode !== "witness") return; const r = runs[runs.length - 1]; if (r && r[1] === i - 1) r[1] = i; else runs.push([i, i]); });
+  const runS = (r: [number, number]) => { let x = 0; for (let i = r[0]; i <= r[1]; i++) x += secOf(i); return x; };
+  if (D.open && shots.length) {
+    const op = runs[0]?.[0] === 0 ? runs[0] : null;
+    const spk = op ? new Set(shots.slice(op[0], op[1] + 1).flatMap((s) => (s.lines ?? []).map((l) => l.who)).filter((w) => hosts.has(w))) : new Set<string>();
+    if (!op || spk.size < D.open.host_speakers_min) add("TALE_OPEN_FRAME", `the tale opens on shot ${shots[0].id} (${shots[0].mode}) with ${spk.size} host(s) speaking — FIX: open T-C like the reference (nicomeetsirrens 0-7 s): a witness shot / run first where >= ${D.open.host_speakers_min} hosts talk (their worry or the question asks the hook), then the lens moves past them into the story and leaves them behind`);
+    else if (runS(op) > D.open.max_s) add("TALE_OPEN_FRAME", `the hosts' opener runs ${runS(op).toFixed(1)} s (> ${D.open.max_s} s) — FIX: two or three short lines, then into the story`);
+  }
+  if (D.witness_insert) {
+    const ins = runs.filter((r) => r[0] !== 0);
+    for (const r of ins) if (runS(r) > D.witness_insert.max_s) add("TALE_WITNESS_LONG", `witness insert shot(s) ${shots[r[0]].id}-${shots[r[1]].id} run ${runS(r).toFixed(1)} s (> ${D.witness_insert.max_s} s): the story stops while the hosts react — FIX: one short reaction line per insert (reference inserts 1.7 s and 3 s), merge or cut the rest`);
+    if (ins.length > D.witness_insert.max_n) add("TALE_WITNESS_MANY", `${ins.length} witness inserts inside the story (> ${D.witness_insert.max_n}) — FIX: the story carries itself; keep the hosts for the opener and at most ${D.witness_insert.max_n} reactions at the turns`);
+  }
+  if (D.breath) {
+    const spans = shots.flatMap((s, i) => (s.lines ?? []).map((l) => { const [a0, a1] = lineSpan(l), o = TLs.starts[i] / t.fps; return [o + a0, o + a1] as [number, number]; })).sort((x, y) => x[0] - y[0]);
+    let r0 = spans[0]?.[0] ?? 0, end = r0;
+    const flush = (until: number) => { if (end - r0 > D.breath!.run_max_s) add("TALE_NO_BREATH", `the voice runs ${r0.toFixed(1)}-${end.toFixed(1)} s (${(end - r0).toFixed(1)} s) with no silence >= ${D.breath!.long_s} s (max ${D.breath!.run_max_s} s) — FIX: hold_s on a beat at a turn (plan_tale fills config direction.breath.by_fn), a look or a sound in place of a line; reference: a pause every ~6 s`); r0 = until; };
+    for (const sp of spans) { if (sp[0] - end >= D.breath.long_s) flush(sp[0]); end = Math.max(end, sp[1]); }
+    if (spans.length) flush(end);
+  }
+  if (D.shot_sizes) {
+    const sz = shots.filter((s) => s.mode !== "witness").map((s) => s.frame?.size).filter((x): x is NonNullable<typeof x> => !!x);
+    const distinct = new Set(sz).size;
+    let run = 0, worst = 0, at = "";
+    sz.forEach((z, i) => { run = i && sz[i - 1] === z ? run + 1 : 1; if (run > worst) { worst = run; at = z; } });
+    if (sz.length >= D.shot_sizes.distinct_min && distinct < D.shot_sizes.distinct_min) add("TALE_SIZE_MONOTONE", `the story shots use ${distinct} size(s) (${[...new Set(sz)].join(", ")}; min ${D.shot_sizes.distinct_min}) — FIX: wide to place the world, close for the face that feels it, medium between (reference: a punch-in on the emphasis word)`);
+    if (worst > D.shot_sizes.run_max) add("TALE_SIZE_MONOTONE", `${worst} "${at}" shots in a row (max ${D.shot_sizes.run_max}) — FIX: change the size on the turns (a close-up on the reaction, a wide when the world changes)`);
+  }
   if (opts.production) {
     const untimed = shots.flatMap((s) => (s.lines ?? []).filter((l) => !(typeof l.dur === "number" && l.dur > 0)).map(() => s.id));
     if (untimed.length) add("TALE_VOICE_UNTIMED", `${untimed.length} line(s) have no real spoken length (dur) — FIX: node scripts/paper_sync_lines.mjs --tale <tale.json> --words <words.json> --write after the voice is made: subtitles and shot lengths then follow the voice, not a 0.36 s/word guess`);

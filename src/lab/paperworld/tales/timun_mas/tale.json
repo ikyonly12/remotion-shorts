@@ -143,9 +143,9 @@
     {
       "recipe": "tm_pisang",
       "pos": [
-        7.5,
+        7.8,
         0,
-        20
+        -1.25
       ],
       "scale": 1
     },
@@ -303,103 +303,70 @@
       "scale": 1
     },
     {
-      "recipe": "tm_lumpur_terasi",
-      "pos": [
-        -4.68,
-        0,
-        25.49
-      ],
-      "yaw": 2.08,
-      "seed": 940,
-      "scale": 1.09
-    },
-    {
       "recipe": "tm_batu_kali",
       "pos": [
-        -6.18,
+        -5.15,
         0,
-        26.65
+        7.39
       ],
       "yaw": 3.64,
-      "seed": 941,
+      "seed": 910,
       "scale": 1.26
     },
     {
       "recipe": "tm_batu_kali",
       "pos": [
-        -3.35,
+        -4.4,
         0,
-        24.29
+        6.49
       ],
       "yaw": 5.2,
-      "seed": 942,
+      "seed": 911,
       "scale": 1.26
     },
     {
-      "recipe": "tm_batu_kali",
+      "recipe": "tm_laut_garam",
       "pos": [
-        -3.9,
+        -7.81,
         0,
-        27.24
+        4.34
       ],
       "yaw": 0.52,
-      "seed": 943,
-      "scale": 1.26
+      "seed": 912,
+      "scale": 1.25
     },
     {
-      "recipe": "tm_batu_kali",
+      "recipe": "tm_ladang_timun",
       "pos": [
-        0.96,
+        -10.09,
         0,
-        20.8
+        2.39
       ],
-      "yaw": 5.72,
-      "seed": 950,
-      "scale": 1.26
+      "yaw": 2.08,
+      "seed": 913,
+      "scale": 0.92
     },
     {
-      "recipe": "tm_bambu_jarum",
+      "recipe": "tm_jembatan_bambu",
       "pos": [
-        1.2,
+        -20.54,
         0,
-        22.28
+        -5.06
       ],
-      "yaw": 1.04,
-      "seed": 951,
-      "scale": 0.744
-    },
-    {
-      "recipe": "tm_batu_kali",
-      "pos": [
-        2.55,
-        0,
-        20.52
-      ],
-      "yaw": 2.6,
-      "seed": 952,
-      "scale": 1.26
-    },
-    {
-      "recipe": "tm_bambu_jarum",
-      "pos": [
-        2.96,
-        0,
-        21.97
-      ],
-      "yaw": 4.16,
-      "seed": 953,
-      "scale": 0.744
+      "yaw": 3.64,
+      "seed": 910,
+      "scale": 0.96
     },
     {
       "recipe": "tm_pisang",
       "pos": [
-        -0.64,
+        -22.87,
         0,
-        21.08
+        -6.95
       ],
-      "yaw": 5.72,
-      "seed": 954,
-      "scale": 0.65
+      "yaw": 5.2,
+      "seed": 911,
+      "scale": 1
     }
   ],
   "cast": {
@@ -421,6 +388,62 @@
   "shots": [
     {
       "id": 1,
+      "name": "trio_cemas_kirana",
+      "mood": "duka",
+      "place": "ladang_tepi_hutan",
+      "mode": "witness",
+      "lines": [
+        {
+          "who": "kirana",
+          "text": "Mbok tidak mau menyerahkannya.",
+          "emotion": "rueful",
+          "energy": 3,
+          "pace": "normal",
+          "intent": "Kirana cemas: Mbok pasti tidak rela menyerahkan Timun.",
+          "dur": 1.92,
+          "at": 0.1
+        }
+      ],
+      "frame": {
+        "side_deg": -24,
+        "locked": true
+      },
+      "cast": [],
+      "fn": "hook",
+      "feel": 0.4,
+      "why": "T-C opens like the reference: the hosts talk first and their worry asks the question (will Mbok give her up?), then the lens moves past them into the story",
+      "hold_s": 0.4
+    },
+    {
+      "id": 2,
+      "name": "trio_cemas_bangau",
+      "mood": "duka",
+      "place": "ladang_tepi_hutan",
+      "mode": "witness",
+      "lines": [
+        {
+          "who": "bangau",
+          "text": "Tapi Buto tidak bisa ditawar.",
+          "emotion": "elder_wise",
+          "energy": 2,
+          "pace": "slow",
+          "intent": "Bangau tenang tapi pasti: Buto tidak bisa ditawar.",
+          "dur": 2.88,
+          "at": 0.1
+        }
+      ],
+      "frame": {
+        "side_deg": 22,
+        "locked": true
+      },
+      "cast": [],
+      "fn": "setup",
+      "feel": 0.42,
+      "why": "the second host answers: the danger cannot be bargained with; the lens then leaves the hosts for the story",
+      "hold_s": 0.9
+    },
+    {
+      "id": 3,
       "name": "buto_menagih",
       "mood": "bahaya",
       "place": "ladang_tepi_hutan",
@@ -433,8 +456,8 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Hook detik pertama: Buto Ijo datang menagih, mengancam tanpa basa-basi.",
-          "at": 0.1,
-          "dur": 2.17
+          "dur": 2.17,
+          "at": 0.1
         },
         {
           "who": "raksasa",
@@ -443,22 +466,24 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Menekan Mbok: janji lama jatuh tempo hari ini juga.",
-          "at": 2.52,
-          "dur": 1.94
+          "dur": 1.94,
+          "at": 2.52
         }
       ],
       "frame": {
         "size": "close",
         "angle": "low",
         "side_deg": 28,
-        "push_m": 2.5,
+        "subject": [
+          "raksasa"
+        ],
         "locked": true
       },
       "cast": [
         {
           "who": "raksasa",
           "pos": [
-            -0.35,
+            0.35,
             0,
             2.8
           ],
@@ -476,13 +501,14 @@
           ]
         }
       ],
-      "fn": "hook",
+      "fn": "setup",
       "feel": 0.6,
-      "why": "the question in the first second: a giant comes for a girl",
+      "why": "the first story shot hits the danger at once: the giant demands the girl",
+      "hold_s": 0.6,
       "trio": false
     },
     {
-      "id": 2,
+      "id": 4,
       "name": "janji_lama",
       "mood": "misteri_malam",
       "place": "ladang_tepi_hutan",
@@ -495,8 +521,8 @@
           "energy": 3,
           "pace": "normal",
           "intent": "Narator mundur ke masa lalu: asal mula janji Mbok Rondo.",
-          "at": 0.1,
-          "dur": 2.14
+          "dur": 2.14,
+          "at": 0.1
         },
         {
           "who": "kancil",
@@ -505,8 +531,8 @@
           "energy": 3,
           "pace": "normal",
           "intent": "Narator menanam misteri: biji emas dari Buto Ijo.",
-          "at": 2.49,
-          "dur": 1.65
+          "dur": 1.65,
+          "at": 2.49
         }
       ],
       "frame": {
@@ -522,7 +548,7 @@
         {
           "who": "mbok",
           "pos": [
-            0,
+            -0.35,
             0,
             4
           ],
@@ -545,7 +571,7 @@
       "why": "why the giant has a claim: the promise a lonely widow made"
     },
     {
-      "id": 3,
+      "id": 5,
       "name": "bayi_timun_emas",
       "mood": "magis",
       "place": "ladang_tepi_hutan",
@@ -558,8 +584,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Mbok terkejut bahagia menemukan bayi di timun emas.",
-          "at": 0.1,
-          "dur": 2.26
+          "dur": 2.26,
+          "at": 0.1
         },
         {
           "who": "mbok",
@@ -568,12 +594,12 @@
           "energy": 2,
           "pace": "slow",
           "intent": "Mbok memberi nama dengan lembut, penuh sayang.",
-          "at": 2.61,
-          "dur": 1.45
+          "dur": 1.45,
+          "at": 2.61
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "close",
         "angle": "high",
         "subject": [
           "mbok"
@@ -586,7 +612,7 @@
         {
           "who": "mbok",
           "pos": [
-            0.35,
+            0,
             0,
             4
           ],
@@ -597,10 +623,11 @@
       ],
       "fn": "setup",
       "feel": 0.35,
-      "why": "the child is a gift: we meet her as a baby in the golden cucumber"
+      "why": "the child is a gift: we meet her as a baby in the golden cucumber",
+      "hold_s": 0.5
     },
     {
-      "id": 4,
+      "id": 6,
       "name": "timun_besar",
       "mood": "hangat_kampung",
       "place": "ladang_tepi_hutan",
@@ -613,8 +640,8 @@
           "energy": 3,
           "pace": "normal",
           "intent": "Narator melompat bertahun-tahun: ibu dan anak berladang bersama.",
-          "at": 0.1,
-          "dur": 2.28
+          "dur": 2.28,
+          "at": 0.1
         },
         {
           "who": "kancil",
@@ -623,12 +650,12 @@
           "energy": 2,
           "pace": "slow",
           "intent": "Narator menurunkan nada: janji itu masih menggantung.",
-          "at": 2.63,
-          "dur": 1.69
+          "dur": 1.69,
+          "at": 2.63
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "wide",
         "angle": "high",
         "subject": [
           "mbok",
@@ -641,7 +668,7 @@
         {
           "who": "mbok",
           "pos": [
-            -0.72,
+            -0.03,
             0,
             4
           ],
@@ -652,7 +679,7 @@
         {
           "who": "timun",
           "pos": [
-            0.03,
+            0.73,
             0,
             4.4
           ],
@@ -672,59 +699,8 @@
       ],
       "fn": "setup",
       "feel": 0.35,
-      "why": "the bond the giant threatens: years of a mother and daughter in the field"
-    },
-    {
-      "id": 5,
-      "name": "trio_cemas_kirana",
-      "mood": "duka",
-      "place": "ladang_tepi_hutan",
-      "mode": "witness",
-      "lines": [
-        {
-          "who": "kirana",
-          "text": "Mbok tidak mau menyerahkannya.",
-          "emotion": "rueful",
-          "energy": 3,
-          "pace": "normal",
-          "intent": "Kirana cemas: Mbok pasti tidak rela menyerahkan Timun.",
-          "at": 0.1,
-          "dur": 1.92
-        }
-      ],
-      "frame": {
-        "side_deg": -10
-      },
-      "cast": [],
-      "fn": "setup",
-      "feel": 0.38,
-      "why": "the hosts feel what the audience feels before the chase starts"
-    },
-    {
-      "id": 6,
-      "name": "trio_cemas_bangau",
-      "mood": "duka",
-      "place": "ladang_tepi_hutan",
-      "mode": "witness",
-      "lines": [
-        {
-          "who": "bangau",
-          "text": "Tapi Buto tidak bisa ditawar.",
-          "emotion": "elder_wise",
-          "energy": 2,
-          "pace": "slow",
-          "intent": "Bangau tenang tapi pasti: Buto tidak bisa ditawar.",
-          "at": 0.1,
-          "dur": 2.88
-        }
-      ],
-      "frame": {
-        "side_deg": 10
-      },
-      "cast": [],
-      "fn": "setup",
-      "feel": 0.42,
-      "why": "the deadline is real: Buto cannot be bargained with"
+      "why": "the bond the giant threatens: years of a mother and daughter in the field",
+      "hold_s": 0.5
     },
     {
       "id": 7,
@@ -740,8 +716,8 @@
           "energy": 3,
           "pace": "slow",
           "intent": "Mbok menyebutkan empat bekal satu-satu, menahan sedih.",
-          "at": 0.1,
-          "dur": 3.33
+          "dur": 3.33,
+          "at": 0.1
         }
       ],
       "frame": {
@@ -796,15 +772,14 @@
           "energy": 3,
           "pace": "normal",
           "intent": "Timun menerima bekal Ibu dengan berani dan haru.",
-          "at": 0.1,
-          "dur": 1.7
+          "dur": 1.7,
+          "at": 0.1
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "close",
         "angle": "eye",
         "subject": [
-          "mbok",
           "timun"
         ],
         "side_deg": 16,
@@ -853,8 +828,8 @@
           "energy": 5,
           "pace": "faster",
           "intent": "Pengejaran mulai: Timun sadar ia harus lari sekarang.",
-          "at": 0.1,
-          "dur": 0.96
+          "dur": 0.96,
+          "at": 0.1
         },
         {
           "who": "timun",
@@ -863,8 +838,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Timun berteriak minta doa Ibu sambil berlari.",
-          "at": 1.31,
-          "dur": 1.65
+          "dur": 1.65,
+          "at": 1.31
         }
       ],
       "frame": {
@@ -909,6 +884,7 @@
       "fn": "inciting",
       "feel": 0.6,
       "why": "the chase begins: she runs, he follows",
+      "hold_s": 0.5,
       "trio": false
     },
     {
@@ -925,8 +901,8 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Lemparan pertama: Timun memerintahkan biji timun tumbuh.",
-          "at": 0.1,
-          "dur": 1.46
+          "dur": 1.46,
+          "at": 0.1
         },
         {
           "who": "raksasa",
@@ -935,8 +911,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Buto tergoda timun segar, berhenti untuk makan.",
-          "at": 1.81,
-          "dur": 2.44
+          "dur": 2.44,
+          "at": 1.81
         }
       ],
       "frame": {
@@ -1006,16 +982,15 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Lemparan kedua: jarum menjadi hutan bambu.",
-          "at": 0.1,
-          "dur": 1.96
+          "dur": 1.96,
+          "at": 0.1
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "close",
         "angle": "high",
         "subject": [
-          "timun",
-          "raksasa"
+          "timun"
         ],
         "side_deg": -2,
         "locked": true
@@ -1076,8 +1051,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Buto kesakitan: kakinya tertusuk bambu jarum.",
-          "at": 0.1,
-          "dur": 3.12
+          "dur": 3.12,
+          "at": 0.1
         }
       ],
       "frame": {
@@ -1132,8 +1107,8 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Lemparan ketiga: garam menjadi laut.",
-          "at": 0.1,
-          "dur": 1.52
+          "dur": 1.52,
+          "at": 0.1
         },
         {
           "who": "raksasa",
@@ -1142,8 +1117,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Buto meremehkan laut kecil, tetap mengejar.",
-          "at": 1.87,
-          "dur": 2
+          "dur": 2,
+          "at": 1.87
         }
       ],
       "frame": {
@@ -1210,8 +1185,8 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Lemparan terakhir klimaks: terasi menjadi lumpur.",
-          "at": 0.1,
-          "dur": 1.36
+          "dur": 1.36,
+          "at": 0.1
         },
         {
           "who": "raksasa",
@@ -1220,8 +1195,8 @@
           "energy": 5,
           "pace": "fast",
           "intent": "Buto tenggelam di lumpur, berteriak minta tolong.",
-          "at": 1.71,
-          "dur": 2.22
+          "dur": 2.22,
+          "at": 1.71
         }
       ],
       "frame": {
@@ -1268,6 +1243,7 @@
       "fn": "climax",
       "feel": 0.95,
       "why": "the last gift, her own choice: the mud swallows the giant and answers the question",
+      "hold_s": 0.9,
       "trio": false,
       "env": [
         {
@@ -1295,8 +1271,8 @@
           "energy": 2,
           "pace": "slow",
           "intent": "Narator memberi napas setelah klimaks: Buto ditelan lumpur.",
-          "at": 0.1,
-          "dur": 2.36
+          "dur": 2.36,
+          "at": 0.1
         },
         {
           "who": "kancil",
@@ -1305,12 +1281,12 @@
           "energy": 2,
           "pace": "slower",
           "intent": "Narator menutup bahaya: ladang kembali sunyi.",
-          "at": 2.71,
-          "dur": 1.45
+          "dur": 1.45,
+          "at": 2.71
         }
       ],
       "frame": {
-        "size": "medium",
+        "size": "wide",
         "angle": "low",
         "subject": [
           "timun"
@@ -1334,6 +1310,7 @@
       "fn": "release",
       "feel": 0.45,
       "why": "the breath after the climax: the danger is over",
+      "hold_s": 0.6,
       "trio": false
     },
     {
@@ -1350,8 +1327,8 @@
           "energy": 4,
           "pace": "fast",
           "intent": "Mbok lega luar biasa: anaknya pulang selamat.",
-          "at": 0.1,
-          "dur": 1.3
+          "dur": 1.3,
+          "at": 0.1
         },
         {
           "who": "timun",
@@ -1360,8 +1337,8 @@
           "energy": 3,
           "pace": "slow",
           "intent": "Timun berterima kasih: bekal Ibu yang menyelamatkannya.",
-          "at": 1.65,
-          "dur": 2.02
+          "dur": 2.02,
+          "at": 1.65
         }
       ],
       "frame": {

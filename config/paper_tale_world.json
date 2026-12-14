@@ -205,8 +205,8 @@
       "close": 3
     },
     "witness": {
-      "_open_doc": "open_m (iky 2026-12-15, ref nicomeetsirrens): an OPENING witness shot (shot 1) stands the trio this far on the audience side of the next shot's stage, the lens behind them looking across them into the tale world; the next shot moves forward over them into the story",
-      "open_m": 6,
+      "_open_doc": "open_m (iky 2026-12-14, ref nicomeetsirrens 0-9 s): the leading witness run (the hosts talk first) stands the trio open_m BEYOND the first story shot's own lens, on its ray from the stage; the opener lens is behind them looking across them into the tale world, so the move into the story goes forward over their heads",
+      "open_m": 5,
       "dist_m": 3.3,
       "y": 1,
       "look_y": 0.85,
@@ -797,6 +797,11 @@
     "pov_share_min": 0.5,
     "hook_s": 1.5,
     "climax_pause_s": 0.6,
+    "_style_doc": "Reference style for T-C (iky 2026-12-14: nicomeetsirrens, measured by claude with ffmpeg on the upload: 27 hard cuts in 125 s, mean shot ~4.6 s, the two frame characters talk full-frame 0-7 s then the camera pans past them into the story, frame-character inserts 1.7 s and 3 s, a voice pause >= 0.25 s every ~6.6 s). open: the tale opens on a witness run where >= host_speakers_min hosts speak, <= max_s long [TALE_OPEN_FRAME]. witness_insert: any later witness run <= max_s, at most max_n of them [TALE_WITNESS_LONG / TALE_WITNESS_MANY]. breath: on the tale's voice timeline a silence >= long_s comes at least every run_max_s [TALE_NO_BREATH]; plan_tale holds by_fn[fn] s after a beat's last line and open_move_s after the opener (the lens moves from the hosts into the story). shot_sizes: the story shots use >= distinct_min sizes and never more than run_max alike in a row [TALE_SIZE_MONOTONE].",
+    "open": { "host_speakers_min": 2, "max_s": 9 },
+    "witness_insert": { "max_s": 3.5, "max_n": 2 },
+    "breath": { "long_s": 0.7, "run_max_s": 12, "by_fn": { "hook": 0.4, "inciting": 0.5, "climax": 0.9, "release": 0.6 }, "open_move_s": 0.9 },
+    "shot_sizes": { "distinct_min": 3, "run_max": 3 },
     "climax_feel_min": 0.8,
     "first_person": [
       "aku",

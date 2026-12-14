@@ -44,6 +44,8 @@ export type TaleBrief = {
     /** true = the host trio watches from the frame edges of this tale / narration beat (rare: TALE_TRIO_OVER_STORY);
      * default OFF since iky 2026-12-15 (the story fills the frame; the hosts open the tale and react in witness inserts) */
     trio?: boolean;
+    /** extra silence after the beat's last line, s (default: config direction.breath.by_fn[fn]; a witness opener's last shot: breath.open_move_s) */
+    hold_s?: number;
     /** who moves in this beat: to = left / right / toward / away (or yaw_deg), m metres, gait walk / run (config actions),
      * after = chase that actor (placed gap_m behind it, same heading) */
     moves?: Record<string, { to?: string; yaw_deg?: number; m?: number; gait?: string; after?: string }>;
@@ -181,12 +183,16 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
     const bridge = i > 0 && sit ? pick(sit) : undefined;
     prevPlace = place;
     if (midIds.length) prevMids = midIds;
+    // breathing (reference nicomeetsirrens: a voice pause every ~6 s, a held beat at the turns): the beat's fn holds a silence,
+    // and the last shot of a witness opener holds for the camera's move from the hosts into the story
+    const BR = TALE_WORLD.direction.breath, opener = bt.mode === "witness" && brief.beats.slice(0, i + 1).every((x) => x.mode === "witness") && brief.beats[i + 1]?.mode !== "witness";
+    const hold = bt.hold_s ?? Math.max(BR?.by_fn?.[bt.fn ?? ""] ?? 0, opener ? BR?.open_move_s ?? 0 : 0);
     return {
       id: i + 1, name: bt.name ?? `beat_${i + 1}`, mood: bt.mood, place, mode: bt.mode,
       lines: timeLines(bt.lines.map((l) => ({ ...l, at: l.at as number }))),
       frame, cast, ...(cards.length ? { cards } : {}), ...(bridge ? { bridge } : {}),
       ...(bt.fn ? { fn: bt.fn } : {}), ...(typeof bt.feel === "number" ? { feel: bt.feel } : {}), ...(bt.why ? { why: bt.why } : {}),
-      ...(bt.trio === true ? { trio: true } : {}), ...(bt.env?.length ? { env: bt.env } : {}), ...(bt.said_not_shown ? { said_not_shown: bt.said_not_shown } : {}),
+      ...(hold > 0 ? { hold_s: hold } : {}), ...(bt.trio === true ? { trio: true } : bt.trio === false ? { trio: false } : {}), ...(bt.env?.length ? { env: bt.env } : {}), ...(bt.said_not_shown ? { said_not_shown: bt.said_not_shown } : {}),
     };
   });
   if (set.filter((s) => s.sig).length < 2) notes.push({ level: "warn", msg: "fewer than 2 story signatures (set[].sig): mark what only this tale has" });

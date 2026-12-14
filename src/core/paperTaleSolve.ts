@@ -95,10 +95,19 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
     // tale's world BEHIND them; the next shot's stage sets where. The trio stands open_m on the audience side (+z) of that
     // stage and the lens dist_m further out, looking back across the trio INTO the stage, so the next shot is a move
     // forward over their heads into the story (never a reversal, never filmed from behind them)
-    const nextMids = !prev && next ? next.cast.filter((c) => !SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
-    const opener = !prev && !handTrio.length && nextMids.length > 0;
+    // (next is given only inside the leading witness run: resolveTale passes the first story shot after it, so two or
+    // three host lines in a row all stand at the same spot with the story's stage behind them)
+    const nextMids = next ? next.cast.filter((c) => !SOLVER_TRIO.includes(c.who)).map((c) => c.pos) : [];
+    const opener = !handTrio.length && nextMids.length > 0;
     const nextStage = opener ? centroid(nextMids) : null;
-    const T = opener ? nextStage!.clone().add(new THREE.Vector3(0, 0, W.open_m ?? 6)).setY(0) : centroid(handTrio.length ? handTrio : prevTrio.length ? prevTrio : [[0, 0, 4]]);
+    // the opener's trio stands open_m BEYOND the first story shot's own lens (on its ray from the stage), so the move into
+    // the story goes forward past the hosts' heads into the world (a giant's lens stands far out: the trio follows it)
+    const openAt = (): THREE.Vector3 => {
+      const nf = next!.camera ?? solveShotCamera({ ...next!, lines: timeLines(next!.lines ?? []) }, null, index + 1, null);
+      const ray = new THREE.Vector3(...nf.from.pos).sub(nextStage!).setY(0), dist = ray.length();
+      return nextStage!.clone().add((dist > 0.1 ? ray.normalize() : new THREE.Vector3(0, 0, 1)).multiplyScalar(dist + (W.open_m ?? 3))).setY(0);
+    };
+    const T = opener ? (prevHas.length ? centroid(prevHas) : openAt()) : centroid(handTrio.length ? handTrio : prevTrio.length ? prevTrio : [[0, 0, 4]]);
     const stage = opener ? nextStage! : prevMids.length ? centroid(prevMids) : T.clone().add(new THREE.Vector3(0, 0, -8));
     // the trio stays where it stood: its layout centre sits on T, the lens dist_m in front of that centre toward the stage
     // (the opener: dist_m BEHIND it, away from the stage)
@@ -118,8 +127,8 @@ export function solveShotCamera(shot: TaleShotIn, prev: TaleShot | null, index: 
   // a real close-up needs the trio off the beat (shot.trio false): with the trio at the edges a face this close is covered,
   // so a trio shot labelled "close" keeps the old two-body lens and TALE_SIZE_LABEL reports it (the planner warns first)
   // (trio off by default since 2026-12-15: a close on several actors keeps the two-body lens, only an explicit trio: false
-  // or a lone actor is a true single-face close-up)
-  const solo = size === "close" && !trioOn(shot) && (shot.trio === false || mids.length <= 1);
+  // or a lone actor / one named subject is a true single-face close-up)
+  const solo = size === "close" && !trioOn(shot) && (shot.trio === false || mids.length <= 1 || f.subject?.length === 1);
   const closeOn = solo && !f.subject?.length && speakers.length ? mids.filter((c) => c.who === speakers[0]) : [];
   const subj = f.subject?.length ? mids.filter((c) => f.subject!.includes(c.who)) : closeOn.length ? closeOn : mids;
   const C = centroid((subj.length ? subj : mids).map((c) => c.pos));
@@ -170,7 +179,8 @@ export function timeLines(lines: TaleLine[]): TaleLine[] {
   return lines.map((l) => {
     const at = typeof l.at === "number" ? l.at : r3(end + T.gap_s);
     const out = { ...l, at };
-    end = at + Math.max(T.line_min_s, l.text.trim().split(/\s+/).length * T.word_s);
+    // a synced line (dur from the voice) ends when the voice does: the next line never starts inside it
+    end = at + (typeof l.dur === "number" && l.dur > 0 ? l.dur : Math.max(T.line_min_s, l.text.trim().split(/\s+/).length * T.word_s));
     return out;
   });
 }
@@ -224,7 +234,7 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
   (t.shots ?? []).forEach((s, i) => {
     const lines = timeLines(s.lines ?? []);
     const frame = s.frame ?? (s.camera ? undefined : autoFrame(t.shots.map((x) => x.mode), i));
-    const camera = s.camera ?? clearOfRepeats({ ...s, lines, frame }, shots, i, t.shots[i + 1] ?? null);
+    const camera = s.camera ?? clearOfRepeats({ ...s, lines, frame }, shots, i, s.mode === "witness" && t.shots.slice(0, i + 1).every((x) => x.mode === "witness") ? t.shots.find((x) => x.mode !== "witness") ?? null : null);
     const have = new Set(s.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
     const speakers = lines.map((l) => l.who);
     const solved = have.size === SOLVER_TRIO.length || !trioOn(s) ? [] : trioMarks(camera.from, s.mode, !!frame?.flip, speakers).filter((c) => !have.has(c.who));
@@ -235,7 +245,8 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
   // (staging the actors wider pushes later lenses back; the fixed wide size then lost to them: Sawerigading Paket 3)
   // (a witness opener: the hosts talk first, so the first tale / narration shot is the establishing one)
   const i0 = (t.shots ?? []).findIndex((s) => s.mode !== "witness"), s0 = i0 >= 0 ? t.shots[i0] : undefined;
-  if (s0 && !s0.camera && shots.length > i0 + 1) {
+  // (only a wide opener: a first story shot the author framed close / medium keeps its size)
+  if (s0 && !s0.camera && shots.length > i0 + 1 && (shots[i0].frame?.size ?? "wide") === "wide") {
     const dist = (sh: TaleShot) => { const m = sh.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...sh.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
     const later = Math.max(0, ...shots.slice(i0 + 1).filter((sh) => sh.mode !== "witness").map(dist)), d0 = dist(shots[i0]), want = later * TALE_WORLD.framing.open_wide * 1.03;
     if (d0 > 0 && d0 < want) {
