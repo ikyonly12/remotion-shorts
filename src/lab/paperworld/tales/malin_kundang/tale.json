@@ -222,6 +222,17 @@
     {
       "recipe": "mk_karang",
       "pos": [
+        -0.6,
+        0,
+        8.2
+      ],
+      "yaw": 2.2,
+      "seed": 47,
+      "scale": 0.8
+    },
+    {
+      "recipe": "mk_karang",
+      "pos": [
         1.0,
         0,
         11.5
