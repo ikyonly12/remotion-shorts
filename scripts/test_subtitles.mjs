@@ -42,7 +42,10 @@ const maxChars = 16;
 // break after commas, hold gaps <0.6s, display floor 0.35s). The full gate with
 // drift-check against the source is scripts/qa_caption_chunks.mjs.
 assert.ok(/maxChars = 16/.test(src), "chunkWords default maxChars must be 16");
-assert.ok(/captionStyle \? captionStyle\.max_chars : 16/.test(src), "effMaxChars fallback must be 16 (explicit channel wins)");
+assert.ok(
+  /captionStyle \? captionStyle\.max_chars : (?:maxChars \?\? )?16/.test(src),
+  "effMaxChars fallback must be 16 (explicit channel wins, then explicit maxChars prop)",
+);
 const raw = [];
 let cur = [];
 const flush = () => {
