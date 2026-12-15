@@ -119,12 +119,20 @@ if (frames < naturalFrames)
 if (frames > naturalFrames)
   console.error(`[PAPER_EPISODE_CUES WARN] --frames ${frames} > ${naturalFrames}: ekor ${frames - naturalFrames}f ditahan (bed terakhir tale + score diperpanjang); pastikan plan episode memang sepanjang itu`);
 
-// ---- (a) studio: pola manual lama, diskala ke studioFrames (pola asal di 300f)
+// ---- (a) studio: sapaan hangat di ~68% pertama, lalu naik pesawat (boarding) dan
+// lepas landas keluar jendela di ekornya (struktur studio episode-1: greet -> board ->
+// launch). Foley sapaan diskala ke jendela sapaan; foley boarding/launch dijangkar
+// fraksi studioFrames agar langkah/climb/kursi/flap/whoosh jatuh di aksinya, bukan
+// diskala buta dari pola 300f lama (pesawat dilipat/diangkat = teleport, sudah diganti
+// animasi naik pesawat yang terlihat).
 function studioCues() {
   if (!studioFrames) return [];
-  const at = (f300) => Math.min(studioFrames - 1, Math.round((f300 / 300) * studioFrames));
+  const greetEnd = Math.round(studioFrames * 0.685);
+  const at = (f300) => Math.min(greetEnd - 1, Math.round((f300 / 300) * greetEnd));
+  const frac = (u) => Math.min(studioFrames - 1, Math.round(u * studioFrames));
   const bed = (id, gain_db, why) => ({ id, frame: 0, end: Math.min(frames, studioFrames + 6), gain_db, pan: 0, room: "room", fade_s: 0.8, why });
   const foley = (id, f300, gain_db, why) => ({ id, frame: at(f300), gain_db, pan: 0, room: "open", vary: 0.06, why });
+  const tail = (id, u, gain_db, why) => ({ id, frame: frac(u), gain_db, pan: 0, room: "open", vary: 0.06, why });
   return [
     bed("amb_room_tone", -2, "studio room tone"),
     bed("amb_bamboo_chime", -10, "studio bamboo chime pelan"),
@@ -133,10 +141,17 @@ function studioCues() {
     foley("paper_flap", 90, -14, "studio: kepak kecil host"),
     foley("page_turn", 130, -12, "studio: halaman dongeng"),
     foley("sting_kenong", 184, -10, "studio: lonceng follow"),
-    foley("paper_rustle", 201, -12, "studio: pesawat mulai dilipat"),
-    foley("paper_fold", 226, -10, "studio: lipatan pesawat"),
-    foley("cardboard_tap", 253, -14, "studio: pesawat ditaruh"),
-    foley("whoosh_soft", 292, -8, "studio: pesawat diangkat"),
+    // boarding: langkah ke pesawat, climb sayap, Bangau flap di samping, duduk di kursi
+    tail("foot_soft", 0.695, -12, "studio boarding: langkah ke pesawat"),
+    tail("foot_soft", 0.725, -12, "studio boarding: langkah naik sayap"),
+    tail("paper_flap", 0.745, -13, "studio boarding: Bangau flap di samping pesawat"),
+    tail("foot_soft", 0.765, -12, "studio boarding: langkah terakhir climb"),
+    tail("cardboard_tap", 0.795, -13, "studio boarding: duduk di kursi pesawat"),
+    tail("paper_rustle", 0.825, -13, "studio boarding: pesawat kertas berderit siap"),
+    // launch: lepas landas, keluar jendela, masuk awan (sambung bed travel)
+    tail("whoosh_soft", 0.855, -8, "studio launch: pesawat lepas landas"),
+    tail("paper_flap", 0.895, -12, "studio launch: Bangau terbang di samping"),
+    tail("whoosh_soft", 0.95, -9, "studio launch: keluar jendela masuk awan"),
   ];
 }
 

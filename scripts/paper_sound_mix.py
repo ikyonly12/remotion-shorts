@@ -12,7 +12,9 @@
   score      the cue sheet's "score" (src/core/paperScore.ts) rendered by scripts/paper_score.py on its own bus at
              config/paper_sound.json score.rms_db; music-category beds (mus_*) drop score.music_bed_db under it (the score
              replaces them); ambience beds stay. Phase 7b: the mix finally HAS music (I1), sub-bass (I2), an arc (I3), width (I4)
-  ducking    with --voice: beds + music dip up to 8 dB under speech (50 ms attack, 300 ms release); the score score.duck_db
+  ducking    with --voice: EVERYTHING else dips under speech (50 ms attack, 300 ms release): beds + textures + foley +
+             stingers by voice.duck_db, the score by score.duck_db (config/paper_sound.json) — a chase/heroic score sits
+             far above its whole-file RMS, so a shallow duck buries the lines there ([PAPER_VOICE_BURIED], qa_paper_voice.py)
              the voice itself is set to config/paper_sound.json voice (score rms_db + over_score_db) whatever the file level
   master     ITU-R BS.1770-4 integrated loudness to config/paper_sound.json loudness_lufs (-14.2), sample-peak limiter
              at true_peak_db (-1 dBFS, 4x oversampled check)
@@ -189,11 +191,12 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
         target[a0 : a0 + len(y)] += y[: n - a0]
     # rooms: the beds are the space itself (dry); everything else gets the room you see
     wet = {"room": (room_ir(0.6, 11, 0.6), 0.32), "open": (room_ir(1.8, 12, 0.25), 0.1)}
-    out = bedbus.copy()
+    worldbus = bedbus.copy()
     for k, x in bus.items():
         ir, w = wet[k]
         rv = np.stack([fftconvolve(x[:, ch], ir[:, ch])[:n] for ch in range(2)], axis=1)
-        out += x + w * rv
+        worldbus += x + w * rv
+    out = worldbus.copy()
     sbus = np.zeros((n, 2))
     if score:
         import paper_score as PS  # noqa: E402  (scripts/ is on sys.path when run as a script)
@@ -211,15 +214,17 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
             if act.any():
                 v = v * db(SC.get("rms_db", -14.0) + VC.get("over_score_db", 3.0)) / (np.sqrt(np.mean(v[act] ** 2)) + 1e-12)
         e = np.sqrt(np.convolve(np.mean(v ** 2, axis=1), np.ones(2400) / 2400, mode="same"))
-        duck = np.clip((20 * np.log10(e + 1e-9) + 45) / 15, 0, 1) * 8  # dB of dip
+        duck = np.clip((20 * np.log10(e + 1e-9) + 45) / 15, 0, 1)  # 0..1 speech presence; depths are config (below)
         cur, sm = 0.0, np.empty(n)
         for i, d in enumerate(duck):
             k = 1 - np.exp(-1 / ((0.05 if d > cur else 0.3) * SR))
             cur += (d - cur) * k
             sm[i] = cur
-        out = out - bedbus + bedbus * (10 ** (-sm / 20))[:, None] + v
+        # duck the whole world (beds + textures + foley + stingers) and the score, each by its config depth:
+        # one-shots left unducked (the old bed-only duck) mask chase lines exactly where the score is hottest
+        out = worldbus * (10 ** (-sm * VC.get("duck_db", 8.0) / 20))[:, None] + v
         if score:
-            out = out - sbus + sbus * (10 ** (-sm / 8 * SC.get("duck_db", 6.0) / 20))[:, None]
+            out = out + sbus * (10 ** (-sm * SC.get("duck_db", 6.0) / 20))[:, None]
     L0 = lufs(out)
     target = PALETTE.get("loudness_lufs", -14.2)
     out *= db(target - L0)

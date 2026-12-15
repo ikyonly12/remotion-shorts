@@ -1,5 +1,5 @@
 {
- "_doc": "Episode-1 studio (iky 2026-12-15: 'studionya itu pake sistem T-C tapi di studio dan ketiga karakter kerja kita muncul! dan naik pesawat lalu terbang dan transisi'). The trio's own paper studio, played by the T-C tale engine as one camera move: the hosts greet the viewer (the four studio lines), Kirana and Kancil walk to the paper plane on its pad, then the plane takes off with them aboard (Bangau beside it) out through the window, and the tale ends inside the cloud bank the flight opens out of (launch, TravelSpec.open_cloud). kind studio: not a story (no tale cast, no beats).",
+ "_doc": "Episode-1 studio (iky 2026-12-15: 'studionya itu pake sistem T-C tapi di studio dan ketiga karakter kerja kita muncul! dan naik pesawat lalu terbang dan transisi'). The trio's own paper studio, played by the T-C tale engine as one camera move: the hosts greet the viewer (the four studio lines), Kirana and Kancil walk to the paper plane parked on its pad under the studio roof, climb onto its wing and sit (Bangau flies to beside it), then the plane takes off with them aboard out through the window, and the tale ends inside the cloud bank the flight opens out of (launch, TravelSpec.open_cloud). kind studio: not a story (no tale cast, no beats).",
  "id": "studio_kirana",
  "title": "Studio Kirana",
  "region": "jawa_tengah",
@@ -166,6 +166,16 @@
    "yaw": 0,
    "seed": 36,
    "scale": 1.0
+  },
+  {
+   "recipe": "st_atap_studio",
+   "pos": [
+    0,
+    4.2,
+    2.75
+   ],
+   "yaw": 0,
+   "scale": 1
   }
  ],
  "cast": {},
@@ -214,11 +224,11 @@
     {
      "who": "kancil",
      "text": "Halo! Kancil di sini.",
-     "emotion": "cheerful",
+     "emotion": "cheerful_casual",
      "energy": 4,
      "pace": "fast",
      "intent": "Kancil menyapa penonton dari studio.",
-     "dur": 1.37,
+     "dur": 1.27,
      "at": 0.1
     }
    ],
@@ -293,11 +303,11 @@
     {
      "who": "bangau",
      "text": "Follow dulu, biar nggak ketinggalan!",
-     "emotion": "cheerful",
+     "emotion": "cheerful_casual",
      "energy": 3,
      "pace": "normal",
      "intent": "Bangau mengajak penonton mengikuti kanal.",
-     "dur": 2.07,
+     "dur": 2.197,
      "at": 0.1
     }
    ],
@@ -372,11 +382,11 @@
     {
      "who": "kancil",
      "text": "Satu perjalanan, satu dongeng.",
-     "emotion": "warm",
+     "emotion": "tender_soft",
      "energy": 3,
      "pace": "normal",
      "intent": "Kancil menjelaskan aturan seri di depan peta.",
-     "dur": 2.16,
+     "dur": 1.894,
      "at": 0.1
     }
    ],
@@ -419,32 +429,32 @@
     {
      "who": "kirana",
      "pos": [
-      0.15,
+      0.0,
       0,
       4.9
      ],
-     "yaw": 0,
+     "yaw": -0.5,
      "layer": "front",
      "walk": [
-      0.45,
+      0.4,
       0.95
      ],
-     "walk_m": 0.9
+     "walk_m": 1.35
     },
     {
      "who": "kancil",
      "pos": [
-      -0.55,
+      -0.9,
       0,
       4.6
      ],
-     "yaw": 0,
+     "yaw": 0.25,
      "layer": "front",
      "walk": [
       0.45,
       0.95
      ],
-     "walk_m": 1.0
+     "walk_m": 1.1
     },
     {
      "who": "bangau",
@@ -465,11 +475,11 @@
      "energy": 4,
      "pace": "fast",
      "intent": "Bangau mengajak berangkat ke pesawat kertas.",
-     "dur": 1.56,
+     "dur": 1.798,
      "at": 0.1
     }
    ],
-   "why": "Bangau calls the trip while Kirana and Kancil already walk to the plane on its pad",
+   "why": "Bangau calls the trip while Kirana and Kancil walk around the wing of the parked plane on its pad",
    "hold_s": 0.9,
    "camera": {
     "from": {
@@ -500,6 +510,129 @@
   },
   {
    "id": 5,
+   "name": "naik_pesawat",
+   "mood": "hangat_kampung",
+   "place": "ruang_kerja_kirana",
+   "mode": "witness",
+   "frames": 78,
+   "cast": [
+    {
+     "who": "kirana",
+     "pos": [
+      -0.65,
+      0,
+      6.08
+     ],
+     "yaw": 0,
+     "layer": "front",
+     "action": "sit",
+     "climb": {
+      "at": [
+       0.06,
+       0.58
+      ],
+      "via": [
+       -0.34,
+       0.16,
+       6.02
+      ],
+      "to": [
+       0,
+       0.17,
+       6.24
+      ],
+      "action": "climb"
+     }
+    },
+    {
+     "who": "kancil",
+     "pos": [
+      -0.63,
+      0,
+      5.67
+     ],
+     "yaw": 0,
+     "layer": "front",
+     "action": "sit",
+     "climb": {
+      "at": [
+       0.38,
+       0.9
+      ],
+      "via": [
+       -0.3,
+       0.16,
+       5.8
+      ],
+      "to": [
+       0.22,
+       0.17,
+       5.93
+      ],
+      "action": "hop"
+     }
+    },
+    {
+     "who": "bangau",
+     "pos": [
+      0.95,
+      0,
+      4.6
+     ],
+     "yaw": 0,
+     "layer": "front",
+     "action": "flap",
+     "climb": {
+      "at": [
+       0.12,
+       0.88
+      ],
+      "via": [
+       0.1,
+       1.15,
+       5.3
+      ],
+      "to": [
+       -1.9,
+       0.7,
+       5.6
+      ],
+      "action": "flap"
+     }
+    }
+   ],
+   "lines": [],
+   "camera": {
+    "from": {
+     "pos": [
+      -3.4,
+      1.15,
+      2.6
+     ],
+     "look": [
+      0,
+      1.05,
+      6.2
+     ]
+    },
+    "to": {
+     "pos": [
+      -2.9,
+      1.25,
+      3.5
+     ],
+     "look": [
+      0.05,
+      1.0,
+      6.2
+     ]
+    }
+   },
+   "hold_s": 0,
+   "why": "boarding shown, not cut: Kirana steps up onto the wing and settles into the seat, Kancil hops up after her, Bangau flies to beside the plane"
+  },
+  {
+   "id": 6,
    "name": "lepas_landas",
    "mood": "hangat_kampung",
    "place": "ruang_kerja_kirana",
@@ -509,32 +642,35 @@
     {
      "who": "kirana",
      "pos": [
-      0.15,
       0,
-      5.8
+      0.17,
+      6.24
      ],
      "yaw": 0,
-     "layer": "front"
+     "layer": "front",
+     "action": "sit"
     },
     {
      "who": "kancil",
      "pos": [
-      -0.55,
-      0,
-      5.6
+      0.22,
+      0.17,
+      5.93
      ],
      "yaw": 0,
-     "layer": "front"
+     "layer": "front",
+     "action": "sit"
     },
     {
      "who": "bangau",
      "pos": [
-      0.95,
-      0,
-      4.6
+      -1.9,
+      0.7,
+      5.6
      ],
-     "yaw": 3.1416,
-     "layer": "front"
+     "yaw": 0,
+     "layer": "front",
+     "action": "flap"
     }
    ],
    "lines": [],
@@ -1272,6 +1408,403 @@
       "mat": "leaf_dark"
      }
     ]
+   },
+   "st_atap_studio": {
+    "kind": "architecture",
+    "real_h": 3.87,
+    "size_m": [
+     15.2,
+     3.87,
+     13.8
+    ],
+    "budget": {
+     "tris": 600,
+     "draws": 30
+    },
+    "mats": {
+     "roof": "tale:accent_2",
+     "ceiling": "tale:paper",
+     "beam": "tale:wood_dark",
+     "gable": "tale:wall",
+     "shade": "tale:accent",
+     "cord": "tale:ink",
+     "beam_b": "tale:wood_dark",
+     "beam_c": "tale:wood_dark",
+     "beam_d": "tale:wood_dark",
+     "beam_e": "tale:wood_dark",
+     "beam_f": "tale:wood_dark"
+    },
+    "parts": [
+     {
+      "op": "prism",
+      "name": "atap_miring",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "w": 15.2,
+      "h": 1.7,
+      "d": 13.8,
+      "skirt": 0.25,
+      "mat": "roof"
+     },
+     {
+      "op": "box",
+      "name": "plafon",
+      "at": [
+       0,
+       -0.08,
+       0
+      ],
+      "size": [
+       14.4,
+       0.08,
+       13.4
+      ],
+      "mat": "ceiling"
+     },
+     {
+      "op": "repeat",
+      "name": "balok_plafon",
+      "n": 5,
+      "along": "z",
+      "span": 10.4,
+      "part": {
+       "op": "box",
+       "name": null,
+       "at": [
+        0,
+        -0.26,
+        0
+       ],
+       "size": [
+        14.4,
+        0.18,
+        0.2
+       ],
+       "mat": "beam"
+      }
+     },
+     {
+      "op": "box",
+      "name": "lisplang_depan",
+      "at": [
+       0,
+       -0.3,
+       -6.85
+      ],
+      "size": [
+       15.2,
+       0.3,
+       0.1
+      ],
+      "mat": "beam_b"
+     },
+     {
+      "op": "box",
+      "name": "lisplang_belakang",
+      "at": [
+       0,
+       -0.3,
+       6.85
+      ],
+      "size": [
+       15.2,
+       0.3,
+       0.1
+      ],
+      "mat": "beam_b"
+     },
+     {
+      "op": "card",
+      "name": "gunungan_kiri",
+      "at": [
+       -7.15,
+       0,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "shape": {
+       "poly": [
+        [
+         -6.85,
+         0
+        ],
+        [
+         6.85,
+         0
+        ],
+        [
+         0,
+         1.68
+        ]
+       ]
+      },
+      "mat": "gable"
+     },
+     {
+      "op": "card",
+      "name": "gunungan_kanan",
+      "at": [
+       7.15,
+       0,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "shape": {
+       "poly": [
+        [
+         -6.85,
+         0
+        ],
+        [
+         6.85,
+         0
+        ],
+        [
+         0,
+         1.68
+        ]
+       ]
+      },
+      "mat": "gable"
+     },
+     {
+      "op": "box",
+      "name": "balok_gantung_1",
+      "at": [
+       0,
+       -0.85,
+       2.65
+      ],
+      "size": [
+       14.4,
+       0.18,
+       0.22
+      ],
+      "mat": "beam_c"
+     },
+     {
+      "op": "box",
+      "name": "balok_gantung_2",
+      "at": [
+       0,
+       -0.85,
+       4.15
+      ],
+      "size": [
+       14.4,
+       0.18,
+       0.22
+      ],
+      "mat": "beam_d"
+     },
+     {
+      "op": "box",
+      "name": "balok_gantung_3",
+      "at": [
+       0,
+       -0.85,
+       5.65
+      ],
+      "size": [
+       14.4,
+       0.18,
+       0.22
+      ],
+      "mat": "beam_e"
+     },
+     {
+      "op": "box",
+      "name": "balok_ambang_jendela",
+      "at": [
+       0,
+       -0.58,
+       6.55
+      ],
+      "size": [
+       7.6,
+       0.3,
+       0.24
+      ],
+      "mat": "beam_f"
+     },
+     {
+      "op": "cyl",
+      "name": "kabel_lampu_kiri",
+      "at": [
+       -1.8,
+       -1.95,
+       4.05
+      ],
+      "r": [
+       0.02,
+       0.02
+      ],
+      "h": 1.9,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "dome",
+      "name": "kap_lampu_kiri",
+      "at": [
+       -1.8,
+       -2.15,
+       4.05
+      ],
+      "r": 0.34,
+      "seg": 10,
+      "squash": 0.75,
+      "mat": "shade"
+     },
+     {
+      "op": "cyl",
+      "name": "kabel_lampu_kanan",
+      "at": [
+       1.8,
+       -1.95,
+       4.05
+      ],
+      "r": [
+       0.02,
+       0.02
+      ],
+      "h": 1.9,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "dome",
+      "name": "kap_lampu_kanan",
+      "at": [
+       1.8,
+       -2.15,
+       4.05
+      ],
+      "r": 0.34,
+      "seg": 10,
+      "squash": 0.75,
+      "mat": "shade"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       -3,
+       -0.85,
+       2.65
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       3,
+       -0.85,
+       2.65
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       -3,
+       -0.85,
+       4.15
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       3,
+       -0.85,
+       4.15
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       -3,
+       -0.85,
+       5.65
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     },
+     {
+      "op": "cyl",
+      "name": null,
+      "at": [
+       3,
+       -0.85,
+       5.65
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "h": 0.85,
+      "seg": 6,
+      "mat": "cord"
+     }
+    ],
+    "brief": {
+     "real_h": 3.87,
+     "features": [
+      "atap_miring",
+      "plafon",
+      "balok_gantung_2",
+      "balok_ambang_jendela",
+      "kap_lampu_kiri",
+      "gunungan_kiri"
+     ],
+     "source": "the studio's own roof: a terracotta paper gable over a cream ceiling with exposed dark beams, so the room reads roofed from inside and the wall tops never end in sky (Kirana's studio, series bible)"
+    }
    }
   },
   "biomes": {
@@ -1315,7 +1848,8 @@
       "st_landasan",
       "st_meja_kerja",
       "st_peta_dinding",
-      "st_rak_buku"
+      "st_rak_buku",
+      "st_atap_studio"
      ],
      "luar": [
       "st_dinding_jendela",
@@ -1358,7 +1892,8 @@
  },
  "kind": "studio",
  "launch": {
-  "shot": 5,
+  "shot": 6,
+  "visible_from": 1,
   "at": [
    0.08,
    1.0
@@ -1370,8 +1905,8 @@
   ],
   "via": [
    0,
-   2.0,
-   9.0
+   0.9,
+   9.8
   ],
   "to": [
    0,

@@ -26,6 +26,10 @@ type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean;
   /** the action played while the cue walks (walk window): walk (default), run... (config actions of the rig) */
   gait?: string;
+  /** the actor climbs / steps up from its mark to `to` over [u0, u1] of the shot (via = the step in between, e.g. onto
+   * a wing before the seat): a quadratic curve, facing the travel, playing `action` (default gait / walk); after the
+   * window the cue's own `action` holds at `to` (e.g. sit). Boarding is shown, never a cut to already-seated. */
+  climb?: { at: [number, number]; to: V3; via?: V3; action?: string };
   /** the actor changes over u0..u1 of the shot: to = a config transforms row (batu, emas, menjadi...); into = the cast character it becomes (menjadi) */
   transform?: TaleTransform };
 export type TaleTransform = { to: string; at: [number, number]; into?: string };
@@ -86,7 +90,10 @@ export type TaleShot = TaleShotIn & { camera: NonNullable<TaleShotIn["camera"]> 
  * Kancil on its seat, Bangau flying beside it, the travel rig itself) over [at] of its shot, along a curve from -> via ->
  * to (out through the studio window), and the tale ends inside a cloud bank over its last cloud_s seconds; the flight
  * opens out of that bank (TravelSpec.open_cloud), so studio -> T-A is one cloud transition, never a flat cut */
-export type TaleLaunch = { shot: number | string; at: [number, number]; from: V3; via: V3; to: V3; cloud_s?: number };
+export type TaleLaunch = { shot: number | string; at: [number, number]; from: V3; via: V3; to: V3; cloud_s?: number;
+  /** first shot the plane stands parked in the set at `from` (riders + crane hidden until the launch shot, the
+   * standing trio boards it on camera: cast cue climb, gated by [TALE_LAUNCH_TELEPORT]) */
+  visible_from?: number | string };
 export type TaleDoc = {
   id: string; title: string; region: string; fps: number;
   /** "studio" = the trio's own studio that opens episode 1 (no story: the story-structure / colour-script / mode gates
@@ -250,8 +257,8 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const lines = s.lines ?? [], who = new Set(lines.map((l) => l.who));
     if (!TALE_MODES.includes(s.mode)) add("TALE_MODE_SCHEMA", `shot ${s.id}: mode "${String(s.mode)}" — FIX: one of ${TALE_MODES.join(", ")}`, f0);
     // a wordless shot is allowed when it SHOWS something (a move, an acting action, a transform, a world change): shown, not told
-    const shows = (s.env?.length ?? 0) > 0 || (!!t.launch && String(t.launch.shot) === String(s.id)) || s.cast.some((c) => !!c.transform || (!!c.walk && !TALE_HOST_TRIO.includes(c.who)) || (!TALE_HOST_TRIO.includes(c.who) && !!c.action && !TALE_WORLD.acting.plain.includes(c.action)));
-    if (!lines.length && !((s.mode !== "witness" || (!!t.launch && String(t.launch.shot) === String(s.id))) && shows)) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines and nothing shown — FIX: words, or a silent beat that shows an action / move / transform / env change`, f0);
+    const shows = (s.env?.length ?? 0) > 0 || (!!t.launch && String(t.launch.shot) === String(s.id)) || s.cast.some((c) => !!c.transform || !!c.climb || (!!c.walk && !TALE_HOST_TRIO.includes(c.who)) || (!TALE_HOST_TRIO.includes(c.who) && !!c.action && !TALE_WORLD.acting.plain.includes(c.action)));
+    if (!lines.length && !shows) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines and nothing shown — FIX: words, or a silent beat that shows an action / move / climb / transform / env change`, f0);
     for (const l of lines) if (!ids.includes(l.who) && !(s.mode === "kancil_narrates" && l.who === TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who} speaks but is not in the shot`, f0);
     // shot length follows the words: a line must end inside its shot (the max_s clamp or a frames override can cut it)
     for (const l of lines) if (lineSpan(l)[1] > TL.lens[i] / t.fps + 1e-6) add("TALE_LINE_UNFIT", `shot ${s.id}: ${l.who}'s line "${l.text}" ends at ${lineSpan(l)[1].toFixed(2)} s, the shot lasts ${(TL.lens[i] / t.fps).toFixed(2)} s (band ${T.min_s}-${T.max_s} s) — FIX: fewer words, an earlier at, or split it over two shots`, f0);
@@ -310,6 +317,16 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     const L = t.launch, li = t.shots.findIndex((s) => String(s.id) === String(L.shot));
     const v3ok = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "number");
     if (li < 0 || li !== t.shots.length - 1 || !(L.at?.[0] >= 0 && L.at[1] > L.at[0] && L.at[1] <= 1) || ![L.from, L.via, L.to].every(v3ok)) add("TALE_LAUNCH_SCHEMA", `launch ${JSON.stringify({ shot: L.shot, at: L.at })} — FIX: shot = the LAST shot's id, at [u0, u1] inside 0..1 ascending, from / via / to [x, y, z]`);
+    else {
+      // boarding is shown, never a teleport (config launch): the plane stands parked in the set before the take-off
+      // and each seated rider climbs aboard on camera, ending at the plane
+      const vi = L.visible_from === undefined ? -1 : t.shots.findIndex((s) => String(s.id) === String(L.visible_from));
+      if (vi < 0 || vi >= li) add("TALE_LAUNCH_TELEPORT", `launch.visible_from ${JSON.stringify(L.visible_from)}: the plane pops into existence on the take-off shot — FIX: visible_from = an earlier shot's id, so it stands parked in the set while the trio boards it`);
+      for (const rider of [TALE_HOST_TRIO[0], TALE_HOST_TRIO[2]]) {
+        const boarded = t.shots.slice(0, li).some((s) => s.cast.some((c) => c.who === rider && c.climb && Math.hypot(c.climb.to[0] - L.from[0], c.climb.to[2] - L.from[2]) <= TALE_WORLD.launch.board_tol_m));
+        if (!boarded) add("TALE_LAUNCH_TELEPORT", `${rider} is on the floor before the take-off and seated on the plane in it, with no climb shown — FIX: a cast cue climb {at, to, via?, action?} in a pre-launch shot, ending within ${TALE_WORLD.launch.board_tol_m} m of launch.from (the seat), then action "sit"`);
+      }
+    }
   } else if (!story) add("TALE_LAUNCH_SCHEMA", "a studio without launch: the trio never takes off — FIX: launch { shot, at, from, via, to } on the last shot");
   else if (t.launch) add("TALE_LAUNCH_SCHEMA", `launch on a story tale (${t.id}) — FIX: the take-off belongs to kind "studio" (episode 1 opening)`);
   if (story) for (const m of TALE_WORLD.direction.modes_required) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the series format (config direction.modes_required) alternates the tale acting, the trio reacting and the narrator`);
@@ -325,6 +342,12 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
       for (const w of [...(e.between ?? []), ...(e.near ? [e.near] : [])]) if (!s.cast.some((c) => c.who === w)) add("TALE_ENV_SCHEMA", `shot ${s.id}: env names ${w}, who is not in the shot`);
     }
     for (const c of s.cast) if (c.gait) { const d = CAST.characters[c.who]; if (d && !CAST.actions[d.plan]?.[c.gait]) add("TALE_ACTION_UNKNOWN", `shot ${s.id}: ${c.who} moves with gait "${c.gait}", which its body (${d.plan}) has no action for — FIX: one of ${Object.keys(CAST.actions[d.plan] ?? {}).join(", ")}`); }
+    for (const c of s.cast) if (c.climb) {
+      const v3ok = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "number");
+      if (!v3ok(c.climb.to) || (c.climb.via !== undefined && !v3ok(c.climb.via)) || !Array.isArray(c.climb.at) || c.climb.at[0] < 0 || c.climb.at[1] > 1 || c.climb.at[0] >= c.climb.at[1]) add("TALE_CLIMB_SCHEMA", `shot ${s.id}: ${c.who} climb ${JSON.stringify(c.climb)} — FIX: climb {at: [u0, u1] inside 0..1 ascending, to: [x, y, z], via?: [x, y, z], action?}`);
+      const d = CAST.characters[c.who];
+      if (d && c.climb.action && !CAST.actions[d.plan]?.[c.climb.action]) add("TALE_ACTION_UNKNOWN", `shot ${s.id}: ${c.who} climbs with action "${c.climb.action}", which its body (${d.plan}) has no action for — FIX: one of ${Object.keys(CAST.actions[d.plan] ?? {}).join(", ")}`);
+    }
   }
   for (const [id, c] of Object.entries(t.cast)) if (c.size && TALE_WORLD.direction.sizes[c.size] === undefined) add("TALE_SCHEMA", `cast ${id}: size "${c.size}" — FIX: one of ${Object.keys(TALE_WORLD.direction.sizes).join(", ")}`);
   if (tIn.direction) out.push(...checkDirection(tIn));
@@ -648,12 +671,22 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
     return { pos: lerp3(s.camera.from.pos, s.camera.to.pos, su), look: lerp3(s.camera.from.look, s.camera.to.look, su) };
   };
   // where everybody stands in a shot (its cue, walk applied at u), held between appearances
-  const castAt = (id: string, i: number, u: number): { pos: THREE.Vector3; yaw: number; cue?: TaleCastCue; shot: number } | null => {
+  const castAt = (id: string, i: number, u: number): { pos: THREE.Vector3; yaw: number; cue?: TaleCastCue; shot: number; climbing?: boolean } | null => {
     for (let j = i; j >= 0; j--) {
       const c = tale.shots[j].cast.find((x) => x.who === id);
       if (!c) continue;
       const uu = j === i ? u : 1, w = c.walk ? smooth((uu - c.walk[0]) / Math.max(1e-3, c.walk[1] - c.walk[0])) : 0, st = c.walk ? w * (c.walk_m ?? 1.2) : 0;
-      return { pos: new THREE.Vector3(c.pos[0] + Math.sin(c.yaw) * st, c.pos[1], c.pos[2] + Math.cos(c.yaw) * st), yaw: c.yaw, cue: j === i ? c : undefined, shot: j };
+      const base = new THREE.Vector3(c.pos[0] + Math.sin(c.yaw) * st, c.pos[1], c.pos[2] + Math.cos(c.yaw) * st);
+      if (!c.climb) return { pos: base, yaw: c.yaw, cue: j === i ? c : undefined, shot: j };
+      // climb: from the mark (walk applied) through via to `to`, a quadratic curve on a smoothstep clock; the actor
+      // turns into the travel and back to the cue's facing at the ends, so boarding reads as one continuous move
+      const k = smooth((uu - c.climb.at[0]) / Math.max(1e-3, c.climb.at[1] - c.climb.at[0]));
+      const to = new THREE.Vector3(...c.climb.to), via = c.climb.via ? new THREE.Vector3(...c.climb.via) : base.clone().lerp(to, 0.5);
+      const pos = base.clone().multiplyScalar((1 - k) ** 2).addScaledVector(via, 2 * k * (1 - k)).addScaledVector(to, k * k);
+      const travel = Math.hypot(to.x - base.x, to.z - base.z) > 0.25 ? Math.atan2(to.x - base.x, to.z - base.z) : c.yaw;
+      let dt = travel - c.yaw; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+      const yaw = k <= 0 || k >= 1 ? c.yaw : c.yaw + dt * Math.min(1, Math.min(k, 1 - k) / 0.2);
+      return { pos, yaw, cue: j === i ? c : undefined, shot: j, climbing: k > 0 && k < 1 };
     }
     return null;
   };
@@ -822,7 +855,9 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       // across a move both shots' casts may be seen
       const inShot = (j: number) => !!tale.shots[j]?.cast.some((c) => c.who === id);
       if (!(inShot(i) || (bl && (inShot(bl.i) || inShot(bl.i + 1))))) continue;
-      let at = castAt(id, bl ? bl.i : i, bl ? 1 : us), walking = false;
+      // a move starts where the actor actually is when it begins (a walk / climb may still be finishing inside the
+      // move's first half: assuming the shot's end state teleported the actor to its mark [TALE_ACTOR_TELEPORT])
+      let at = castAt(id, bl ? bl.i : i, bl ? Math.min(1, Math.max(0, (st[bl.i + 1] - HBs[bl.i] - st[bl.i]) / Math.max(1, ln[bl.i] - 1))) : us), walking = false;
       if (bl) {
         const nx = tale.shots[bl.i + 1].cast.find((c) => c.who === id);
         if (nx && at) {
@@ -845,7 +880,7 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       const xNow = c?.transform, xDone = doneBy(id, i), xr = xNow ? XF[xNow.to] : xDone ? XF[xDone.to] : undefined;
       const xk = xNow ? smooth((u - xNow.at[0]) / Math.max(1e-3, xNow.at[1] - xNow.at[0])) : xDone ? 1 : 0;
       const frozenT = xNow && xr?.freeze && xk > 0 ? (st[i] + xNow.at[0] * (ln[i] - 1)) / tale.fps : xDone && xr?.freeze ? 0 : null;
-      a.pose({ action: walking ? "walk" : cueWalk ? c?.gait ?? "walk" : c?.action ?? "idle", t: frozenT ?? ts + (id.length % 5) * 0.37, talking: speaking.has(id) && xk === 0 });
+      a.pose({ action: at.climbing ? c?.climb?.action ?? c?.gait ?? "walk" : walking ? "walk" : cueWalk ? c?.gait ?? "walk" : c?.action ?? "idle", t: frozenT ?? ts + (id.length % 5) * 0.37, talking: speaking.has(id) && xk === 0 });
       const bs = baseScale[id] ?? 1;
       a.root.scale.setScalar(bs);
       if (xr?.becomes) { if (xk >= 0.5) a.root.visible = false; else a.root.scale.set(Math.max(0.02, 1 - 2 * xk) * bs, bs, bs); }
@@ -901,16 +936,21 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
     }
     if (launch) {
       const L = launch.L, on = launch.li >= 0 && i >= launch.li;
-      launch.plane.root.visible = launch.crane.root.visible = on;
-      if (on) {
-        // the trio is aboard: Kirana and Kancil on the seat, Bangau on the wing tip (the hosts' standing puppets leave the set)
-        for (const h of TALE_HOST_TRIO) if (actors[h]) actors[h].root.visible = false;
-        const k = smooth((us - L.at[0]) / Math.max(1e-3, L.at[1] - L.at[0])), e = 0.02;
+      const vi = L.visible_from === undefined ? launch.li : tale.shots.findIndex((s) => String(s.id) === String(L.visible_from));
+      const parked = !on && vi >= 0 && i >= vi;
+      launch.plane.root.visible = on || parked;
+      launch.crane.root.visible = on;
+      if (on || parked) {
+        // parked: the plane stands in the set at `from` with an empty seat while the standing trio boards it
+        // (climb cues); on the launch shot the trio is aboard: Kirana and Kancil on the seat, Bangau beside it
+        launch.plane.kirana.root.visible = launch.plane.kancil.root.visible = on;
+        if (on) for (const h of TALE_HOST_TRIO) if (actors[h]) actors[h].root.visible = false;
+        const k = on ? smooth((us - L.at[0]) / Math.max(1e-3, L.at[1] - L.at[0])) : 0, e = 0.02;
         const pos = launch.P(k), d = launch.P(Math.min(1, k + e)).sub(launch.P(Math.max(0, k - e)));
         const yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
         const pose = { stage: "set" as const, pos, yaw, pitch, bank: 0.1 * Math.sin(Math.PI * k), scale: launch.scale, alt01: k };
         launch.plane.pose(pose, ts);
-        launch.crane.pose(pose, ts);
+        if (on) launch.crane.pose(pose, ts);
       }
       // the last cloud_s seconds: the bank rises over the lens and covers it at the tale's end (the flight opens out of it)
       const cs = L.cloud_s ?? TRAVEL.wipe_half_s, tEnd = TL.total / tale.fps;
@@ -981,11 +1021,29 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
   const PR = TALE_WORLD.probe;
   // non-signature dressing pieces with their (static) world boxes, for the lens-brush check
   // per MESH boxes (a palm's crown box hangs high over the lens; only the parts at lens height can brush it)
-  const dress: { name: string; box: THREE.Box3; o: THREE.Object3D }[] = [];
+  const dress: { name: string; box: THREE.Box3; o: THREE.Object3D; tris: Float32Array }[] = [];
   world.root.traverse((o) => {
     if (!/^(fill|set|scatter):/.test(o.name) || o.name.split(":").length >= 3) return;
-    o.traverse((m) => { if ((m as THREE.Mesh).isMesh) dress.push({ name: o.name, box: new THREE.Box3().setFromObject(m), o }); });
+    o.traverse((m) => {
+      if (!(m as THREE.Mesh).isMesh) return;
+      // world-space triangles: a baked mesh merges every part of one colour, so its box can span a whole room
+      // (a roof's beams) and read as brushing a lens it never nears; the brush check falls back to these
+      const mesh = m as THREE.Mesh, g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+      const pos = g.getAttribute("position"), tris = new Float32Array(pos.count * 3), v = new THREE.Vector3();
+      for (let q = 0; q < pos.count; q++) { v.fromBufferAttribute(pos, q).applyMatrix4(mesh.matrixWorld); tris.set([v.x, v.y, v.z], q * 3); }
+      dress.push({ name: o.name, box: new THREE.Box3().setFromObject(m), o, tris });
+    });
   });
+  const triDist = (tris: Float32Array, p: THREE.Vector3): number => {
+    const tri = new THREE.Triangle(), cp = new THREE.Vector3();
+    let best = Infinity;
+    for (let q = 0; q + 9 <= tris.length; q += 9) {
+      tri.a.fromArray(tris, q); tri.b.fromArray(tris, q + 3); tri.c.fromArray(tris, q + 6);
+      best = Math.min(best, tri.closestPointToPoint(p, cp).distanceTo(p));
+      if (best === 0) break;
+    }
+    return best;
+  };
   const shownP = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
   // light on an actor's visible side: directional lights x facing + hemisphere / ambient, x the grade's exposure
@@ -1036,7 +1094,9 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
     for (const d of dress) {
       if (!shownP(d.o)) continue;
-      const dist = d.box.distanceToPoint(camPos), c = d.box.getCenter(new THREE.Vector3());
+      const boxDist = d.box.distanceToPoint(camPos);
+      if (boxDist >= PR.brush_m) continue;
+      const dist = triDist(d.tris, camPos), c = d.box.getCenter(new THREE.Vector3());
       if (dist < PR.brush_m && c.sub(camPos).dot(fwd) > 0) add("TALE_LENS_BRUSH", `${d.name}#${d.o.id}`, `f${f}${world.blendAt(f) ? " (camera move)" : ""}: ${d.name} is ${dist.toFixed(2)} m from the lens (< ${PR.brush_m}): it fills the frame as a blurred wall — FIX: plan the piece out of every lens path (keepClear / lens_clear_m) or bend the move around it`, f);
     }
     if (world.blendAt(f)) {

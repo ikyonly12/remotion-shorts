@@ -424,10 +424,10 @@
     }
   },
   "score": {
-    "_doc": "the SCORE bus (scripts/paper_score.py renders the cue sheet's score; src/core/paperScore.ts plans it). rms_db = RMS of the score bus over the whole video before the master (beds sit at -20 dBFS RMS: the score leads); music_bed_db = how far beds of category music (mus_*) drop under a score (the score replaces them, they would fight its key and tempo); ambience beds and textures (wind, sea, rumble) sit world_db under a score (the music leads; the world is heard under it, as in the reference, whose median spectral flatness is 0.023). duck_db = extra dip of the score under a voice. media = the reference audio bands (config/paper_quality.json audio) are judged on the mix report too.",
+    "_doc": "the SCORE bus (scripts/paper_score.py renders the cue sheet's score; src/core/paperScore.ts plans it). rms_db = RMS of the score bus over the whole video before the master (beds sit at -20 dBFS RMS: the score leads); music_bed_db = how far beds of category music (mus_*) drop under a score (the score replaces them, they would fight its key and tempo); ambience beds and textures (wind, sea, rumble) sit world_db under a score (the music leads; the world is heard under it, as in the reference, whose median spectral flatness is 0.023). duck_db = dip of the score under a voice (11 dB: at a heroic/chase climax the score runs far above its whole-file rms_db, and 6 dB left chase lines 5-7 dB over the rest, under the 8 dB gate [PAPER_VOICE_BURIED]; the voice leads, the score returns in the gaps). media = the reference audio bands (config/paper_quality.json audio) are judged on the mix report too.",
     "rms_db": -8.0,
     "music_bed_db": -18.0,
-    "duck_db": 6.0,
+    "duck_db": 11.0,
     "world_db": -12.0
   },
   "biome_ambience": {
@@ -485,8 +485,9 @@
     "anim_rooster_near": {"role": "foley", "need": "kokok ayam dekat (Sangkuriang: fajar palsu)", "stand_in": "amb_rooster_far", "query": "rooster crow close", "synth": false}
   },
   "voice": {
-    "_doc": "the VOICE (narration + cast lines, phase 9 I7). The mixer sets the voice level itself, whatever the file's level: the speech RMS (where it talks: within active_db of its loudest moment) goes to score.rms_db + over_score_db before the master, so a quiet or a hot narration file lands the same; the beds and the score duck under it (score.duck_db). Gate: scripts/qa_paper_voice.py (config/paper_journey.json voice).",
-    "over_score_db": 6.0,
+    "_doc": "the VOICE (narration + cast lines, phase 9 I7). The mixer sets the voice level itself, whatever the file's level: the speech RMS (where it talks: within active_db of its loudest moment) goes to score.rms_db + over_score_db before the master, so a quiet or a hot narration file lands the same; everything else ducks under it: beds + textures + foley + stingers by voice.duck_db, the score by score.duck_db (one-shots unducked mask chase lines). over_score_db 7: with the deeper ducks the voice stays on top at a climax without the master limiter crushing it. Gate: scripts/qa_paper_voice.py (config/paper_journey.json voice).",
+    "over_score_db": 7.0,
+    "duck_db": 10.0,
     "active_db": -30.0
   },
   "travel_world": {

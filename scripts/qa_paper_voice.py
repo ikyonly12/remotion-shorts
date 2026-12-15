@@ -283,7 +283,7 @@ def verdict(rep: dict, bands: dict = BANDS) -> list[dict]:
     issues = []
     for r in rep["lines"]:
         if r["voice_over_db"] < bands["voice_over_db_min"]:
-            issues.append({"code": "PAPER_VOICE_BURIED", "frame": None, "msg": f'line "{r["text"]}" ({r["s"]}-{r["e"]} s) sits {r["voice_over_db"]} dB over the rest (< {bands["voice_over_db_min"]}) — FIX: a deeper duck (config/paper_score.json duck_db) or a quieter bed under the line (findings I7)'})
+            issues.append({"code": "PAPER_VOICE_BURIED", "frame": None, "msg": f'line "{r["text"]}" ({r["s"]}-{r["e"]} s) sits {r["voice_over_db"]} dB over the rest (< {bands["voice_over_db_min"]}) — FIX: a deeper duck (config/paper_sound.json score.duck_db / voice.duck_db) or a quieter bed under the line (findings I7)'})
         if r["duck_db"] < bands["duck_min_db"]:
             issues.append({"code": "PAPER_DUCK_SHALLOW", "frame": None, "msg": f'under line "{r["text"]}" the rest dips {r["duck_db"]} dB (< {bands["duck_min_db"]}) — FIX: the mixer ducks beds + music under speech (paper_sound_mix.py --voice) (findings I7)'})
     return issues

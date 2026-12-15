@@ -75,6 +75,8 @@ export type TaleWorldDoc = {
     witness: { dist_m: number; y: number; look_y: number; push_m: number; open_m?: number; trio: Record<string, { d: number; x: number; yaw: number }> };
     stage_s: number; spacing_m: number; actor_yaw: number;
   };
+  /** episode-1 studio take-off boarding gate (paperTale checkTale [TALE_LAUNCH_TELEPORT]) */
+  launch: { board_tol_m: number };
   /** director layer (paperTaleDirect): beat functions, the emotion curve, pov, words that must be shown, sizes, UI safe area */
   direction: TaleDirectionConfig;
 };

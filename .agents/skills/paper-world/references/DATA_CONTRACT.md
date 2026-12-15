@@ -129,11 +129,14 @@ Episode 1 (`opening: "studio"`) opens in the trio's own 3D paper studio, played 
 |---|---|
 | `kind` | `"studio"`: not a story. No `cast`, no `direction`; the story gates (structure, pov, colour script, modes) are skipped, the craft, framing, line and camera gates still run |
 | `shots[]` | `mode: "witness"`, the trio hand placed in `cast` (speakers face the lens), hand `camera` per shot; the four host lines (greeting, follow, series rule, "let's fly to <tale>") |
-| `launch` | `{ shot, at: [u0, u1], from, via, to, cloud_s? }`: on the LAST shot the travel plane rig takes off with Kirana and Kancil on its seat and Bangau beside it, along the curve from -> via -> to (out through the studio window); the last `cloud_s` seconds a cloud bank covers the lens (`TALE_LAUNCH_SCHEMA`) |
+| `launch` | `{ shot, at: [u0, u1], from, via, to, cloud_s?, visible_from }`: on the LAST shot the travel plane rig takes off with Kirana and Kancil on its seat and Bangau beside it, along the curve from -> via -> to (out through the studio window); the last `cloud_s` seconds a cloud bank covers the lens (`TALE_LAUNCH_SCHEMA`). `visible_from` = the first shot the plane stands parked in the set at `from` (empty seat, no crane) while the trio boards it |
+| cast cue `climb` | `{ at: [u0, u1], to: [x, y, z], via?, action? }` on any shot's cast cue: the actor climbs / steps up from its mark through `via` to `to` over that window (facing the travel, playing `action`), then holds the cue's own `action` at `to` (e.g. `sit`). General vocabulary: boarding a plane, a boat, a cart |
 
 The journey's flight then opens out of that bank by itself (`opening: "studio"` sets `TravelSpec.open_cloud`), so
-studio -> T-A is one cloud transition. Walk Kirana and Kancil onto their final marks next to the plane in the shot
-before the take-off, so the hand-over to the seated riders is a small step, not a jump.
+studio -> T-A is one cloud transition. Boarding is shown, never a cut: the plane is parked visible
+(`launch.visible_from`), Kirana and Kancil walk to it and `climb` onto the wing into the seat (ending within
+`config/paper_tale_world.json` `launch.board_tol_m` of `launch.from`, then `action: "sit"`), Bangau flies to beside
+it — a rider who is on the floor before the take-off and seated in it fails `TALE_LAUNCH_TELEPORT`.
 
 ## A tale brief's director layer (plan_tale; method: `DIRECTING.md`)
 
