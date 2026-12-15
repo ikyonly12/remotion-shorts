@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-15 19:53 WIB — Rumah Emak Ep9+Ep10 render paralel selesai (izin khusus user 2026-12-15)
+
+- HEAD at writing: `2f557e9`
+
+- commits: c33ba06 lock, a025e7e+e9f5486 gate composition-registry, 7d385b7+ce69e98 gate subtitle-test, cc27c7f+2f557e9 release gate locks
+- Ep9 mesin-jahitku-bukan-warisan run 49537958892 success 20 shard, MP4 out/final/mesin-jahitku-bukan-warisan/mesin-jahitku-bukan-warisan-1080p.mp4 73,93dtk 1080x1920@30 27.022.849B, LUFS -14,77 TP -1,13, black/frozen/silence 0, preflight unified 53/53 face_probe 0 viol, download artifact timeout di script lalu manual ok
+- Ep10 jangan-jual-rumah-ibumu run 49537966874 success 20 shard, MP4 out/final/jangan-jual-rumah-ibumu/jangan-jual-rumah-ibumu-1080p.mp4 102,00dtk (waiver durasi tercatat) 1080x1920@30 33.014.816B, LUFS -14,91 TP -1,08, black/frozen/silence 0, preflight unified 53/53 face_probe 0 viol, download manual ok, short_qa OOM 2x di VM (rate_prep angka mesin lengkap)
+- fix akar 2 gate sistemik pemblokir semua render: COMPOSITION_UNREGISTERED false positive sub-komponen tertanam (StudioTale di TimunMasPaperEpisode) + test_subtitles regex basi effMaxChars maxChars ?? 16; jalur paper tidak disentuh
+- checklist stills missing WAIVED tercatat render_trigger (user no proof frame + izin render khusus), preflight TIDAK di-waive (preflight_waived=false)
+- rater prep: out/rater/7e1ff1b9076d (Ep9) + out/rater/999fa2807c39 (Ep10, flag durasi 102dtk); skor blind segar belum ada, estimasi koordinator frame-padat Ep9 ~56,5/80 WEAK Ep10 ~55,5/80 WEAK
+- residual frame-padat: Ep9 mesin jahit blob hitam minim detail, sandal biru blob, dinding krem flat dominan, frame mesin sendiri ~24-26dtk; Ep10 frame kursi/ruang kosong ~46/62-64/72-74dtk, teks plak dalil kecil sulit dibaca, teko hitam di lantai terbaca bola
+- locks: render-rumah-emak-ep9-ep10 dilepas setelah log ini; Ep6 parsial working tree tidak disentuh
+
 ## 2026-12-15 14:37 WIB — Timun Mas ronde 2 buat + render ulang selesai (103,7dtk)
 
 - HEAD at writing: `8735a8a`
