@@ -6,6 +6,15 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-15 20:27 WIB — Rumah Emak Ep5+Ep7 re-render pasangan 2 selesai (finisher, izin khusus user 2026-12-15)
+
+- HEAD at writing: `4b47b45`
+
+- Ep5 cap-jempol-yang-ditolak run 49545528226 completed success (fix f6c790c, 2344f), artifact stitched diunduh manual gh run download, MP4 out/final/cap-jempol-yang-ditolak/cap-jempol-yang-ditolak-1080p.mp4 menimpa versi 12 Des: 78,13dtk 1080x1920@30 30.224.907B LUFS -15,29 TP -1,15 LRA 5,8, black/frozen/silence 0 (black>=0,5dtk, freeze>=2dtk, silence -50dB>=2dtk).
+- Ep7 orang-asing-di-dapur-emak run 49545531986 completed success (fix 73a8233, 2211f), artifact stitched manual, MP4 out/final/orang-asing-di-dapur-emak/orang-asing-di-dapur-emak-1080p.mp4 menimpa versi 12 Des: 73,70dtk 1080x1920@30 27.605.474B LUFS -14,39 TP -1,00 LRA 8,8, black/frozen/silence 0.
+- Residual frame-padat (1 frame/2dtk, bukan tonton penuh): Ep5 ghost dissolve wajah di frame transisi (~26dtk 'bilang mau', ~52dtk 'formalitas'), wide subjek kecil + lantai foreground besar beberapa shot, blok oranye foreground menutup tepi kanan ~68-70dtk; Ep7 lantai/meja coklat gelap foreground ~30-40% frame di banyak shot, Emak terpotong dinding lubang pintu ~16/22dtk, wide dapur kosong ~64-66dtk.
+- Locks cap-jempol-yang-ditolak (f900115) + orang-asing-di-dapur-emak (4b47b45) dilepas sesudah MP4 terverifikasi. Ep6 parsial working tree + untracked tidak disentuh, Ep6/Ep8 tidak dirender, paper tidak disentuh.
+
 ## 2026-12-15 19:53 WIB — Rumah Emak Ep9+Ep10 render paralel selesai (izin khusus user 2026-12-15)
 
 - HEAD at writing: `2f557e9`
