@@ -26,6 +26,11 @@
  *   - Component names in `ALLOWLIST_NOT_AN_EPISODE` below.
  *   - A component whose import in Root.tsx (or its own file header) carries
  *     the marker comment `// NOT an episode`.
+ *   - A sub-component EMBEDDED in a live-registered episode: imported by
+ *     that episode's component file and rendered as JSX inside it (e.g. a
+ *     studio intro segment inside the episode composition). It is part of
+ *     that episode, not a standalone episode needing its own registration.
+ *     Embedding inside an UNregistered component does not exempt.
  *
  * Usage:
  *   node scripts/qa_composition_registry.mjs                       # check the repo
@@ -200,6 +205,35 @@ function seriesComponents(seriesDir) {
   return out.sort((a, b) => a.component.localeCompare(b.component));
 }
 
+// Sub-components embedded in a live-registered episode: the registered
+// episode's file imports { Sub } from a relative path ending in /Sub (or
+// ./Sub) AND renders <Sub ... />. Those are segments of that episode.
+function embeddedInLiveEpisode(seriesDir, liveByComponent) {
+  const embedded = new Set();
+  for (const { folder, component } of seriesComponents(seriesDir)) {
+    if (!liveByComponent.has(component)) continue;
+    let text = "";
+    try {
+      text = fs.readFileSync(path.join(seriesDir, folder, `${component}.tsx`), "utf8");
+    } catch {
+      continue;
+    }
+    const importRe = /import\s*\{([^}]*)\}\s*from\s*["'](\.[^"']*)["']/g;
+    for (const m of text.matchAll(importRe)) {
+      const names = m[1]
+        .split(",")
+        .map((s) => s.trim().split(/\s+as\s+/)[0].trim())
+        .filter(Boolean);
+      const base = path.basename(m[2]);
+      for (const name of names) {
+        if (name !== base) continue;
+        if (new RegExp(`<${name}[\\s/>]`).test(text)) embedded.add(name);
+      }
+    }
+  }
+  return embedded;
+}
+
 export function checkRegistry(rootPath = DEFAULT_ROOT, seriesDir = DEFAULT_SERIES_DIR) {
   const { compositions, returnRanges, text, sf } = analyzeRoot(rootPath);
   const errors = [];
@@ -231,10 +265,12 @@ export function checkRegistry(rootPath = DEFAULT_ROOT, seriesDir = DEFAULT_SERIE
   }
 
   const exempt = notAnEpisodeComponents(text, sf);
+  const embedded = embeddedInLiveEpisode(seriesDir, liveByComponent);
   for (const { folder, component } of seriesComponents(seriesDir)) {
     if (liveByComponent.has(component)) continue;
     if (ALLOWLIST_NOT_AN_EPISODE.has(component)) continue;
     if (exempt.has(component)) continue;
+    if (embedded.has(component)) continue;
     const headerPath = path.join(seriesDir, folder, `${component}.tsx`);
     try {
       const header = fs.readFileSync(headerPath, "utf8").split("\n").slice(0, 10).join("\n");
@@ -394,6 +430,43 @@ function selfTest() {
       r.errors.some((e) => e.includes("[COMPOSITION_DEAD]")),
       JSON.stringify(r.errors),
     );
+    // 8. Sub-component embedded in a live-registered episode passes
+    //    (the StudioTale-in-TimunMasPaperEpisode false positive).
+    const series8 = path.join(tmp, "series-8");
+    fs.mkdirSync(path.join(series8, "ep-a"), { recursive: true });
+    fs.writeFileSync(
+      path.join(series8, "ep-a", "EpA.tsx"),
+      'import { EpASegment } from "./EpASegment";\nexport const EpA = () => <EpASegment />;\n',
+    );
+    fs.writeFileSync(
+      path.join(series8, "ep-a", "EpASegment.tsx"),
+      "export const EpASegment = () => null;\n",
+    );
+    r = checkRegistry(liveRoot, series8);
+    check(
+      "sub-component embedded in live episode passes",
+      r.errors.length === 0,
+      JSON.stringify(r.errors),
+    );
+
+    // 9. Embedding inside an UNregistered component does NOT exempt:
+    //    both the host and its segment stay unregistered.
+    const series9 = path.join(tmp, "series-9");
+    fs.mkdirSync(path.join(series9, "ep-b"), { recursive: true });
+    fs.writeFileSync(
+      path.join(series9, "ep-b", "EpB.tsx"),
+      'import { EpBSegment } from "./EpBSegment";\nexport const EpB = () => <EpBSegment />;\n',
+    );
+    fs.writeFileSync(
+      path.join(series9, "ep-b", "EpBSegment.tsx"),
+      "export const EpBSegment = () => null;\n",
+    );
+    r = checkRegistry(unregRoot, series9);
+    check(
+      "embedded in unregistered host still fails",
+      r.errors.filter((e) => e.includes("[COMPOSITION_UNREGISTERED]")).length === 2,
+      JSON.stringify(r.errors),
+    );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -402,7 +475,7 @@ function selfTest() {
     console.error(`[SELF-TEST] FAIL: ${failures} case(s) failed`);
     return 1;
   }
-  console.log("[SELF-TEST] PASS: all 7 cases green");
+  console.log("[SELF-TEST] PASS: all 9 cases green");
   return 0;
 }
 
