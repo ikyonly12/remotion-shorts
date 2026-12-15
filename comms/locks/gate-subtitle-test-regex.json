@@ -1,0 +1,10 @@
+{
+  "area": "gate-subtitle-test-regex",
+  "owner": "muse",
+  "paths": [
+    "scripts/test_subtitles.mjs"
+  ],
+  "since": "2026-12-15T12:11:43Z",
+  "expires": "2026-12-17T12:11:43Z",
+  "note": "fix akar test_subtitles regex basi effMaxChars (blokir preflight Ep9/Ep10)"
+}
