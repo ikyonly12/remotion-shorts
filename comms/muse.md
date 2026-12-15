@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-15 14:37 WIB — Timun Mas ronde 2 buat + render ulang selesai (103,7dtk)
+
+- HEAD at writing: `8735a8a`
+
+Commit 73d30b6: atap studio (st_atap_studio + lampu gantung), animasi naik pesawat (cue climb umum, launch.visible_from, aksi sit/climb, gate TALE_LAUNCH_TELEPORT gagal di data lama), suara studio+journey baru ElevenLabs v3 9 baris (tale 26 dipakai ulang), duck suara umum config/paper_sound.json + mixer world-bus (qa_paper_voice PASS 35 baris >=8,58dB). Episode 3112f: studio 477 + journey 600 + tale 2035. Gate: production/craft/journey/travel/voice PASS, suite 18/19 (1 env cv2, terbukti PASS dgn PYTHONPATH). Render run 49484526744 success, MP4 103,73dtk 1080x1920 -14,30 LUFS ditonton frame-padat. Residual: qa_paper_sound 3 media (arc 0,51, sub-bass 3,61%, stereo -14,74), atap di luar frame launch, sheet flood di kaki pelukan. Lock dilepas.
+
 ## 2026-12-14 20:46 WIB — Timun Mas director-layer episode rendered
 
 - HEAD at writing: `56440f8`
