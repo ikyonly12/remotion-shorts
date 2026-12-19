@@ -62,6 +62,13 @@ import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab"
 import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames, paperTaleFrames, PAPER_TALE_DEFAULT } from "./lab/paperworld/JourneyLab";
 import { TimunMasPaperEpisode, TIMUN_MAS_PAPER_FRAMES } from "./series/timun-mas-paper/TimunMasPaperEpisode";
 import { SangkuriangFlat, SANGKURIANG_FLAT_FRAMES } from "./series/sangkuriang-flat/SangkuriangFlat";
+import { SangkuriangR5, R5_FRAMES } from "./series/sangkuriang-flat/r5/SangkuriangR5";
+import {
+	ProofPair1, ProofPair2, ProofPair3, PROOF_PAIR_DURATIONS,
+	R5Stills, R5_STILLS_FRAMES,
+	ProofLightClean, ProofLightDebug, PROOF_LIGHT_FRAMES,
+	HandSheet, ScarSheet, HAND_SHEET_FRAMES, SCAR_SHEET_FRAMES,
+} from "./series/sangkuriang-flat/r5/proof-comps";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -625,6 +632,17 @@ export const RemotionRoot: React.FC = () => {
 				width={1080}
 				height={1920}
 			/>
+			{/* Sangkuriang ronde 5: dunia 3D + karakter 2D. Bukti uji dulu
+			    (still + pasangan shot ber-cut), render penuh setelah user setuju. */}
+			<Composition id="SangkuriangR5" component={SangkuriangR5} durationInFrames={R5_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ProofPair1" component={ProofPair1} durationInFrames={PROOF_PAIR_DURATIONS[0]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ProofPair2" component={ProofPair2} durationInFrames={PROOF_PAIR_DURATIONS[1]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ProofPair3" component={ProofPair3} durationInFrames={PROOF_PAIR_DURATIONS[2]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5Stills" component={R5Stills} durationInFrames={R5_STILLS_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ProofLightClean" component={ProofLightClean} durationInFrames={PROOF_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ProofLightDebug" component={ProofLightDebug} durationInFrames={PROOF_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5HandSheet" component={HandSheet} durationInFrames={HAND_SHEET_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR5ScarSheet" component={ScarSheet} durationInFrames={SCAR_SHEET_FRAMES} fps={30} width={1080} height={1920} />
 		</>
 	);
 };
