@@ -205,7 +205,7 @@ const away = (x: number, z: number, r: number): number =>
 const heights: Record<LocationId, (x: number, z: number) => number> = {
   "danau-perahu": (x, z) => {
     const shore = -1.6 * sstep(-2, -10, z) + 0.9 * sstep(6, 26, z);
-    const ridge = 7 * sstep(-26, -58, z) + 4.5 * gauss(x, z, -34, -30, 20);
+    const ridge = 7 * sstep(-26, -58, z) + 3.2 * gauss(x, z, -42, -38, 30);
     return shore + ridge + 0.35 * relief(x, z, 1.7) * away(x, z, 9);
   },
   "bendungan-danau": (x, z) => {
@@ -238,24 +238,37 @@ const heights: Record<LocationId, (x: number, z: number) => number> = {
   },
   "pembangunan-malam": (x, z) => {
     const shore = -1.6 * sstep(-4, -12, z) + 0.7 * sstep(8, 28, z);
-    const ridge = 8 * sstep(-28, -60, z) + 5 * gauss(x, z, 30, -26, 18);
+    const ridge = 8 * sstep(-28, -60, z) + 3.6 * gauss(x, z, 38, -34, 27);
     return shore + ridge + 0.3 * relief(x, z, 8.8) * away(x, z, 10);
   },
   "bukit-kain-merah": (x, z) => {
-    const dome = 6 * gauss(x, z, 0, 0, 17);
+    // Punggungan memanjang barat-timur, BUKAN kubah gauss (audit R6)
+    const dome = 6 * Math.exp(-(z * z) / 190) * Math.exp(-(x * x) / 1100);
     const valleyWest = -7 * sstep(-14, -52, x);
     const eastRidge = 4 * sstep(18, 55, x);
     return dome + valleyWest + eastRidge + 0.4 * relief(x, z, 9.4) * away(x, z, 7) - 6;
   },
   gunung: (x, z) => {
-    // elongated flat-topped profile, crater dip; myth scale 50x14 m
-    const ex = x / 26;
-    const ez = z / 13;
-    const r = Math.hypot(ex, ez);
-    const cone = 14 * Math.max(0, 1 - r) ** 1.25;
-    const crater = -2.6 * gauss(x, z, 3, 0, 6.5);
-    const foothills = 2.2 * relief(x * 0.5, z * 0.5, 11.1) * sstep(0.7, 1.6, r);
-    return cone + crater + foothills - 0.4;
+    // Punggungan pelana memanjang barat-timur (skala mitos 52x14 m):
+    // profil datar + pelana tengah + DUA mangkuk kawah (Ratu timur
+    // lebar, Upas barat sempit), penampang plateau berlereng curam.
+    // Bukan kerucut/kubah mulus (audit R6 8B/9A).
+    const t = Math.min(1, Math.abs(x / 26));
+    const profile =
+      Math.pow(Math.max(0, 1 - Math.pow(t, 3.6)), 0.42) *
+      (1 - 0.1 * Math.exp(-Math.pow(x / 26 / 0.13, 2))) *
+      (1 - 0.15 * Math.exp(-Math.pow((x / 26 - 0.2) / 0.11, 2))) *
+      (1 - 0.12 * Math.exp(-Math.pow((x / 26 + 0.24) / 0.085, 2)));
+    const u = Math.min(1, Math.abs(z / 12.5));
+    const cross = Math.pow(Math.max(0, 1 - Math.pow(u, 3.1)), 0.4);
+    let h = 14 * profile * (0.1 + 0.9 * cross);
+    h -= 2.4 * gauss(x, z, 5.2, 0, 4.6); // Kawah Ratu
+    h -= 1.9 * gauss(x, z, -6.2, 0, 3.4); // Kawah Upas
+    h += 0.7 * gauss(x, z, 5.2, 5.4, 3.2) + 0.6 * gauss(x, z, -6.2, -4.2, 2.6);
+    const r = Math.hypot(x / 26, z / 13);
+    const foothills = 2.0 * relief(x * 0.5, z * 0.5, 11.1) * sstep(0.75, 1.7, r);
+    const valley = -2.2 * sstep(10, 34, z); // lembah Bandung di selatan
+    return h + foothills + valley - 0.4;
   },
   "aerial-gunung": (x, z) => heights.gunung(x / 16, z / 16) * 16,
   peta: () => 0,

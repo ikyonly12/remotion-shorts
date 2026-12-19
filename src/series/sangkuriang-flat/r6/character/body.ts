@@ -36,7 +36,7 @@ export type LayerFill =
   | 'beak' | 'eye' | 'fur' | 'furDark' | 'tail'
   // Properti pegang ronde 6 (menyatu di kartu, bukan mesh 3D)
   | 'wood' | 'woodDark' | 'clothRed' | 'clothWhite' | 'stone'
-  | 'bamboo' | 'flame' | 'flameCore' | 'petal' | 'leaf' | 'thread' | 'metal';
+  | 'bamboo' | 'flame' | 'flameCore' | 'petal' | 'leaf' | 'thread' | 'metal' | 'gold';
 
 export type Layer = {
   id: string;
@@ -250,24 +250,17 @@ export const buildBody = (
     const armDepth = (shoulder.depth + elbow.depth + wrist.depth) / 3;
     const armBand = armDepth < chest.depth - 0.025 ? 1.5 : 3.2;
     const foreMid = mid(elbow, wrist, 0.52);
-    const longSleeve = kind === 'sangkuriang' && !opts.sleeveRolled;
-    add(`sleeve${s}`, longSleeve
-      ? [
-          ellipse(shoulder, p.r.deltoid * 1.02, p.r.deltoid * 1.12),
-          capsule(shoulder, elbow, p.r.upperArm * 1.16, p.r.elbow * 1.24),
-          capsule(elbow, wrist, p.r.forearm * 1.24, p.r.wrist * 1.55),
-        ]
-      : [
-          ellipse(shoulder, p.r.deltoid * 1.02, p.r.deltoid * 1.12),
-          capsule(shoulder, elbow, p.r.upperArm * 1.16, p.r.elbow * 1.26),
-          capsule(elbow, foreMid, p.r.forearm * 1.3, p.r.forearm * 1.34),
-          ellipse(foreMid, p.r.forearm * 1.34, p.r.forearm * 0.85),
-        ], 'top', armDepth + 0.015, 20, armBand);
-    if (!longSleeve) {
-      add(`forearm${s}`, [
-        capsule(mid(elbow, wrist, 0.42), wrist, p.r.forearm, p.r.wrist),
-      ], 'skin', armDepth + 0.016, 21, armBand + 0.05);
-    }
+    // Lengan baju 3/4 untuk semua: manset di lengan bawah, kulit
+    // pergelangan terlihat menyambung tangan (bukan selang penuh).
+    add(`sleeve${s}`, [
+      ellipse(shoulder, p.r.deltoid * 0.96, p.r.deltoid * 1.05),
+      capsule(shoulder, elbow, p.r.upperArm * 1.08, p.r.elbow * 1.14),
+      capsule(elbow, foreMid, p.r.forearm * 1.16, p.r.forearm * 1.2),
+      ellipse(foreMid, p.r.forearm * 1.2, p.r.forearm * 0.78),
+    ], 'top', armDepth + 0.015, 20, armBand);
+    add(`forearm${s}`, [
+      capsule(mid(elbow, wrist, 0.4), wrist, p.r.forearm * 0.96, p.r.wrist),
+    ], 'skin', armDepth + 0.016, 21, armBand + 0.05);
     const handDir2 = {x: tip.x - wrist.x, y: tip.y - wrist.y};
     const handBuilt = buildHand(wrist, handDir2,
       (s === 'L' ? opts.handL : opts.handR) ?? 'santai', p.hand, s);
@@ -339,12 +332,20 @@ export const buildBody = (
   add('neck', [
     // Pangkal melebar ke trapezius, menyempit halus ke rahang —
     // siluet leher trapesium, bukan tabung sejajar (Bagian 8).
-    capsule(off(neckBase, {x: 0, y: 1}, 0.03), neckBase, p.r.neck * 1.38, p.r.neck * 1.12),
-    capsule(neckBase, headPivot, p.r.neck * 1.12, p.r.neck * 1.0),
-    capsule(headPivot, headCenter, p.r.neck * 1.0, p.r.neck * 0.92),
+    capsule(off(neckBase, {x: 0, y: 1}, 0.02), neckBase, p.r.neck * 1.08, p.r.neck * 0.98),
+    capsule(neckBase, headPivot, p.r.neck * 0.98, p.r.neck * 0.92),
+    capsule(headPivot, headCenter, p.r.neck * 0.92, p.r.neck * 0.86),
     // Trapezius ke bahu adalah lapisan pakaian (torso), bukan kulit —
     // kapsul kulit ke bahu membuat dada tampak terbuka (cek raster QA).
   ], 'skin', neckBase.depth + 0.004, 40, 2.6);
+
+  // Kerah: pangkal leher tertutup pakaian, bukan scoop kulit dada.
+  add('collar', [
+    ellipse(off(neckBase, {x: 0, y: 1}, 0.018),
+      Math.max(p.r.neck * 1.7, Math.abs(shL.x - shR.x) * 0.3), 0.03),
+    capsule(off(neckBase, {x: 0, y: 1}, 0.03),
+      off(shoulderC, {x: 0, y: 1}, 0.01), p.r.neck * 1.55, p.r.chest * 0.62),
+  ], 'top', neckBase.depth + 0.005, 41, 2.7);
 
   /* ---- kepala: tengkorak + rahang menyatu ---- */
   const headHalf = p.head / 2;
@@ -363,8 +364,8 @@ export const buildBody = (
   const jawC = off(headCenter, up2, -headHalf * 0.34);
   add('head', [
     ellipse(headCenter, headRx, headHalf, tiltDeg * Math.PI / 180),
-    ellipse(jawC, headRx * (kind === 'dayang' ? 0.74 : 0.82), headHalf * 0.56, tiltDeg * Math.PI / 180),
-    capsule(headPivot, jawC, p.r.neck * 1.05, headRx * 0.62),
+    ellipse(jawC, headRx * (kind === 'dayang' ? 0.66 : 0.76), headHalf * 0.54, tiltDeg * Math.PI / 180),
+    capsule(headPivot, jawC, p.r.neck * 1.0, headRx * 0.52),
   ], 'skin', headCenter.depth + 0.006, 41, 3);
 
   /* ---- rambut / sanggul / iket ---- */
@@ -381,49 +382,58 @@ export const buildBody = (
 
   if (kind === 'dayang') {
     const bunC = sector === 'belakang'
-      ? off(headCenter, up2, headHalf * 0.42)
-      : off(off(headCenter, up2, headHalf * 0.3), backDir, -headRx * 1.02);
+      ? off(headCenter, up2, headHalf * 0.5)
+      : off(off(headCenter, up2, headHalf * 0.42), backDir, -headRx * 1.12);
     add('hairBack', [
-      ellipse(bunC, headHalf * 0.5, headHalf * 0.54),
-      capsule(off(headCenter, up2, headHalf * 0.4), bunC, headHalf * 0.3),
+      ellipse(bunC, headHalf * 0.62, headHalf * 0.66),
+      capsule(off(headCenter, up2, headHalf * 0.45), bunC, headHalf * 0.34),
     ], 'hair', headCenter.depth + 0.005, 42, 2.9);
+    // Tusuk konde emas menembus sanggul (penanda perempuan terbaca).
+    add('konde', [
+      capsule(off(off(bunC, up2, headHalf * 0.34), lat2, -headHalf * 0.5),
+        off(off(bunC, up2, -headHalf * 0.1), lat2, headHalf * 0.42),
+        headHalf * 0.055, headHalf * 0.04),
+      ellipse(off(off(bunC, up2, headHalf * 0.4), lat2, -headHalf * 0.56),
+        headHalf * 0.13, headHalf * 0.13),
+    ], 'gold', headCenter.depth + 0.009, 46, 3.16);
     add('hairCap', [
-      ellipse(off(headCenter, up2, headHalf * 0.7), headRx * 0.99, headHalf * 0.42, tiltDeg * Math.PI / 180),
+      ellipse(off(headCenter, up2, headHalf * 0.78), headRx * 0.97, headHalf * 0.36, tiltDeg * Math.PI / 180),
       capsule(
-        off(off(headCenter, up2, headHalf * 0.72), lat2, -headRx * 0.9),
-        off(off(headCenter, up2, headHalf * 0.72), lat2, headRx * 0.9),
-        headHalf * 0.22,
+        off(off(headCenter, up2, headHalf * 0.8), lat2, -headRx * 0.88),
+        off(off(headCenter, up2, headHalf * 0.8), lat2, headRx * 0.88),
+        headHalf * 0.18,
       ),
-      // Rambut sisi ditarik ke sanggul (bukan beret datar).
+      // Rambut sisi tipis ditarik ke sanggul; telinga/giwang bebas.
       capsule(
-        off(off(headCenter, up2, headHalf * 0.55), lat2, -headRx * 1.0),
-        off(off(headCenter, up2, headHalf * 0.14), lat2, -headRx * 0.96),
-        headHalf * 0.13,
+        off(off(headCenter, up2, headHalf * 0.6), lat2, -headRx * 0.98),
+        off(off(headCenter, up2, headHalf * 0.3), lat2, -headRx * 0.94),
+        headHalf * 0.1,
       ),
       capsule(
-        off(off(headCenter, up2, headHalf * 0.55), lat2, headRx * 1.0),
-        off(off(headCenter, up2, headHalf * 0.14), lat2, headRx * 0.96),
-        headHalf * 0.13,
+        off(off(headCenter, up2, headHalf * 0.6), lat2, headRx * 0.98),
+        off(off(headCenter, up2, headHalf * 0.3), lat2, headRx * 0.94),
+        headHalf * 0.1,
       ),
     ], 'hair', headCenter.depth + 0.0075, 44, 3.1);
   } else if (kind === 'sangkuriang') {
     const iketShift = opts.iketShift ?? 0;
-    const bandC = off(headCenter, up2, headHalf * (0.6 + iketShift));
-    const knot = off(off(bandC, lat2, headRx * 0.98), up2, headHalf * 0.08);
+    // Pita iket di atas garis rambut: dahi + luka (b=0,46) bebas.
+    const bandC = off(headCenter, up2, headHalf * (0.82 + iketShift));
+    const knot = off(off(bandC, lat2, headRx * 0.98), up2, headHalf * 0.06);
     add('hairCap', [
-      ellipse(off(headCenter, up2, headHalf * 0.8), headRx * 1.03, headHalf * 0.28, tiltDeg * Math.PI / 180),
+      ellipse(off(headCenter, up2, headHalf * 0.92), headRx * 1.0, headHalf * 0.2, tiltDeg * Math.PI / 180),
     ], 'hair', headCenter.depth + 0.0075, 44, 3.1);
     add('iket', [
       capsule(
-        off(off(bandC, up2, -headHalf * 0.1), lat2, -headRx * 1.02),
-        off(bandC, up2, headHalf * 0.1), headHalf * 0.3),
+        off(off(bandC, up2, -headHalf * 0.08), lat2, -headRx * 1.0),
+        off(bandC, up2, headHalf * 0.08), headHalf * 0.21),
       capsule(
-        off(bandC, up2, headHalf * 0.1),
-        off(off(bandC, up2, -headHalf * 0.1), lat2, headRx * 1.02), headHalf * 0.3),
-      ellipse(knot, headHalf * 0.34, headHalf * 0.27),
-      capsule(knot, off(off(knot, up2, -headHalf * 0.58),
+        off(bandC, up2, headHalf * 0.08),
+        off(off(bandC, up2, -headHalf * 0.08), lat2, headRx * 1.0), headHalf * 0.21),
+      ellipse(knot, headHalf * 0.28, headHalf * 0.22),
+      capsule(knot, off(off(knot, up2, -headHalf * 0.5),
         lat2, headRx * 0.3 + Math.sin(opts.clothSway ?? 0) * headHalf * 0.35),
-        headHalf * 0.14, headHalf * 0.1),
+        headHalf * 0.11, headHalf * 0.08),
     ], 'iket', headCenter.depth + 0.0085, 45, 3.15);
   } else {
     const tuft = off(headCenter, up2, headHalf * 1.04);
@@ -448,14 +458,16 @@ export const buildBody = (
     armDepth: armDepths,
     aoSpots: [
       // Bayangan dagu ke leher + ketiak + pergelangan kaki (kontak).
-      {c: off(neckBase, {x: 0, y: 1}, 0.012), rx: p.r.neck * 1.5, ry: 0.028, alpha: 0.32},
-      {c: off(shL, {x: 0, y: 1}, 0.045), rx: 0.035, ry: 0.05, alpha: 0.2},
-      {c: off(shR, {x: 0, y: 1}, 0.045), rx: 0.035, ry: 0.05, alpha: 0.2},
-      {c: P(j.ankle.L), rx: 0.032, ry: 0.02, alpha: 0.22},
-      {c: P(j.ankle.R), rx: 0.032, ry: 0.02, alpha: 0.22},
+      {c: off(neckBase, {x: 0, y: 1}, 0.01), rx: p.r.neck * 1.15, ry: 0.02, alpha: 0.24},
+      {c: off(shL, {x: 0, y: 1}, 0.04), rx: 0.026, ry: 0.038, alpha: 0.1},
+      {c: off(shR, {x: 0, y: 1}, 0.04), rx: 0.026, ry: 0.038, alpha: 0.1},
+      {c: P(j.ankle.L), rx: 0.026, ry: 0.016, alpha: 0.16},
+      {c: P(j.ankle.R), rx: 0.026, ry: 0.016, alpha: 0.16},
     ],
     contacts: [],
-    faceVisible: cosAz > -0.25 && sector !== 'belakang',
+    // Profil sejati (cosAz sampai -0,55) wajah sisi tetap tampil;
+    // ambang lama -0,25 mengosongkan wajah 3A/3C/8A (audit).
+    faceVisible: cosAz > -0.55 && sector !== 'belakang',
     sector,
     meta: {sector},
     bounds: figureBounds(maskPrims),

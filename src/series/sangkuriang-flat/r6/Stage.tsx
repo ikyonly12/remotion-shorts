@@ -130,7 +130,8 @@ export const TerrainPatch: React.FC<{
     const m = pigmentMaterial('#FFFFFF', {
       kind: 'earth',
       seed: 21,
-      repeat: [1 / 3, 1 / 3],
+      repeat: [1 / 7, 1 / 7],
+      bumpScale: 0.22,
       vertexColors: true,
     });
     m.polygonOffset = true;

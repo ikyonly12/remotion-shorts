@@ -9,8 +9,9 @@
 // SET (World.tsx): LocationSet {locationId, rig, frame, progress?, shadowExtent?,
 //   segments?, hideBoat?, hideMountain?, atmosphere?, seed?} — langit, cakram,
 //   lampu, terrain, air, atmosfer fase, awan, scatter, aset hero lokasi.
-//   SkyDome, CelestialDisc, RigLights, TerrainMesh, WaterSurface, Mountain
-//   (pelana dua kawah, MOUNTAIN_RATIO 4.2), GiantBoat (24m dugout sabit,
+//   SkyDome, CelestialDisc, RigLights, TerrainMesh (+HorizonRidges
+//   3 lapis siluet horizon), WaterSurface, Mountain
+//   (pelana dua kawah dalam, MOUNTAIN_RATIO 4.2), GiantBoat (24m dugout sabit,
 //   TANPA cadik) + HullPlanking, PondokJolopong (kolong 0.50, lantai 0.57),
 //   Dam (batu susun), BambooFence, Torch (obor tanah), GedoganFrame +
 //   GEDOGAN_SOCKETS, Lesung, Stump, ContactShadow.

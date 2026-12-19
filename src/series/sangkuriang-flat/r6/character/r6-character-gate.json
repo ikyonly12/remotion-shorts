@@ -23,7 +23,7 @@
     },
     "overlap-jari-prop": {
       "ok": true,
-      "detail": "overlap jari∩prop minimum 254 sel (wajib >0)"
+      "detail": "overlap jari∩prop minimum 133 sel (wajib >0)"
     },
     "sandwich-jari": {
       "ok": true,
@@ -109,7 +109,7 @@
   },
   "weld": {
     "maxPx": 0,
-    "overlapMin": 254,
+    "overlapMin": 133,
     "sandwichBad": 0
   },
   "scar": {

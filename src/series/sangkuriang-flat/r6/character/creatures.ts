@@ -109,24 +109,19 @@ const buildJin = (
     // sampai menyentuh tanah — tanpa kaki jelas (lelembut).
     fadeBaseH = 0.3;
     const mist: Prim[] = [
-      capsule(waist, {x: pelvis.x, y: -0.34}, p.r.waist * 1.15, p.r.pelvis * 0.9),
-      capsule({x: pelvis.x, y: -0.34}, {x: pelvis.x, y: -0.16},
-        p.r.pelvis * 0.9, p.r.pelvis * 0.55),
+      capsule(waist, {x: pelvis.x, y: -0.36}, p.r.waist * 1.1, p.r.pelvis * 0.95),
+      capsule({x: pelvis.x, y: -0.36}, {x: pelvis.x, y: -0.05},
+        p.r.pelvis * 0.95, p.r.pelvis * 0.72),
+      ellipse({x: pelvis.x, y: -0.055}, p.r.pelvis * 1.05, 0.05),
     ];
-    const wisps = 7 + Math.floor(rnd() * 3);
-    for (let i = 0; i < wisps; i++) {
-      const t = i / (wisps - 1);
-      const y = -0.3 + t * 0.27;
-      const spread = (1 - t * 0.5) * 0.085;
-      mist.push(ellipse(
-        {x: pelvis.x + Math.sin(i * 2.4 + (opts.seed ?? 0)) * spread * 0.7, y},
-        spread * (0.75 + rnd() * 0.4), 0.045 - t * 0.018));
-    }
-    // Serat kabut menjuntai ke tanah (kontak, bukan melayang).
-    for (let i = -2; i <= 2; i++) {
+    // Juntai kabut tidak beraturan ke tanah (kontak, bukan melayang,
+    // bukan cincin scallop bertumpuk seperti balutan mumi).
+    for (let i = -3; i <= 3; i++) {
+      const sway = Math.sin(i * 1.9 + (opts.seed ?? 0)) * 0.03;
       mist.push(capsule(
-        {x: pelvis.x + i * 0.028, y: -0.2},
-        {x: pelvis.x + i * 0.045, y: -0.015}, 0.028, 0.008));
+        {x: pelvis.x + i * 0.02, y: -0.24 - Math.abs(i) * 0.01},
+        {x: pelvis.x + i * 0.038 + sway, y: -0.012},
+        0.034 - Math.abs(i) * 0.004, 0.014));
     }
     add('mistBase', mist, 'mist', pelvis.depth, 8, 0.4, 'kabut-pangkal');
   } else if (kind === 'jin-ipri') {
@@ -213,10 +208,10 @@ const buildJin = (
       capsule(neckBase, shL, p.r.neck * 1.9, p.r.deltoid),
       capsule(neckBase, shR, p.r.neck * 1.9, p.r.deltoid),
       capsule(shL, shR, p.r.deltoid * 0.85),
-    ], 'skin', chest.depth, 30, 2, 'kulit-buta');
+    ], 'top', chest.depth, 30, 2, 'kulit-buta');
     // Kain pinggang compang-camping.
-    add('sash', [ellipse(off(waist, {x: 0, y: 1}, 0.055),
-      p.r.waist * 1.12, 0.055)],
+    add('sash', [ellipse(off(waist, {x: 0, y: 1}, 0.05),
+      p.r.waist * 1.18, 0.038)],
     'sash', chest.depth + 0.01, 31, 2.2, 'kain-compang');
   } else {
     add('torso', [
@@ -227,21 +222,24 @@ const buildJin = (
       capsule(neckBase, shL, p.r.neck * 1.5, p.r.deltoid),
       capsule(neckBase, shR, p.r.neck * 1.5, p.r.deltoid),
       capsule(shL, shR, p.r.deltoid * 0.65),
-    ], 'skin', chest.depth, 30, 2, 'kulit-jin');
+    ], 'top', chest.depth, 30, 2, 'kulit-jin');
     add('sash', [ellipse(off(waist, {x: 0, y: 1}, 0.04),
-      p.r.waist * 1.18, 0.045)],
+      p.r.waist * 1.24, 0.03)],
     'sash', chest.depth + 0.01, 31, 2.2, 'kain-compang');
   }
 
-  /* ---- leher + kepala kecil ---- */
+  /* ---- leher + kepala (visual diperbesar: audit jin tanpa kepala) ---- */
+  const headHalfV = headHalf * (kind === 'jin-buta' ? 1.5 : 1.32);
+  const headRxV = headRx * (kind === 'jin-buta' ? 1.45 : 1.3);
+  const headCV = {x: headCenter.x, y: headCenter.y - headHalf * 0.34};
   add('neck', [
-    capsule(off(neckBase, {x: 0, y: 1}, 0.025), headCenter,
+    capsule(off(neckBase, {x: 0, y: 1}, 0.025), headCV,
       p.r.neck * 1.25, p.r.neck * 0.95),
   ], 'skin', neckBase.depth + 0.004, 40, 2.6);
-  const jawC = off(headCenter, {x: sinAz * headRx * 0.35, y: headHalf * 0.42}, 1);
+  const jawC = off(headCV, {x: sinAz * headRxV * 0.32, y: headHalfV * 0.42}, 1);
   add('head', [
-    ellipse(headCenter, headRx, headHalf),
-    ellipse(jawC, headRx * 0.72, headHalf * 0.52),
+    ellipse(headCV, headRxV, headHalfV),
+    ellipse(jawC, headRxV * 0.72, headHalfV * 0.52),
   ], 'skin', headCenter.depth + 0.006, 41, 3,
   kind === 'jin-buta' ? 'kulit-buta' : 'kulit-jin');
 
@@ -249,57 +247,74 @@ const buildJin = (
   let eyeCount = 0;
   if (kind === 'jin-buta') {
     add('hairCap', [
-      ellipse(off(headCenter, {x: 0, y: -1}, headHalf * 0.78),
-        headRx * 0.8, headHalf * 0.34),
+      ellipse(off(headCV, {x: 0, y: -1}, headHalfV * 0.8),
+        headRxV * 0.82, headHalfV * 0.36),
+      // Jambul kasar di puncak.
+      capsule(off(headCV, {x: 0, y: -headHalfV * 0.95}, 1),
+        off(headCV, {x: headRxV * 0.3, y: -headHalfV * 1.3}, 1),
+        headHalfV * 0.16, headHalfV * 0.06),
     ], 'hair', headCenter.depth + 0.008, 44, 3.1, 'rambut-jin');
     if (!back) {
-      // Alis menonjol + rahang bawah + taring kecil.
+      // Alis menonjol + taring kecil terbaca.
       add('brow', [capsule(
-        off(headCenter, {x: -headRx * 0.75, y: -headHalf * 0.18}, 1),
-        off(headCenter, {x: headRx * 0.75, y: -headHalf * 0.18}, 1),
-        headHalf * 0.2)], 'skin', headCenter.depth + 0.009, 45, 3.12, 'kulit-buta');
+        off(headCV, {x: -headRxV * 0.78, y: -headHalfV * 0.2}, 1),
+        off(headCV, {x: headRxV * 0.78, y: -headHalfV * 0.2}, 1),
+        headHalfV * 0.2)], 'hair', headCenter.depth + 0.009, 45, 3.12);
       add('fang', [
-        capsule(off(jawC, {x: -headRx * 0.4, y: headHalf * 0.3}, 1),
-          off(jawC, {x: -headRx * 0.4, y: -headHalf * 0.05}, 1), 0.006, 0.002),
-        capsule(off(jawC, {x: headRx * 0.4, y: headHalf * 0.3}, 1),
-          off(jawC, {x: headRx * 0.4, y: -headHalf * 0.05}, 1), 0.006, 0.002),
+        capsule(off(jawC, {x: -headRxV * 0.42, y: headHalfV * 0.34}, 1),
+          off(jawC, {x: -headRxV * 0.42, y: -headHalfV * 0.02}, 1), 0.007, 0.002),
+        capsule(off(jawC, {x: headRxV * 0.42, y: headHalfV * 0.34}, 1),
+          off(jawC, {x: headRxV * 0.42, y: -headHalfV * 0.02}, 1), 0.007, 0.002),
       ], 'clothWhite', headCenter.depth + 0.009, 46, 3.13);
     }
   } else {
-    // Rambut panjang menutupi sebagian muka (guriang/ipri).
+    // Rambut panjang BELAH TENGAH: juntai di sisi kepala, wajah
+    // (mata/hidung/mulut) bebas terbaca (audit kepala terpotong).
     const strands: Prim[] = [
-      ellipse(off(headCenter, {x: 0, y: -1}, headHalf * 0.55),
-        headRx * 1.05, headHalf * 0.55),
+      ellipse(off(headCV, {x: 0, y: -1}, headHalfV * 0.68),
+        headRxV * 1.02, headHalfV * 0.48),
     ];
-    const hairLen = (kind === 'jin-guriang' ? 0.34 : 0.26)
+    const hairLen = (kind === 'jin-guriang' ? 0.3 : 0.24)
       * (0.85 + rnd() * 0.3);
-    for (let i = -3; i <= 3; i++) {
-      const x0 = headCenter.x + i * headRx * 0.3;
+    for (const i of [-3, -2, -1, 1, 2, 3]) {
+      const x0 = headCV.x + i * headRxV * 0.34;
       const swayX = Math.sin(i * 1.7 + (opts.seed ?? 0)) * 0.02
-        + (opts.clothSway ?? 0) * 0.05;
+        + (opts.clothSway ?? 0) * 0.05 + Math.sign(i) * 0.015;
       strands.push(capsule(
-        {x: x0, y: headCenter.y - headHalf * 0.5},
-        {x: x0 + swayX, y: headCenter.y + hairLen * (1 - Math.abs(i) * 0.09)},
-        headHalf * 0.17, headHalf * 0.06));
+        {x: x0, y: headCV.y - headHalfV * 0.62},
+        {x: x0 + swayX, y: headCV.y + hairLen * (1 - Math.abs(i) * 0.08)},
+        headHalfV * 0.16, headHalfV * 0.05));
     }
     if (back) {
       // Belakang: massa rambut penuh menutup kepala+punggung atas.
       strands.push(ellipse(
-        {x: headCenter.x, y: headCenter.y + hairLen * 0.32},
-        headRx * 1.15, hairLen * 0.55));
+        {x: headCV.x, y: headCV.y + hairLen * 0.32},
+        headRxV * 1.15, hairLen * 0.55));
     }
     add('hairBack', strands, 'hair', headCenter.depth + 0.008, 44, 3.1, 'rambut-jin');
   }
+  if (!back) {
+    // Wajah makhluk terbaca: hidung + mulut gelap di bawah mata.
+    const cx0 = headCV.x + sinAz * headRxV * 0.38;
+    add('wajahJin', [
+      capsule({x: cx0, y: headCV.y - headHalfV * 0.05},
+        {x: cx0 + sinAz * headRxV * 0.22, y: headCV.y + headHalfV * 0.34},
+        headHalfV * 0.09, headHalfV * 0.07),
+      capsule({x: cx0 - headRxV * 0.3, y: headCV.y + headHalfV * 0.62},
+        {x: cx0 + headRxV * 0.3, y: headCV.y + headHalfV * 0.62},
+        headHalfV * 0.07, headHalfV * 0.07),
+    ], 'sash', headCenter.depth + 0.0095, 46, 3.14);
+  }
   if (!back && eyeGlow > 0.02) {
-    // Dua titik pucat (bukan mata merah kartun); profil = satu mata.
+    // Dua mata pucat terbaca (bukan titik hilang); profil = satu.
     const eyes: Prim[] = [];
-    const eyeY = headCenter.y - headHalf * 0.05;
-    const spread = headRx * 0.42 * Math.max(0.25, Math.abs(yawCos));
-    const cx = headCenter.x + sinAz * headRx * 0.45;
+    const eyeY = headCV.y - headHalfV * 0.12;
+    const spread = headRxV * 0.44 * Math.max(0.3, Math.abs(yawCos));
+    const cx = headCV.x + sinAz * headRxV * 0.38;
     const sides = sector === 'profil' ? [0] : [-1, 1];
     for (const s of sides) {
       eyes.push(ellipse({x: cx + s * spread, y: eyeY},
-        0.011 + eyeGlow * 0.006, 0.008 + eyeGlow * 0.005));
+        0.0095 + eyeGlow * 0.003, 0.007 + eyeGlow * 0.0025));
       eyeCount++;
     }
     add('eyes', eyes, 'eye', headCenter.depth + 0.01, 47, 3.2, 'mata-jin', true);
@@ -313,11 +328,11 @@ const buildJin = (
     handTip, wrist: wrist2, sockets, handDir: handDirs,
     armBand: armBands, armDepth: armDepths, handJoints,
     aoSpots: [
-      {c: off(neckBase, {x: 0, y: 1}, 0.012), rx: p.r.neck * 1.6, ry: 0.03, alpha: 0.3},
-      {c: {x: pelvis.x, y: -0.03}, rx: 0.13, ry: 0.03, alpha: 0.26},
+      {c: off(neckBase, {x: 0, y: 1}, 0.01), rx: p.r.neck * 1.2, ry: 0.02, alpha: 0.22},
+      {c: {x: pelvis.x, y: -0.03}, rx: 0.11, ry: 0.024, alpha: 0.18},
     ],
     contacts: [],
-    faceVisible: !back && cosAz > -0.25,
+    faceVisible: !back && cosAz > -0.55,
     sector,
     meta: {
       sector, eyeCount, fadeBaseH, tailSegments,

@@ -157,7 +157,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = (props) => {
       alphaTest: 0.5, transparent: false, depthWrite: true,
       side: THREE.DoubleSide,
       emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: 0.42,
+      emissiveIntensity: 0.34,
     });
     const depth = new THREE.MeshDepthMaterial({
       depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide,
@@ -181,7 +181,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = (props) => {
     const mat = mesh.material as THREE.MeshLambertMaterial;
     mat.map = tex;
     mat.emissiveMap = tex;
-    mat.emissiveIntensity = 0.55 - (props.lightResponse ?? 0.5) * 0.3;
+    mat.emissiveIntensity = 0.42 - (props.lightResponse ?? 0.5) * 0.24;
     mat.needsUpdate = true;
     (mesh.customDepthMaterial as THREE.MeshDepthMaterial).map = tex;
     (mesh.customDepthMaterial as THREE.MeshDepthMaterial).needsUpdate = true;

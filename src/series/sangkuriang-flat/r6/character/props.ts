@@ -143,34 +143,34 @@ export const buildHeldProps = (
       contacts.push({id: `${spec.kind}:${id}`, at, prop: spec.kind, hand: side});
     // AO grip: bayangan kontak jari↔properti di setiap socket pemegang.
     for (const s of sides) {
-      aoSpots.push({c: fig.sockets[s], rx: 0.035, ry: 0.03, alpha: 0.34});
+      aoSpots.push({c: fig.sockets[s], rx: 0.022, ry: 0.019, alpha: 0.22});
       contact('socket', fig.sockets[s], s);
     }
 
     switch (spec.kind) {
       case 'bunga': {
         // Bunga liar lamaran: tangkai dari grip, 5 kelopak + daun.
-        const sway = Math.sin(phase * Math.PI * 2) * 0.02;
+        const sway = Math.sin(phase * Math.PI * 2) * 0.015;
         const up = norm(add(mul(dir, 0.45), {x: sway, y: -1}));
-        const head = off(grip, up, 0.17 * sc);
-        const midStem = off(grip, up, 0.085 * sc);
+        const head = off(grip, up, 0.135 * sc);
+        const midStem = off(grip, up, 0.068 * sc);
         addLayer('tangkai', [
-          capsule(off(grip, up, -0.03), midStem, 0.006, 0.005),
-          capsule(midStem, head, 0.005, 0.004),
-          ellipse(off(midStem, perp(up), 0.028), 0.032, 0.011,
+          capsule(off(grip, up, -0.025), midStem, 0.0045, 0.004),
+          capsule(midStem, head, 0.004, 0.0032),
+          ellipse(off(midStem, perp(up), 0.02), 0.023, 0.008,
             Math.atan2(up.y, up.x) + 0.7),
-          ellipse(off(midStem, perp(up), -0.024), 0.026, 0.01,
+          ellipse(off(midStem, perp(up), -0.017), 0.019, 0.007,
             Math.atan2(up.y, up.x) - 0.8),
         ], 'leaf', 'daun');
         const petals: Prim[] = [];
         for (let i = 0; i < 5; i++) {
           const a = i / 5 * Math.PI * 2 + 0.4;
           petals.push(ellipse(
-            {x: head.x + Math.cos(a) * 0.03 * sc, y: head.y + Math.sin(a) * 0.03 * sc},
-            0.03 * sc, 0.019 * sc, a));
+            {x: head.x + Math.cos(a) * 0.019 * sc, y: head.y + Math.sin(a) * 0.019 * sc},
+            0.021 * sc, 0.013 * sc, a));
         }
         addLayer('kelopak', petals, 'petal', 'kelopak');
-        addLayer('inti', [ellipse(head, 0.016 * sc, 0.016 * sc)], 'thread', 'inti-bunga');
+        addLayer('inti', [ellipse(head, 0.011 * sc, 0.011 * sc)], 'thread', 'inti-bunga');
         contact('tangkai', grip, primary);
         break;
       }
@@ -244,14 +244,26 @@ export const buildHeldProps = (
         addLayer('tongkat', [capsule(near, far, 0.011, 0.009)], 'wood', 'serat-kayu',
           [near, grip, far]);
         const hang = rot({x: sway, y: 1}, 0);
-        const knot = off(far, hang, 0.05);
-        const sackC = off(far, hang, 0.19 * sc);
+        const knot = off(far, hang, 0.045);
+        const sackC = off(far, hang, 0.165 * sc);
+        // Leher kain terpilin dari tongkat ke simpul, badan kain
+        // menggantung berat (bawah lebar), dua ekor kain bebas.
         addLayer('kain', [
-          capsule(far, knot, 0.014, 0.02),
-          ellipse(sackC, 0.115 * sc, 0.13 * sc, sway * 0.6),
-          ellipse(off(sackC, {x: 0, y: -1}, 0.09 * sc), 0.07 * sc, 0.05 * sc),
-          ellipse(knot, 0.032, 0.026),
+          capsule(far, knot, 0.012, 0.018),
+          capsule(knot, off(sackC, {x: 0, y: -1}, 0.055 * sc), 0.02, 0.045 * sc),
+          ellipse(sackC, 0.082 * sc, 0.088 * sc, sway * 0.6),
+          ellipse(off(sackC, {x: 0, y: 1}, 0.045 * sc), 0.068 * sc, 0.05 * sc),
+          ellipse({x: sackC.x - 0.045 * sc, y: sackC.y + 0.01}, 0.045 * sc, 0.06 * sc),
+          ellipse({x: sackC.x + 0.045 * sc, y: sackC.y + 0.01}, 0.045 * sc, 0.06 * sc),
+          // Ekor kain dari simpul menjuntai di dua sisi.
+          capsule(knot, {x: knot.x - 0.085, y: knot.y + 0.13}, 0.014, 0.007),
+          capsule(knot, {x: knot.x + 0.08, y: knot.y + 0.11}, 0.013, 0.007),
         ], 'clothRed', 'lipatan-buntelan', [far, knot, sackC]);
+        addLayer('simpul', [
+          ellipse(knot, 0.028, 0.022),
+          capsule({x: knot.x - 0.03, y: knot.y - 0.012}, {x: knot.x + 0.03, y: knot.y + 0.012},
+            0.009, 0.009),
+        ], 'sash', 'simpul-buntelan');
         contact('tongkat', grip, primary);
         break;
       }
@@ -260,22 +272,23 @@ export const buildHeldProps = (
         // tegak lurus gagang, muka palu rata, cincin pengikat.
         const swing = (phase - 0.5) * 70 + (spec.angleDeg ?? 0);
         const handleDir = rot(norm(add(mul(dir, 0.75), {x: 0, y: -0.65})), swing);
-        const butt = off(grip, handleDir, -0.09 * sc);
-        const headC = off(grip, handleDir, 0.3 * sc);
-        addLayer('gagang', [capsule(butt, headC, 0.016 * sc, 0.014 * sc)],
+        const butt = off(grip, handleDir, -0.1 * sc);
+        const headC = off(grip, handleDir, 0.32 * sc);
+        addLayer('gagang', [capsule(butt, headC, 0.013 * sc, 0.011 * sc)],
           'wood', 'serat-kayu', [butt, grip, headC]);
         const headAxis = perp(handleDir);
-        const hA = off(headC, headAxis, -0.11 * sc);
-        const hB = off(headC, headAxis, 0.11 * sc);
+        const hA = off(headC, headAxis, -0.078 * sc);
+        const hB = off(headC, headAxis, 0.078 * sc);
+        // Kepala silinder pendek berwajah rata (bukan tong/lollipop).
         addLayer('kepala', [
-          capsule(hA, hB, 0.062 * sc, 0.062 * sc),
-          ellipse(hA, 0.062 * sc, 0.062 * sc),
-          ellipse(hB, 0.058 * sc, 0.058 * sc),
+          capsule(hA, hB, 0.052 * sc, 0.052 * sc),
+          ellipse(hA, 0.03 * sc, 0.052 * sc, Math.atan2(handleDir.y, handleDir.x)),
+          ellipse(hB, 0.03 * sc, 0.052 * sc, Math.atan2(handleDir.y, handleDir.x)),
         ], 'woodDark', 'serat-kepala-palu', [hA, headC, hB]);
-        addLayer('cincin', [-0.036, 0.036].map((o) => {
+        addLayer('cincin', [-0.05, 0.05].map((o) => {
           const c = off(headC, headAxis, o * sc);
-          return capsule(off(c, handleDir, -0.06 * sc),
-            off(c, handleDir, 0.06 * sc), 0.009 * sc, 0.009 * sc);
+          return capsule(off(c, handleDir, -0.052 * sc),
+            off(c, handleDir, 0.052 * sc), 0.007 * sc, 0.007 * sc);
         }), 'metal', 'cincin-palu');
         contact('gagang', grip, primary);
         contact('muka-palu', hB, primary);
@@ -287,8 +300,8 @@ export const buildHeldProps = (
         const isPlank = spec.kind === 'papan';
         const gripDist = hand === 'both'
           ? Math.hypot(gripR.x - gripL.x, gripR.y - gripL.y) : 0;
-        const len = Math.max((isPlank ? 1.15 : 0.98) * sc, gripDist + 0.34);
-        const rad = (isPlank ? 0.042 : 0.075) * sc;
+        const len = Math.max((isPlank ? 0.98 : 0.92) * sc, gripDist + 0.3);
+        const rad = (isPlank ? 0.032 : 0.068) * sc;
         let axis: Vec2;
         let center: Vec2;
         if (hand === 'both') {
@@ -303,9 +316,16 @@ export const buildHeldProps = (
         }
         const a = off(center, axis, -len / 2);
         const b = off(center, axis, len / 2);
+        const axisPerp = perp(axis);
         const prims: Prim[] = isPlank
-          ? [capsule(a, b, rad, rad),
-             ellipse(a, rad * 0.9, rad), ellipse(b, rad * 0.9, rad)]
+          // Papan pipih: tiga kapsul sejajar = sisi rata, ujung potong
+          // rata; lebar ±0,13H, tebal terbaca dari serat + tepi gelap.
+          ? [-0.034, 0, 0.034].map((o) => capsule(
+              off(a, axisPerp, o * sc), off(b, axisPerp, o * sc), rad, rad))
+            .concat([
+              ellipse(a, rad * 0.8, 0.062 * sc, Math.atan2(axis.y, axis.x)),
+              ellipse(b, rad * 0.8, 0.062 * sc, Math.atan2(axis.y, axis.x)),
+            ])
           : [capsule(a, b, rad, rad * 0.92),
              ellipse(a, rad * 0.92, rad), ellipse(b, rad * 0.85, rad * 0.92)];
         addLayer('badan', prims, isPlank ? 'wood' : 'woodDark',
@@ -318,19 +338,19 @@ export const buildHeldProps = (
         // Batu dipikul dua tangan dari bawah: dasar batu menyentuh
         // kedua socket, faset tidak beraturan berbiji.
         const center = hand === 'both'
-          ? off(lerpPt(gripL, gripR, 0.5), {x: 0, y: -1}, 0.13 * sc)
-          : off(grip, {x: 0, y: -1}, 0.13 * sc);
-        const prims: Prim[] = [ellipse(center, 0.135 * sc, 0.11 * sc)];
+          ? off(lerpPt(gripL, gripR, 0.5), {x: 0, y: -1}, 0.105 * sc)
+          : off(grip, {x: 0, y: -1}, 0.105 * sc);
+        const prims: Prim[] = [ellipse(center, 0.105 * sc, 0.086 * sc)];
         for (let i = 0; i < 7; i++) {
           const a = i / 7 * Math.PI * 2 + rnd() * 0.4;
-          const rr = 0.075 + rnd() * 0.045;
+          const rr = 0.055 + rnd() * 0.035;
           prims.push(ellipse(
             {x: center.x + Math.cos(a) * rr * sc, y: center.y + Math.sin(a) * rr * 0.8 * sc},
-            (0.07 + rnd() * 0.05) * sc, (0.06 + rnd() * 0.04) * sc, a));
+            (0.052 + rnd() * 0.036) * sc, (0.045 + rnd() * 0.03) * sc, a));
         }
         // Jembatan dasar ke kedua socket supaya kontak tidak melayang.
-        prims.push(capsule(center, gripL, 0.07 * sc, 0.045 * sc));
-        if (hand === 'both') prims.push(capsule(center, gripR, 0.07 * sc, 0.045 * sc));
+        prims.push(capsule(center, gripL, 0.055 * sc, 0.04 * sc));
+        if (hand === 'both') prims.push(capsule(center, gripR, 0.055 * sc, 0.04 * sc));
         addLayer('badan', prims, 'stone', 'faset-batu', [center]);
         contact('dasar', gripL, 'L');
         if (hand === 'both') contact('dasar', gripR, 'R');
@@ -368,45 +388,46 @@ export const buildHeldProps = (
         if (hand === 'both') {
           const topL = gripL;
           const topR = gripR;
-          const drop = (isBoeh ? 0.44 : 0.5) * sc;
+          const drop = (isBoeh ? 0.35 : 0.39) * sc;
           // Spine = garis tengah kain dari tengah dua grip ke bawah,
           // melebar; sudut-sudut atas tetap menempel socket.
           for (let i = 0; i <= N; i++) {
             const t = i / N;
             const cx = (topL.x + topR.x) / 2
-              + Math.sin(wave + t * 4.2) * amp * t;
+              + Math.sin(wave + t * 4.2) * amp * t
+              + t * t * 0.14; // berkibar ke samping, wajah bebas
             const cy = (topL.y + topR.y) / 2 + drop * t
               - Math.sin(t * Math.PI) * 0.05 * Math.cos(wave);
             spine.push({x: cx, y: cy});
           }
-          const halfW = Math.min(0.3, Math.max(0.15,
+          const halfW = Math.min(0.19, Math.max(0.12,
             Math.hypot(topR.x - topL.x, topR.y - topL.y) / 2)) * sc;
           const prims: Prim[] = [
             // Bahu kain menyambung kedua socket (tidak melayang).
-            capsule(topL, spine[1], 0.052, halfW * 0.5),
-            capsule(topR, spine[1], 0.052, halfW * 0.5),
-            ...chain(spine, halfW * 0.62, halfW * 0.5),
+            capsule(topL, spine[1], 0.04, halfW * 0.42),
+            capsule(topR, spine[1], 0.04, halfW * 0.42),
+            ...chain(spine, halfW * 0.52, halfW * 0.44),
           ];
           // Rumbai ujung bebas.
           for (let i = -3; i <= 3; i++) {
             const base = {x: spine[N].x + i * halfW * 0.12, y: spine[N].y + halfW * 0.15};
             prims.push(capsule(base,
-              {x: base.x + Math.sin(wave + i) * 0.015, y: base.y + 0.09 * sc},
-              0.009, 0.004));
+              {x: base.x + Math.sin(wave + i) * 0.012, y: base.y + 0.06 * sc},
+              0.006, 0.003));
           }
           addLayer('lembar', prims, isBoeh ? 'clothWhite' : 'clothRed',
             isBoeh ? 'anyaman-boeh' : 'border-sinjang', spine, 0, isBoeh);
           contact('sudut', topL, 'L');
           contact('sudut', topR, 'R');
         } else {
-          const flow = norm(add(mul(dir, -0.4), {x: facing >= 0 ? 0.8 : -0.8, y: 0.55}));
+          const flow = norm(add(mul(dir, -0.3), {x: facing >= 0 ? 1 : -1, y: -0.05}));
           for (let i = 0; i <= N; i++) {
             const t = i / N;
-            const p = off(grip, flow, t * 0.85 * sc);
-            p.y += Math.sin(wave + t * 5) * amp * t + t * t * 0.18;
+            const p = off(grip, flow, t * 0.6 * sc);
+            p.y += Math.sin(wave + t * 5) * amp * t + t * t * 0.12;
             spine.push(p);
           }
-          addLayer('lembar', chain(spine, 0.11 * sc, 0.075 * sc),
+          addLayer('lembar', chain(spine, 0.066 * sc, 0.048 * sc),
             isBoeh ? 'clothWhite' : 'clothRed',
             isBoeh ? 'anyaman-boeh' : 'border-sinjang', spine, 0, isBoeh);
           contact('sudut', grip, primary);
@@ -466,7 +487,7 @@ export const buildHeldProps = (
       const d = fig.handDir[s];
       layers.push({
         id: `prop-${spec.kind}-grip${s}`,
-        prims: [capsule(off(g, d, -0.035), off(g, d, 0.035), 0.026, 0.026)],
+        prims: [capsule(off(g, d, -0.03), off(g, d, 0.03), 0.013, 0.013)],
         fill: fillOf[spec.kind],
         depth: fig.armDepth[s] + 0.017,
         order: order++,

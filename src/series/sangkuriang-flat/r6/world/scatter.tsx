@@ -44,6 +44,19 @@ const useInstances = (
 };
 
 /**
+ * Dorong warna instance ke hijau jenuh: warna scene yang desaturasi
+ * (#2E3A30 dsb) terbaca abu-abu di bawah fill dingin + emissive lama
+ * (cacat sistemik audit R6). Hue dijaga, saturasi+value dinaikkan;
+ * cahaya fase (senja/malam/fajar) tetap yang mewarnai akhirnya.
+ */
+const vividGreen = (c: THREE.Color): THREE.Color => {
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  const h = hsl.h > 0.16 && hsl.h < 0.48 ? hsl.h : 0.32;
+  return c.setHSL(h, Math.max(hsl.s, 0.52), Math.min(0.52, Math.max(hsl.l, 0.3)));
+};
+
+/**
  * Rumput instancing kartu alpha silang-sudut acak. Angin: vertex shader
  * membengkokkan ujung kartu (uv.y) dengan fase dari posisi instance —
  * gelombang angin berjalan melintasi lapangan.
@@ -76,19 +89,28 @@ export const GrassInstances: React.FC<{
     const cB = new THREE.Color(colors[1]);
     const tmp = new THREE.Color();
     const out: Xform[] = [];
-    for (let i = 0; i < count; i++) {
+    // Cap keras: pemanggil lama meminta 420 kartu foreground;
+    // separuh frame jadi dinding rumput (audit R6). 200 cukup.
+    const n = Math.min(count, 200);
+    for (let i = 0; i < n; i++) {
       const a = rand() * Math.PI * 2;
       const r = Math.sqrt(rand()) * radius;
       const x = center[0] + Math.cos(a) * r;
-      const z = center[2] + Math.sin(a) * r * 0.74;
+      const lz = Math.sin(a) * r * 0.74;
+      const z = center[2] + lz;
+      // Foreground selatan (+z, dekat kamera) menipis + memendek:
+      // rumput tidak boleh jadi tirai separuh frame.
+      const fg = Math.max(0, lz / Math.max(1, radius));
+      if (fg > 0.3 && rand() < (fg - 0.3) * 1.1) continue;
       const y = ground(x, z);
       if (y < -0.3) continue; // jangan tumbuh di air
-      const h = (0.34 + rand() * 0.4) * heightScale;
+      const h = (0.2 + rand() * 0.24) * heightScale * (1 - fg * 0.42);
       tmp.copy(cA).lerp(cB, rand());
+      vividGreen(tmp);
       out.push({
-        pos: [x, y + h / 2 - 0.02, z],
+        pos: [x, y + h / 2 - 0.035, z],
         rotY: rand() * Math.PI,
-        scale: [h * 1.15, h, 1],
+        scale: [h * 1.6, h, 1],
         color: `#${tmp.getHexString()}`,
       });
     }
@@ -153,20 +175,20 @@ export const ShrubInstances: React.FC<{
   const ref = useRef<THREE.InstancedMesh>(null);
   const items = useMemo<Xform[]>(() => {
     const rand = mulberry32(seed * 8191);
-    const palette = ["#356B44", "#3E7A4E", "#2E5E3E", "#4A8552"];
+    const palette = ["#2F7A44", "#3E9250", "#27663A", "#4FA35A"];
     const out: Xform[] = [];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < Math.min(count, 44); i++) {
       const a = rand() * Math.PI * 2;
       const r = minRadius + Math.sqrt(rand()) * (radius - minRadius);
       const x = center[0] + Math.cos(a) * r;
       const z = center[2] + Math.sin(a) * r * 0.78;
       const y = ground(x, z);
       if (y < -0.3) continue;
-      const w = 0.7 + rand() * 1.1;
+      const w = 0.55 + rand() * 0.85;
       const yaw = rand() * Math.PI;
       const color = palette[Math.floor(rand() * palette.length)];
-      out.push({ pos: [x, y + w * 0.3, z], rotY: yaw, scale: [w, w * 0.62, 1], color });
-      out.push({ pos: [x, y + w * 0.3, z], rotY: yaw + Math.PI / 2, scale: [w, w * 0.62, 1], color });
+      out.push({ pos: [x, y + w * 0.26, z], rotY: yaw, scale: [w, w * 0.58, 1], color });
+      out.push({ pos: [x, y + w * 0.26, z], rotY: yaw + Math.PI / 2, scale: [w, w * 0.58, 1], color });
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,7 +218,7 @@ export const StoneInstances: React.FC<{
   seed?: number;
   ground: (x: number, z: number) => number;
   sizeRange?: readonly [number, number];
-}> = ({ center, radius = 12, count = 70, seed = 19, ground, sizeRange = [0.14, 0.62] }) => {
+}> = ({ center, radius = 12, count = 70, seed = 19, ground, sizeRange = [0.12, 0.44] }) => {
   const ref = useRef<THREE.InstancedMesh>(null);
   const items = useMemo<Xform[]>(() => {
     const rand = mulberry32(seed * 27183);
@@ -207,12 +229,14 @@ export const StoneInstances: React.FC<{
       const x = center[0] + Math.cos(a) * r;
       const z = center[2] + Math.sin(a) * r * 0.8;
       const s = sizeRange[0] + rand() * (sizeRange[1] - sizeRange[0]);
-      const gray = 0.82 + rand() * 0.36;
-      const col = new THREE.Color("#8E9186").multiplyScalar(gray);
+      // batu sungai berlumut: abu-hijau-cokelat, bukan abu polos
+      const col = new THREE.Color("#7E8A76")
+        .lerp(new THREE.Color("#9A8A72"), rand() * 0.55)
+        .multiplyScalar(0.82 + rand() * 0.36);
       out.push({
-        pos: [x, ground(x, z) + s * 0.32, z],
+        pos: [x, ground(x, z) + s * 0.2, z],
         rotY: rand() * Math.PI * 2,
-        scale: [s * (1.1 + rand() * 0.5), s * 0.78, s],
+        scale: [s * (1.15 + rand() * 0.55), s * 0.62, s],
         color: `#${col.getHexString()}`,
       });
     }
@@ -221,15 +245,20 @@ export const StoneInstances: React.FC<{
   }, [seed, count, radius]);
   useInstances(ref, items);
   const geometry = useMemo(() => {
-    const geo = new THREE.IcosahedronGeometry(1, 1);
+    // Detail 2 + displace halus searah normal (fungsi arah, bukan
+    // acak per-vertex): batu membulat, bukan poligon kentang.
+    const geo = new THREE.IcosahedronGeometry(1, 2);
     const pos = geo.attributes.position as THREE.BufferAttribute;
-    const rand = mulberry32(seed * 40503);
-    const seen = new Map<string, number>();
+    const ph = seed * 1.37;
     for (let i = 0; i < pos.count; i++) {
-      const key = `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`;
-      if (!seen.has(key)) seen.set(key, 0.82 + rand() * 0.36);
-      const f = seen.get(key)!;
-      pos.setXYZ(i, pos.getX(i) * f, pos.getY(i) * f, pos.getZ(i) * f);
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const f =
+        1 +
+        0.13 * Math.sin(vx * 3.1 + ph) * Math.cos(vz * 2.7 - ph) +
+        0.08 * Math.sin(vy * 4.3 + vz * 2.2 + ph * 2);
+      pos.setXYZ(i, vx * f, vy * f * 0.86, vz * f);
     }
     geo.computeVertexNormals();
     return geo;

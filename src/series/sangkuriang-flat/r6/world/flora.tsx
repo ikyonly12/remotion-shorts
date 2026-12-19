@@ -29,18 +29,20 @@ declare module "react" {
 
 export type TreeSpecies = "hutan" | "aren" | "beringin" | "bambu" | "pisang";
 
+// Tinggi diturunkan (audit R6): pohon 15-24 m di jarak staging
+// portrait = tiang polos, kanopi selalu di luar frame atas.
 export const SPECIES_HEIGHT_M: Record<TreeSpecies, readonly [number, number]> = {
-  hutan: [15, 24],
-  aren: [9, 14],
-  beringin: [9, 14],
-  bambu: [8, 13],
+  hutan: [11, 16],
+  aren: [7.5, 10.5],
+  beringin: [7.5, 10.5],
+  bambu: [6.5, 10],
   pisang: [2.6, 4.2],
 };
 
-const CANOPY = ["#3E7A4E", "#4A8552", "#356B44", "#578F57", "#2E5E3E"];
+const CANOPY = ["#2F7A44", "#3E9250", "#27663A", "#57A85E", "#1F5C34"];
 const pick = (rand: () => number) => CANOPY[Math.floor(rand() * CANOPY.length)];
 
-const barkMat = (seed: number, color = "#5E4630") =>
+const barkMat = (seed: number, color = "#6B4E33") =>
   pigmentMaterial(color, { kind: "wood", seed: (seed % 9) + 3, repeat: [2, 4], emissiveIntensity: 0.04 });
 
 // ---------- hero per spesies ----------
@@ -81,17 +83,19 @@ const Card: React.FC<{
 export const ForestTree: React.FC<SpeciesProps> = ({ position, seed = 1, scale = 1, rotationY = 0 }) => {
   const parts = useMemo(() => {
     const rand = mulberry32(seed * 31337);
-    const H = (17 + rand() * 6) * scale;
-    const clearH = H * (0.62 + rand() * 0.1);
-    const crownW = H * (0.48 + rand() * 0.12);
+    const H = (12 + rand() * 4.5) * scale;
+    // Kanopi mulai di ~46% tinggi: payung MASUK frame portrait,
+    // batang tidak lagi tiang telanjang (audit R6).
+    const clearH = H * (0.44 + rand() * 0.08);
+    const crownW = H * (0.6 + rand() * 0.14);
     const fins = 4 + Math.floor(rand() * 3);
-    const cards = Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 9) * Math.PI * 2 + rand() * 0.5;
-      const r = crownW * (0.18 + rand() * 0.3);
+    const cards = Array.from({ length: 14 }, (_, i) => {
+      const a = (i / 14) * Math.PI * 2 + rand() * 0.5;
+      const r = crownW * (0.14 + rand() * 0.34);
       return {
-        pos: [Math.cos(a) * r, clearH + (rand() - 0.3) * H * 0.09, Math.sin(a) * r] as Vec3,
-        rot: [-0.5 - rand() * 0.5, rand() * Math.PI, (rand() - 0.5) * 0.4] as Vec3,
-        size: [crownW * (0.42 + rand() * 0.2), crownW * 0.3] as const,
+        pos: [Math.cos(a) * r, clearH + rand() * H * 0.42, Math.sin(a) * r] as Vec3,
+        rot: [-0.35 - rand() * 0.55, rand() * Math.PI, (rand() - 0.5) * 0.4] as Vec3,
+        size: [crownW * (0.46 + rand() * 0.22), crownW * 0.34] as const,
         color: pick(rand),
       };
     });
@@ -117,13 +121,18 @@ export const ForestTree: React.FC<SpeciesProps> = ({ position, seed = 1, scale =
         );
       })}
       <mesh position={[0, parts.clearH / 2, 0]} material={trunk} castShadow receiveShadow>
-        <cylinderGeometry args={[0.34 * scale, 0.62 * scale, parts.clearH, 9]} />
+        <cylinderGeometry args={[0.3 * scale, 0.58 * scale, parts.clearH, 9]} />
+      </mesh>
+      {/* batang lanjut ke dalam kanopi + cabang bertingkat berdaun:
+          tidak ada ujung batang terpotong menggantung */}
+      <mesh position={[0, parts.clearH + parts.H * 0.16, 0]} material={trunk} castShadow>
+        <cylinderGeometry args={[0.14 * scale, 0.3 * scale, parts.H * 0.36, 8]} />
       </mesh>
       {/* cabang primer horizontal ke payung */}
-      {[0.4, 2.5, 4.4].map((a, i) => (
+      {[0.4, 1.6, 2.5, 3.6, 4.4, 5.5].map((a, i) => (
         <mesh
           key={i}
-          position={[Math.cos(a) * parts.crownW * 0.22, parts.clearH + 0.3 * scale, Math.sin(a) * parts.crownW * 0.22]}
+          position={[Math.cos(a) * parts.crownW * 0.22, parts.clearH + (i % 3) * parts.H * 0.11, Math.sin(a) * parts.crownW * 0.22]}
           rotation={[Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15]}
           material={trunk}
           castShadow
@@ -142,32 +151,44 @@ export const ForestTree: React.FC<SpeciesProps> = ({ position, seed = 1, scale =
 export const ArenPalm: React.FC<SpeciesProps> = ({ position, seed = 2, scale = 1, rotationY = 0 }) => {
   const parts = useMemo(() => {
     const rand = mulberry32(seed * 27183);
-    const H = (10.5 + rand() * 3.5) * scale;
-    const fronds = 12 + Math.floor(rand() * 5);
+    const H = (8 + rand() * 2.5) * scale;
+    const fronds = 15 + Math.floor(rand() * 4);
     return {
       H,
       frondCards: Array.from({ length: fronds }, (_, i) => {
         const a = (i / fronds) * Math.PI * 2 + rand() * 0.4;
-        const pitch = 0.45 + rand() * 0.75; // tegak-menyebar, bukan melengkung jatuh
-        const L = (4.6 + rand() * 1.8) * scale;
+        // Dua cincin: pelepah muda tegak + pelepah tua menjuntai,
+        // pangkal semua bertemu di bonggol mahkota (terbaca palem).
+        const ring = i % 3 === 0 ? 0.55 : 0.05;
+        const pitch = ring + rand() * 0.35;
+        const L = (3.8 + rand() * 1.5) * scale;
         return {
-          pos: [Math.cos(a) * L * 0.34, H + Math.sin(pitch) * L * 0.3, Math.sin(a) * L * 0.34] as Vec3,
-          rot: [0, -a + Math.PI / 2, pitch - 0.9] as Vec3,
-          size: [L, L * 0.52] as const,
+          pos: [Math.cos(a) * L * 0.38, H + Math.sin(pitch) * L * 0.34, Math.sin(a) * L * 0.38] as Vec3,
+          rot: [0, -a + Math.PI / 2, pitch - 0.62] as Vec3,
+          size: [L, L * 0.56] as const,
           color: pick(rand),
         };
       }),
     };
   }, [seed, scale]);
   const trunk = useMemo(
-    () => pigmentMaterial("#33261A", { kind: "thatch", seed: 5, repeat: [3, 6], emissiveIntensity: 0.03 }),
+    () => pigmentMaterial("#4A3826", { kind: "thatch", seed: 5, repeat: [3, 6], emissiveIntensity: 0.045 }),
     [],
   );
   const fruit = useMemo(() => pigmentMaterial("#7A5A2E", { kind: "stone", seed: 6, emissiveIntensity: 0.04 }), []);
   return (
     <group position={position as unknown as [number, number, number]} rotation={[0, rotationY, 0]}>
       <mesh position={[0, parts.H / 2, 0]} material={trunk} castShadow receiveShadow>
-        <cylinderGeometry args={[0.21 * scale, 0.3 * scale, parts.H, 9]} />
+        <cylinderGeometry args={[0.24 * scale, 0.38 * scale, parts.H, 9]} />
+      </mesh>
+      {/* cincin bekas pelepah + bonggol mahkota tempat pelepah lahir */}
+      {[0.22, 0.45, 0.68, 0.86].map((fy) => (
+        <mesh key={fy} position={[0, parts.H * fy, 0]} material={trunk} castShadow>
+          <cylinderGeometry args={[0.34 * scale, 0.37 * scale, 0.16 * scale, 9]} />
+        </mesh>
+      ))}
+      <mesh position={[0, parts.H + 0.08 * scale, 0]} material={trunk} castShadow>
+        <sphereGeometry args={[0.42 * scale, 10, 8]} />
       </mesh>
       {/* tandan buah menggantung di bawah mahkota */}
       {[0.5, 2.8].map((a, i) => (
@@ -195,22 +216,31 @@ export const ArenPalm: React.FC<SpeciesProps> = ({ position, seed = 2, scale = 1
 export const Beringin: React.FC<SpeciesProps> = ({ position, seed = 3, scale = 1, rotationY = 0 }) => {
   const parts = useMemo(() => {
     const rand = mulberry32(seed * 40503);
-    const H = (10 + rand() * 3.5) * scale;
-    const crownW = H * (1.05 + rand() * 0.3);
-    const roots = Array.from({ length: 9 + Math.floor(rand() * 5) }, () => {
+    const H = (8 + rand() * 2.5) * scale;
+    const crownW = H * (1.05 + rand() * 0.25);
+    // Akar papan MENYENTUH TANAH (kolom penopang), bukan garis hitam
+    // menggantung dari atas frame (cacat audit R6 di 4A/4B/4C/5A).
+    // Sedikit akar muda pendek selalu berujung rumpun daun.
+    const roots = Array.from({ length: 8 }, (_, i) => {
       const a = rand() * Math.PI * 2;
-      const r = crownW * (0.24 + rand() * 0.26);
-      const topY = H * (0.62 + rand() * 0.2);
-      const reach = 0.35 + rand() * 0.62; // fraksi turun ke tanah
-      return { x: Math.cos(a) * r, z: Math.sin(a) * r, topY, len: topY * reach };
-    });
-    const cards = Array.from({ length: 11 }, (_, i) => {
-      const a = (i / 11) * Math.PI * 2 + rand() * 0.45;
-      const r = crownW * (0.16 + rand() * 0.32);
+      const r = crownW * (0.2 + rand() * 0.24);
+      const topY = H * (0.58 + rand() * 0.18);
+      const grounded = i < 6;
       return {
-        pos: [Math.cos(a) * r, H * (0.8 + rand() * 0.18), Math.sin(a) * r] as Vec3,
-        rot: [-0.45 - rand() * 0.55, rand() * Math.PI, (rand() - 0.5) * 0.5] as Vec3,
-        size: [crownW * (0.4 + rand() * 0.18), crownW * 0.3] as const,
+        x: Math.cos(a) * r,
+        z: Math.sin(a) * r,
+        topY,
+        len: grounded ? topY + 0.4 : topY * 0.34,
+        grounded,
+      };
+    });
+    const cards = Array.from({ length: 15 }, (_, i) => {
+      const a = (i / 15) * Math.PI * 2 + rand() * 0.45;
+      const r = crownW * (0.13 + rand() * 0.34);
+      return {
+        pos: [Math.cos(a) * r, H * (0.6 + rand() * 0.3), Math.sin(a) * r] as Vec3,
+        rot: [-0.35 - rand() * 0.55, rand() * Math.PI, (rand() - 0.5) * 0.5] as Vec3,
+        size: [crownW * (0.44 + rand() * 0.2), crownW * 0.34] as const,
         color: pick(rand),
       };
     });
@@ -233,17 +263,29 @@ export const Beringin: React.FC<SpeciesProps> = ({ position, seed = 3, scale = 1
           <cylinderGeometry args={[0.12 * scale, 0.24 * scale, parts.crownW * 0.58, 7]} />
         </mesh>
       ))}
-      {/* akar gantung = tirai garis vertikal (tanpa ini = blob generik) */}
+      {/* akar papan beringin: kolom tebal berujung tanah; akar muda
+          pendek berujung rumpun daun — nol garis menggantung telanjang */}
       {parts.roots.map((r, i) => (
-        <mesh
-          key={i}
-          position={[r.x, r.topY - r.len / 2, r.z]}
-          rotation={[(r.z / parts.crownW) * 0.08, 0, -(r.x / parts.crownW) * 0.08]}
-          material={trunk}
-          castShadow
-        >
-          <cylinderGeometry args={[0.035 * scale, 0.055 * scale, r.len, 5]} />
-        </mesh>
+        <group key={i}>
+          <mesh
+            position={[r.x, r.topY - r.len / 2, r.z]}
+            rotation={[(r.z / parts.crownW) * 0.06, 0, -(r.x / parts.crownW) * 0.06]}
+            material={trunk}
+            castShadow
+          >
+            <cylinderGeometry args={[(r.grounded ? 0.07 : 0.04) * scale, (r.grounded ? 0.13 : 0.05) * scale, r.len, 7]} />
+          </mesh>
+          {!r.grounded && (
+            <Card
+              kind="leaf-cluster"
+              color={CANOPY[i % CANOPY.length]}
+              seed={seed + 40 + i}
+              position={[r.x, r.topY - r.len - 0.25 * scale, r.z]}
+              rotation={[-0.4, i * 1.7, 0]}
+              size={[1.5 * scale, 1.1 * scale]}
+            />
+          )}
+        </group>
       ))}
       {parts.cards.map((c, i) => (
         <Card key={i} kind="leaf-cluster" color={c.color} seed={seed + i * 2} position={c.pos} rotation={c.rot} size={c.size} />
@@ -260,7 +302,7 @@ export const BambooClump: React.FC<SpeciesProps> = ({ position, seed = 4, scale 
     return Array.from({ length: culms }, (_, i) => {
       const a = rand() * Math.PI * 2;
       const r = rand() * 0.55 * scale;
-      const H = (8.5 + rand() * 4.5) * scale;
+      const H = (7 + rand() * 3) * scale;
       const lean = (0.04 + rand() * 0.11) * (0.5 + r);
       return {
         x: Math.cos(a) * r,
@@ -268,7 +310,7 @@ export const BambooClump: React.FC<SpeciesProps> = ({ position, seed = 4, scale 
         H,
         leanX: Math.cos(a) * lean,
         leanZ: Math.sin(a) * lean,
-        spray: i % 2 === 0,
+        spray: true,
         color: pick(rand),
       };
     });
@@ -289,9 +331,9 @@ export const BambooClump: React.FC<SpeciesProps> = ({ position, seed = 4, scale 
               kind="bamboo-spray"
               color={c.color}
               seed={seed + i}
-              position={[0.3 * scale, c.H * 0.84, 0]}
+              position={[0.3 * scale, c.H * 0.76, 0]}
               rotation={[0, i * 1.3, -0.25]}
-              size={[2.6 * scale, 3.4 * scale]}
+              size={[3.1 * scale, 3.8 * scale]}
             />
           )}
         </group>
@@ -454,12 +496,13 @@ export const TreeCluster: React.FC<{
       const z = Math.sin(a) * r - radius * 0.25;
       if (z > 1 && Math.abs(x) < 15) x = (x < 0 ? -1 : 1) * (15 + rand() * 8);
       const y = groundHeightAt(x, z, locationId) - 0.12;
-      const nearCap = r < 14 ? 0.55 + (r / 14) * 0.45 : 1;
       const [hMin, hMax] = SPECIES_HEIGHT_M[species];
-      const H = (hMin + rand() * (hMax - hMin)) * nearCap;
+      // Cap tinggi menurut jarak: pohon dekat tidak boleh jadi tiang
+      // raksasa berkanopi di luar frame (audit R6 tepi kanan 4B/5A).
+      const H = Math.min(hMin + rand() * (hMax - hMin), 6.2 + r * 0.3);
       const yaw = rand() * Math.PI * 2;
       if (species === "hutan") {
-        const clearH = H * 0.68;
+        const clearH = H * 0.48;
         trunks.push({ pos: [x, y + clearH / 2, z], rotY: yaw, scale: [0.95, clearH, 0.95], color: "#5E4630" });
         for (let f = 0; f < 5; f++) {
           const fa = yaw + (f / 5) * Math.PI * 2;
@@ -468,47 +511,49 @@ export const TreeCluster: React.FC<{
             rotY: -fa, scale: [1.8, 2.0, 0.16], color: "#54402C",
           });
         }
-        const crownW = H * 0.52;
-        for (let c = 0; c < 7; c++) {
+        const crownW = H * 0.62;
+        for (let c = 0; c < 9; c++) {
           const ca = rand() * Math.PI * 2;
-          const cr = crownW * (0.15 + rand() * 0.3);
+          const cr = crownW * (0.13 + rand() * 0.34);
           leafCards.push({
-            pos: [x + Math.cos(ca) * cr, y + clearH + H * 0.1 + (rand() - 0.3) * H * 0.08, z + Math.sin(ca) * cr],
-            rotY: rand() * Math.PI, rotX: -0.55 - rand() * 0.45,
-            scale: [crownW * 0.52, crownW * 0.36, 1], color: pick(rand),
+            pos: [x + Math.cos(ca) * cr, y + clearH + rand() * H * 0.4, z + Math.sin(ca) * cr],
+            rotY: rand() * Math.PI, rotX: -0.4 - rand() * 0.5,
+            scale: [crownW * 0.56, crownW * 0.4, 1], color: pick(rand),
           });
         }
       } else if (species === "aren") {
-        trunks.push({ pos: [x, y + H / 2, z], rotY: yaw, scale: [0.5, H, 0.5], color: "#33261A" });
-        for (let c = 0; c < 11; c++) {
-          const ca = (c / 11) * Math.PI * 2 + rand() * 0.4;
-          const L = 5.2 * nearCap;
+        trunks.push({ pos: [x, y + H / 2, z], rotY: yaw, scale: [0.62, H, 0.62], color: "#4A3826" });
+        for (let c = 0; c < 14; c++) {
+          const ca = (c / 14) * Math.PI * 2 + rand() * 0.4;
+          const L = Math.min(5.4, H * 0.58);
+          const droop = c % 3 === 0 ? 0.5 : 0.02;
           fronds.push({
-            pos: [x + Math.cos(ca) * L * 0.34, y + H + L * 0.2, z + Math.sin(ca) * L * 0.34],
-            rotY: -ca + Math.PI / 2, rotZ: 0.15 + rand() * 0.6,
-            scale: [L, L * 0.52, 1], color: pick(rand),
+            pos: [x + Math.cos(ca) * L * 0.38, y + H + L * (0.08 + droop * 0.4), z + Math.sin(ca) * L * 0.38],
+            rotY: -ca + Math.PI / 2, rotZ: droop - 0.12 + rand() * 0.22,
+            scale: [L, L * 0.56, 1], color: pick(rand),
           });
         }
       } else if (species === "beringin") {
-        const crownW = H * 1.18;
+        const crownW = H * 1.15;
         trunks.push({ pos: [x, y + H * 0.34, z], rotY: yaw, scale: [1.5, H * 0.68, 1.5], color: "#6E5138" });
-        for (let c = 0; c < 9; c++) {
+        for (let c = 0; c < 11; c++) {
           const ca = rand() * Math.PI * 2;
-          const cr = crownW * (0.16 + rand() * 0.3);
+          const cr = crownW * (0.13 + rand() * 0.34);
           leafCards.push({
-            pos: [x + Math.cos(ca) * cr, y + H * (0.82 + rand() * 0.16), z + Math.sin(ca) * cr],
-            rotY: rand() * Math.PI, rotX: -0.5 - rand() * 0.5,
-            scale: [crownW * 0.46, crownW * 0.34, 1], color: pick(rand),
+            pos: [x + Math.cos(ca) * cr, y + H * (0.6 + rand() * 0.3), z + Math.sin(ca) * cr],
+            rotY: rand() * Math.PI, rotX: -0.4 - rand() * 0.5,
+            scale: [crownW * 0.5, crownW * 0.38, 1], color: pick(rand),
           });
         }
-        for (let rt = 0; rt < 9; rt++) {
+        // akar papan ke tanah saja — nol garis gantung di cluster
+        for (let rt = 0; rt < 7; rt++) {
           const ra = rand() * Math.PI * 2;
-          const rr = crownW * (0.24 + rand() * 0.26);
-          const topY = H * (0.66 + rand() * 0.18);
-          const len = topY * (0.4 + rand() * 0.58);
+          const rr = crownW * (0.2 + rand() * 0.24);
+          const topY = H * (0.58 + rand() * 0.18);
+          const len = topY + 0.4;
           roots.push({
             pos: [x + Math.cos(ra) * rr, y + topY - len / 2, z + Math.sin(ra) * rr],
-            rotY: yaw, scale: [0.09, len, 0.09], color: "#5E4630",
+            rotY: yaw, scale: [0.24, len, 0.24], color: "#5E4630",
           });
         }
       } else if (species === "bambu") {
@@ -524,9 +569,9 @@ export const TreeCluster: React.FC<{
           });
           if (c % 2 === 0) {
             sprays.push({
-              pos: [x + Math.cos(ca) * (cr + 0.4), y + ch * 0.86, z + Math.sin(ca) * (cr + 0.4)],
+              pos: [x + Math.cos(ca) * (cr + 0.4), y + ch * 0.76, z + Math.sin(ca) * (cr + 0.4)],
               rotY: rand() * Math.PI, rotZ: -0.25,
-              scale: [2.7 * nearCap, 3.5 * nearCap, 1], color: pick(rand),
+              scale: [3.1, 3.9, 1], color: pick(rand),
             });
           }
         }
@@ -535,7 +580,7 @@ export const TreeCluster: React.FC<{
         trunks.push({ pos: [x, y + H / 2, z], rotY: yaw, scale: [0.34, H, 0.34], color: "#6E9A52" });
         for (let c = 0; c < 7; c++) {
           const ca = (c / 7) * Math.PI * 2 + rand() * 0.6;
-          const L = 2.4 * nearCap;
+          const L = Math.min(2.8, H * 0.72);
           blades.push({
             pos: [x + Math.cos(ca) * L * 0.36, y + H + L * 0.08, z + Math.sin(ca) * L * 0.36],
             rotY: -ca + Math.PI / 2, rotZ: -0.1 + rand() * 0.5,

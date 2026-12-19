@@ -149,21 +149,45 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
       ctx.fillRect(0, (r * SIZE) / 4, SIZE, 3);
     }
   } else if (kind === "stone") {
-    for (let i = 0; i < 46; i++) {
+    // Granit sungai: bercak lunak + bintik mineral + retak halus.
+    // TANPA garis elips (temuan still: batu terbaca kentang bermata).
+    for (let i = 0; i < 90; i++) {
       const x = rand() * SIZE;
       const y = rand() * SIZE;
-      const rx = 16 + rand() * 30;
-      const ry = rx * (0.62 + rand() * 0.25);
-      ctx.fillStyle = shade(base, 0.86 + rand() * 0.34);
+      const rx = 18 + rand() * 44;
+      const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+      const tone = rand() > 0.5 ? "255,255,248" : "28,32,28";
+      g.addColorStop(0, `rgba(${tone},${0.05 + rand() * 0.1})`);
+      g.addColorStop(1, `rgba(${tone},0)`);
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, rand() * 0.6 - 0.3, 0, Math.PI * 2);
+      ctx.ellipse(x, y, rx, rx * 0.7, rand() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(20,22,20,0.45)";
+    }
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = rand() > 0.5 ? "rgba(255,255,250,0.16)" : "rgba(24,28,24,0.18)";
+      ctx.fillRect(rand() * SIZE, rand() * SIZE, 1.6, 1.6);
+    }
+    // lumut hijau di celah bawah
+    for (let i = 0; i < 130; i++) {
+      ctx.fillStyle = `rgba(86,116,66,${0.1 + rand() * 0.2})`;
+      ctx.beginPath();
+      ctx.ellipse(rand() * SIZE, SIZE * 0.45 + rand() * SIZE * 0.55, 3 + rand() * 9, 2 + rand() * 5, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(30,32,28,0.28)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 14; i++) {
+      let x = rand() * SIZE;
+      let y = rand() * SIZE;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let s = 0; s < 5; s++) {
+        x += (rand() - 0.5) * 44;
+        y += rand() * 26;
+        ctx.lineTo(x, y);
+      }
       ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.13)";
-      ctx.beginPath();
-      ctx.ellipse(x - rx * 0.3, y - ry * 0.35, rx * 0.45, ry * 0.3, -0.4, 0, Math.PI * 2);
-      ctx.fill();
     }
   } else if (kind === "cloth") {
     ctx.globalAlpha = 0.16;
@@ -174,40 +198,47 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
     }
     ctx.globalAlpha = 1;
   } else if (kind === "canopy") {
-    for (let i = 0; i < 520; i++) {
+    // Rumpun tajuk besar bertumpuk (skala lereng gunung/hutan jauh):
+    // gumpal daun 12-34px, bukan bintik kecil yang hilang jadi mulus.
+    for (let i = 0; i < 340; i++) {
       const x = rand() * SIZE;
       const y = rand() * SIZE;
-      const r = 4 + rand() * 11;
-      ctx.fillStyle = shade(base, 0.88 + rand() * 0.62);
+      const r = 10 + rand() * 24;
+      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, 2, x, y, r);
+      g.addColorStop(0, shade(base, 1.18 + rand() * 0.35));
+      g.addColorStop(0.75, shade(base, 0.82 + rand() * 0.3));
+      g.addColorStop(1, shade(base, 0.58 + rand() * 0.2));
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(x, y, r, r * 0.72, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.ellipse(x, y, r, r * 0.74, rand() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (kind === "earth") {
-    // Bercak tanah/rumput pendek lebar — BUKAN garis duri hitam (temuan
-    // still cloud 1: tanah terbaca berduri). Daun = elips kecil terang.
-    for (let i = 0; i < 520; i++) {
+    // Bercak tanah/rumput LEBAR kontras rendah — skala besar agar
+    // pengulangan tile tidak terbaca wallpaper di horizon (audit R6).
+    for (let i = 0; i < 150; i++) {
       const x = rand() * SIZE;
       const y = rand() * SIZE;
-      const r = 3 + rand() * 7;
+      const r = 16 + rand() * 42;
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+      const tone = rand() > 0.45 ? "126,158,92" : "150,130,92";
+      g.addColorStop(0, `rgba(${tone},${0.1 + rand() * 0.14})`);
+      g.addColorStop(1, `rgba(${tone},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.5, (rand() - 0.5) * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * SIZE;
+      const y = rand() * SIZE;
+      const r = 2.5 + rand() * 5;
       ctx.fillStyle =
-        rand() > 0.45 ? "rgba(126,158,92,0.4)" : "rgba(150,130,92,0.32)";
+        rand() > 0.45 ? "rgba(126,158,92,0.3)" : "rgba(150,130,92,0.24)";
       ctx.beginPath();
       ctx.ellipse(x, y, r, r * 0.42, (rand() - 0.5) * 0.7, 0, Math.PI * 2);
       ctx.fill();
     }
-    for (let i = 0; i < 240; i++) {
-      // helai rumput pendek terang, condong (bukan tegak hitam)
-      const x = rand() * SIZE;
-      const y = rand() * SIZE;
-      ctx.strokeStyle = "rgba(140,170,104,0.55)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + 2, y - 4, x + 4 + rand() * 3, y - 6 - rand() * 4);
-      ctx.stroke();
-    }
-    ctx.lineWidth = 1;
   } else if (kind === "woven") {
     // Anyaman bilik: strip bambu over-under, terang-gelap bergantian.
     const strip = SIZE / 8;
@@ -270,7 +301,11 @@ export const pigmentMaterial = (base: string, opts: PigmentMaterialOpts = {}): T
     metalness: 0,
     flatShading: opts.flatShading ?? false,
     vertexColors: opts.vertexColors ?? false,
-    emissive: new THREE.Color(opts.emissive ?? base),
+    // Basis putih = mode tint instance/vertex: emissive TIDAK boleh
+    // putih (audit R6: cucian abu-abu di rumput/batu/semak).
+    emissive: new THREE.Color(
+      opts.emissive ?? (base.toUpperCase() === "#FFFFFF" ? "#20261E" : base),
+    ),
     emissiveIntensity: opts.emissiveIntensity ?? 0,
   });
 };
@@ -307,11 +342,23 @@ export const foliageTexture = (
   if (!ctx) throw new Error("2d canvas unavailable");
   const rand = mulberry32(seed * 104729 + kind.length * 977);
   ctx.clearRect(0, 0, S, S);
+  // Mode tint-instance (base putih): tekstur membawa HUE hijau terang,
+  // instanceColor mengalikan nilai — bukan abu-abu putih (audit R6:
+  // rumput/semak/daun latar terbaca tambal abu-abu di semua fase).
+  const tintMode = base.toUpperCase() === "#FFFFFF";
+  const leafFill = (tone: number): string => {
+    if (!tintMode) return shade(base, tone);
+    const t = Math.max(0.35, Math.min(1.25, tone));
+    const r = Math.round(96 + 70 * t);
+    const g = Math.round(150 + 78 * t);
+    const b = Math.round(72 + 52 * t);
+    return `rgb(${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)})`;
+  };
   const leaf = (x: number, y: number, len: number, wid: number, ang: number, tone: number) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
-    ctx.fillStyle = shade(base, tone);
+    ctx.fillStyle = leafFill(tone);
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.quadraticCurveTo(len * 0.5, -wid, len, 0);
@@ -326,42 +373,57 @@ export const foliageTexture = (
     ctx.restore();
   };
   if (kind === "leaf-cluster" || kind === "shrub") {
-    const n = kind === "shrub" ? 150 : 210;
+    // Massa daun padat: daun lebar bertumpuk, tepi bergerigi tapi
+    // badan kartu penuh (bukan coretan jarang tembus langit).
+    const n = kind === "shrub" ? 240 : 300;
     for (let i = 0; i < n; i++) {
-      // denser centre, ragged alpha edge — silhouette is the leaf mass
       const a = rand() * Math.PI * 2;
-      const r = Math.pow(rand(), 0.62) * S * 0.46;
+      const r = Math.pow(rand(), 0.55) * S * 0.44;
       const x = S / 2 + Math.cos(a) * r;
-      const y = S / 2 + Math.sin(a) * r * 0.82;
-      leaf(x, y, 20 + rand() * 30, 6 + rand() * 8, rand() * Math.PI * 2, 0.72 + rand() * 0.75);
+      const y = S / 2 + Math.sin(a) * r * 0.8;
+      leaf(x, y, 30 + rand() * 34, 10 + rand() * 9, rand() * Math.PI * 2, 0.62 + rand() * 0.72);
     }
-    // dark under-layer first read: repaint a few deep leaves low
-    for (let i = 0; i < 40; i++) {
-      leaf(rand() * S, S * 0.55 + rand() * S * 0.4, 22 + rand() * 26, 7 + rand() * 7, rand() * Math.PI, 0.55 + rand() * 0.25);
+    for (let i = 0; i < 50; i++) {
+      leaf(rand() * S, S * 0.55 + rand() * S * 0.4, 30 + rand() * 30, 10 + rand() * 8, rand() * Math.PI, 0.45 + rand() * 0.25);
+    }
+    // sorotan atas: daun terang di 1/3 atas agar kanopi bervolume
+    for (let i = 0; i < 60; i++) {
+      const a = rand() * Math.PI * 2;
+      const r = Math.pow(rand(), 0.7) * S * 0.36;
+      leaf(S / 2 + Math.cos(a) * r, S * 0.36 + Math.sin(a) * r * 0.6, 26 + rand() * 28, 9 + rand() * 7, rand() * Math.PI * 2, 1.02 + rand() * 0.4);
     }
   } else if (kind === "frond") {
-    // rachis diagonal bawah-kiri -> atas-kanan, anak daun pita dua sisi
-    const x0 = 18, y0 = S - 14, x1 = S - 20, y1 = 26;
-    ctx.strokeStyle = shade(base, 0.62);
-    ctx.lineWidth = 5;
+    // Pelepah aren terbaca: rachis melengkung dari pangkal kiri-bawah
+    // ke ujung kanan yang menjuntai, anak daun PITA LEBAR terisi penuh
+    // dua sisi menyapu ke ujung (audit R6: palem = coretan bintang).
+    const x0 = 10, y0 = S * 0.72, x1 = S - 12, y1 = S * 0.34;
+    const rachisY = (t: number) =>
+      y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * S * 0.22 + t * t * S * 0.1;
+    for (let i = 26; i >= 0; i--) {
+      const t = 0.04 + (i / 26) * 0.94;
+      const x = x0 + (x1 - x0) * t;
+      const y = rachisY(t);
+      const len = (30 + Math.sin(Math.min(1, t * 1.15) * Math.PI) * 74) * (1 - t * 0.25);
+      // anak daun menyapu miring ke ujung, lebar 7-10px, tumpang tindih
+      leaf(x, y, len, 7.5 + rand() * 3, -0.95 + t * 0.55, 0.78 + rand() * 0.55);
+      leaf(x, y, len * 0.94, 7 + rand() * 3, 0.85 - t * 0.5, 0.66 + rand() * 0.5);
+    }
+    ctx.strokeStyle = tintMode ? "rgb(96,84,44)" : shade(base, 0.55);
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(x0, y0);
-    ctx.quadraticCurveTo(S * 0.42, S * 0.42, x1, y1);
-    ctx.stroke();
-    for (let i = 0; i < 30; i++) {
-      const t = 0.06 + (i / 30) * 0.92;
-      const x = x0 + (x1 - x0) * t;
-      const y = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 16;
-      const len = 34 + Math.sin(t * Math.PI) * 62;
-      leaf(x, y, len, 3.2, -0.5 - t * 0.5, 0.8 + rand() * 0.55);
-      leaf(x, y, len * 0.92, 3.2, 2.45 - t * 0.4, 0.72 + rand() * 0.5);
+    for (let i = 1; i <= 20; i++) {
+      const t = i / 20;
+      ctx.lineTo(x0 + (x1 - x0) * t, rachisY(t));
     }
+    ctx.stroke();
   } else if (kind === "banana") {
     // one giant paddle blade, base left, tip right, torn slits
     const grad = ctx.createLinearGradient(0, 0, S, 0);
-    grad.addColorStop(0, shade(base, 0.82));
-    grad.addColorStop(0.55, shade(base, 1.12));
-    grad.addColorStop(1, shade(base, 0.95));
+    grad.addColorStop(0, leafFill(0.82));
+    grad.addColorStop(0.55, leafFill(1.12));
+    grad.addColorStop(1, leafFill(0.95));
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(6, S / 2);
@@ -369,7 +431,7 @@ export const foliageTexture = (
     ctx.quadraticCurveTo(S * 0.55, S * 0.78, 6, S / 2 + 10);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = shade(base, 1.35);
+    ctx.strokeStyle = leafFill(1.3);
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(4, S / 2 + 4);
@@ -397,30 +459,41 @@ export const foliageTexture = (
     ctx.globalCompositeOperation = "source-over";
   } else if (kind === "bamboo-spray") {
     for (let b = 0; b < 7; b++) {
-      const bx = 30 + b * 32;
-      ctx.strokeStyle = shade(base, 0.7);
-      ctx.lineWidth = 2.4;
+      const bx = 26 + b * 32;
+      ctx.strokeStyle = tintMode ? "rgb(110,128,66)" : shade(base, 0.7);
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(bx, S);
       ctx.quadraticCurveTo(bx + 16, S * 0.5, bx + 34, S * 0.14);
       ctx.stroke();
-      for (let i = 0; i < 13; i++) {
-        const t = i / 13;
-        leaf(bx + t * 30, S - t * S * 0.82, 30 + rand() * 26, 3.6, -0.75 + rand() * 0.5, 0.78 + rand() * 0.6);
-        leaf(bx + t * 30, S - t * S * 0.82, 26 + rand() * 22, 3.4, 2.5 + rand() * 0.5, 0.7 + rand() * 0.5);
+      for (let i = 0; i < 15; i++) {
+        const t = i / 15;
+        leaf(bx + t * 30, S - t * S * 0.82, 38 + rand() * 30, 6, -0.75 + rand() * 0.5, 0.78 + rand() * 0.6);
+        leaf(bx + t * 30, S - t * S * 0.82, 34 + rand() * 26, 5.6, 2.5 + rand() * 0.5, 0.7 + rand() * 0.5);
       }
     }
   } else {
-    // grass: blades from bottom centre fan
-    for (let i = 0; i < 26; i++) {
-      const x = S * 0.2 + rand() * S * 0.6;
-      const h = S * (0.55 + rand() * 0.42);
-      const lean = (rand() - 0.5) * 70;
-      ctx.fillStyle = shade(base, 0.75 + rand() * 0.7);
+    // Rumput: rumpun kipas dari pangkal sempit di tengah-bawah,
+    // helai lebar meruncing tinggi tak rata, pangkal gelap menyatu
+    // tanah — siluet BUKAN persegi tambal (audit R6).
+    const baseGrad = ctx.createRadialGradient(S / 2, S, 4, S / 2, S, S * 0.42);
+    baseGrad.addColorStop(0, leafFill(0.42));
+    baseGrad.addColorStop(1, "rgba(40,60,34,0)");
+    ctx.fillStyle = baseGrad;
+    ctx.beginPath();
+    ctx.ellipse(S / 2, S, S * 0.4, S * 0.3, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 44; i++) {
+      const spread = (rand() - 0.5) * 2;
+      const x = S / 2 + spread * S * 0.16;
+      const h = S * (0.34 + rand() * 0.58) * (1 - Math.abs(spread) * 0.28);
+      const lean = spread * S * 0.3 + (rand() - 0.5) * 26;
+      const wHalf = 3.2 + rand() * 2.6;
+      ctx.fillStyle = leafFill(0.55 + rand() * 0.75);
       ctx.beginPath();
-      ctx.moveTo(x - 3.4, S);
-      ctx.quadraticCurveTo(x - 1 + lean * 0.4, S - h * 0.6, x + lean, S - h);
-      ctx.quadraticCurveTo(x + 2 + lean * 0.4, S - h * 0.55, x + 3.4, S);
+      ctx.moveTo(x - wHalf, S);
+      ctx.quadraticCurveTo(x - wHalf * 0.4 + lean * 0.35, S - h * 0.62, x + lean, S - h);
+      ctx.quadraticCurveTo(x + wHalf * 0.4 + lean * 0.35, S - h * 0.58, x + wHalf, S);
       ctx.closePath();
       ctx.fill();
     }
@@ -451,8 +524,10 @@ export const foliageMaterial = (
       alphaTest: 0.42,
       side: THREE.DoubleSide,
       roughness: 0.96,
-      emissive: new THREE.Color(base),
-      emissiveIntensity: 0.05,
+      // Emissive hijau tua, TIDAK PERNAH putih: putih = cucian abu-abu
+      // yang membunuh warna fase di semua kartu instancing (audit R6).
+      emissive: new THREE.Color("#1E3320"),
+      emissiveIntensity: 0.07,
     }),
     depth: new THREE.MeshDepthMaterial({
       depthPacking: THREE.RGBADepthPacking,

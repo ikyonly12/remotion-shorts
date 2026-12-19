@@ -597,7 +597,7 @@ export const CloudLobes: React.FC<{
   seed?: number;
   opacity?: number;
   scaleM?: number;
-}> = ({ rig, center, frame, count = 5, seed = 6, opacity = 0.5, scaleM = 26 }) => {
+}> = ({ rig, center, frame, count = 5, seed = 6, opacity = 0.82, scaleM = 26 }) => {
   const clouds = useMemo(() => {
     const rand = mulberry32(seed * 65599);
     return Array.from({ length: count }, (_, ci) => {
@@ -617,11 +617,24 @@ export const CloudLobes: React.FC<{
       };
     });
   }, [count, seed, scaleM]);
+  // Kontras wajib terbaca di langit oranye/merah rata (audit R6
+  // 4B/5A/7B): punggung awan terang kena key, perut awan mauve
+  // gelap — bukan warna langit tengah yang menyatu hilang.
   const topColor = useMemo(
-    () => `#${new THREE.Color(rig.sky[1]).lerp(new THREE.Color(rig.key.color), 0.42).getHexString()}`,
+    () =>
+      `#${new THREE.Color(rig.sky[2])
+        .lerp(new THREE.Color(rig.key.color), 0.45)
+        .lerp(new THREE.Color("#FFF3DC"), 0.38)
+        .getHexString()}`,
     [rig.sky, rig.key.color],
   );
-  const baseColor = rig.sky[1];
+  const baseColor = useMemo(
+    () =>
+      `#${new THREE.Color(rig.sky[0])
+        .lerp(new THREE.Color("#4A3049"), 0.58)
+        .getHexString()}`,
+    [rig.sky],
+  );
   return (
     <group>
       {clouds.map((cloud) => {
@@ -636,7 +649,7 @@ export const CloudLobes: React.FC<{
                     center[1] + cloud.y + lobe.fy * cloud.w,
                     center[2] + cloud.z,
                   ]}
-                  scale={[cloud.w * lobe.r * 2, cloud.w * lobe.r * 1.15]}
+                  scale={[cloud.w * lobe.r * 2.1, cloud.w * lobe.r * 1.45]}
                   color={topColor}
                   opacity={opacity}
                   renderOrder={2}
@@ -644,12 +657,12 @@ export const CloudLobes: React.FC<{
                 <Lobe
                   position={[
                     center[0] + cloud.x + drift + lobe.fx * cloud.w,
-                    center[1] + cloud.y + lobe.fy * cloud.w - cloud.w * lobe.r * 0.42,
+                    center[1] + cloud.y + lobe.fy * cloud.w - cloud.w * lobe.r * 0.55,
                     center[2] + cloud.z + 0.4,
                   ]}
-                  scale={[cloud.w * lobe.r * 1.8, cloud.w * lobe.r * 0.8]}
+                  scale={[cloud.w * lobe.r * 1.95, cloud.w * lobe.r * 1.05]}
                   color={baseColor}
-                  opacity={opacity * 0.75}
+                  opacity={opacity * 0.88}
                   renderOrder={2}
                 />
               </group>
@@ -668,7 +681,7 @@ export const CloudPuffs: React.FC<{
   count?: number;
   seed?: number;
   opacity?: number;
-}> = ({ center, frame, count = 5, seed = 6, opacity = 0.42 }) => {
+}> = ({ center, frame, count = 5, seed = 6, opacity = 0.82 }) => {
   const fakeRig = useMemo(
     () =>
       ({

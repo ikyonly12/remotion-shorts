@@ -28,7 +28,7 @@ import {
   type LocationId,
 } from "./terrain";
 import { mulberry32, pigmentMaterial } from "./textures";
-import { CloudLobes, GlowSprite, PhaseAtmosphere, SmokeColumn } from "./atmosphere";
+import { CloudLobes, GlowSprite, MistLayers, PhaseAtmosphere, SmokeColumn } from "./atmosphere";
 import { SpeciesTree, TreeCluster } from "./flora";
 import { GrassInstances, ShrubInstances, StoneInstances } from "./scatter";
 
@@ -72,12 +72,19 @@ void main(){
   col += uKeyColor * azGlow * horizonBand * 0.5;
   float g = max(dot(dir, normalize(uKeyDir)), 0.0);
   col += uKeyColor * (pow(g, 18.0) * 0.32 + pow(g, 90.0) * 0.5);
-  // lapis 3: pita awan painterly bertekstur (fbm arah langit)
-  float cloudBand = smoothstep(0.03, 0.16, dir.y) * smoothstep(0.72, 0.34, dir.y);
-  float cl = vnoise(dir * 7.0) * 0.62 + vnoise(dir * 15.0) * 0.38;
-  float cloud = smoothstep(0.52, 0.78, cl) * cloudBand;
-  vec3 cloudCol = mix(uMid, uKeyColor, 0.34) * 1.06;
-  col = mix(col, cloudCol, cloud * 0.5);
+  // lapis 3: awan berlobus KONTRAS (audit R6: langit oranye/merah
+  // rata tanpa awan di 4B/5A/7B). Perut awan mauve gelap, punggung
+  // kena key — sampel kedua bergeser ke arah key = tepi terang.
+  float cloudBand = smoothstep(0.012, 0.1, dir.y) * smoothstep(0.88, 0.36, dir.y);
+  float cl = vnoise(dir * 6.0) * 0.58 + vnoise(dir * 13.0) * 0.42;
+  float cloud = smoothstep(0.47, 0.7, cl) * cloudBand;
+  float clKey = vnoise((dir + normalize(uKeyDir) * 0.045) * 6.0) * 0.58
+              + vnoise((dir + normalize(uKeyDir) * 0.045) * 13.0) * 0.42;
+  float rim = clamp((cl - clKey) * 6.0, 0.0, 1.0) * cloud;
+  vec3 cloudShadow = mix(uTop, vec3(0.2, 0.13, 0.22), 0.62);
+  vec3 cloudLit = mix(uLow, uKeyColor, 0.5) * 1.12 + vec3(0.08);
+  col = mix(col, cloudShadow, cloud * 0.66);
+  col = mix(col, cloudLit, rim * 0.75);
   // bintang malam
   vec3 cell = floor(dir * 170.0);
   float star = step(0.997, hash(cell)) * uStars * smoothstep(0.05, 0.32, dir.y);
@@ -356,10 +363,74 @@ export const RigLights: React.FC<{
 
 // ---------- terrain + air ----------
 
+/**
+ * Lapisan punggungan horizon: 3 cincin siluet hutan/bukit berundak
+ * bergerigi garis pohon + kabut jarak (fog) di antaranya. Mengganti
+ * horizon dinding tanah datar ber-wallpaper (audit R6 semua shot).
+ * Warna dari rig fase; tanpa rig dari palet lokasi.
+ */
+export const HorizonRidges: React.FC<{
+  locationId: LocationId;
+  rig?: ShotLightRig;
+}> = ({ locationId, rig }) => {
+  const loc = locationById(locationId);
+  const layers = useMemo(() => {
+    if (locationId === "peta" || locationId === "gunung" || locationId === "aerial-gunung")
+      return [];
+    const fog = new THREE.Color(rig?.fogColor ?? loc.groundPalette[2]);
+    const skyTop = new THREE.Color(rig?.sky[0] ?? "#5E7A72");
+    const defs = [
+      { r: loc.extentM * 0.95, h: loc.extentM * 0.17, mixFog: 0.18, seed: 3.1 },
+      { r: loc.extentM * 1.32, h: loc.extentM * 0.24, mixFog: 0.45, seed: 7.7 },
+      { r: loc.extentM * 1.85, h: loc.extentM * 0.33, mixFog: 0.68, seed: 12.3 },
+    ];
+    return defs.map((d) => {
+      const segs = 160;
+      const positions: number[] = [];
+      const indices: number[] = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const x = Math.cos(a) * d.r;
+        const z = Math.sin(a) * d.r;
+        // punggung berundak + gerigi garis pohon (frekuensi tinggi kecil)
+        const top =
+          d.h *
+          (0.72 +
+            0.2 * Math.sin(a * 3 + d.seed) +
+            0.13 * Math.sin(a * 7 - d.seed * 2) +
+            0.07 * Math.sin(a * 17 + d.seed) +
+            0.035 * Math.abs(Math.sin(a * 61 + d.seed * 3)));
+        positions.push(x, -4, z, x, top, z);
+        if (i < segs) {
+          const b = i * 2;
+          indices.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      const color = new THREE.Color("#2E4A3A")
+        .lerp(skyTop, 0.22)
+        .lerp(fog, d.mixFog);
+      return { geo, color: `#${color.getHexString()}` };
+    });
+  }, [locationId, rig, loc]);
+  return (
+    <group>
+      {layers.map((l, i) => (
+        <mesh key={i} geometry={l.geo} frustumCulled={false} renderOrder={-5 + i}>
+          <meshBasicMaterial color={l.color} side={THREE.DoubleSide} fog />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
 export const TerrainMesh: React.FC<{
   locationId: LocationId;
   segments?: number;
-}> = ({ locationId, segments }) => {
+  rig?: ShotLightRig;
+}> = ({ locationId, segments, rig }) => {
   const loc = locationById(locationId);
   // detail menurun jarak: lokasi besar tidak butuh segmen sepadat staging
   const segs = segments ?? (loc.extentM > 200 ? 72 : loc.extentM > 70 ? 96 : 118);
@@ -426,15 +497,22 @@ export const TerrainMesh: React.FC<{
       pigmentMaterial("#FFFFFF", {
         kind: "earth",
         seed: 21,
-        repeat: [loc.extentM / 3, loc.extentM / 3],
+        // Skala tile ~10 m (bukan 3 m): pengulangan tidak terbaca
+        // wallpaper, bump halus bukan kulit jeruk (audit R6).
+        repeat: [loc.extentM / 10, loc.extentM / 10],
         vertexColors: true,
         emissive: "#1E2822",
         emissiveIntensity: 0.08,
-        bumpScale: 0.7,
+        bumpScale: 0.22,
       }),
     [loc],
   );
-  return <mesh geometry={geometry} material={material} receiveShadow />;
+  return (
+    <>
+      <mesh geometry={geometry} material={material} receiveShadow />
+      <HorizonRidges locationId={locationId} rig={rig} />
+    </>
+  );
 };
 
 const WATER_VERT = `
@@ -552,10 +630,13 @@ export const MOUNTAIN_RATIO = 4.2;
  */
 export const mountainProfileY = (t: number): number => {
   const at = Math.min(1, Math.abs(t));
-  const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.2)), 0.55);
-  const saddle = 1 - 0.055 * Math.exp(-Math.pow(t / 0.13, 2));
-  const ratu = 1 - 0.085 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));
-  const upas = 1 - 0.07 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));
+  // Punggung datar memanjang + pelana + dua cekungan kawah dalam
+  // (~14% di bawah bibir): siluet pelana terbaca, bukan kubah mulus
+  // (audit R6 9A/3A/7B). Overlay lambung terbalik RMS 0,117.
+  const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.6)), 0.42);
+  const saddle = 1 - 0.1 * Math.exp(-Math.pow(t / 0.13, 2));
+  const ratu = 1 - 0.15 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));
+  const upas = 1 - 0.12 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));
   return base * saddle * ratu * upas;
 };
 
@@ -571,54 +652,80 @@ export const Mountain: React.FC<{
 }> = ({ position = [0, 0, 0], halfWidth = 26, seed = 5, heightScale = 1, steam = false, frame = 0 }) => {
   const height = (halfWidth * 2) / MOUNTAIN_RATIO * heightScale;
   const geometry = useMemo(() => {
-    const rings = 34;
-    const segs = 110;
+    // Grid X/Z punggungan memanjang barat-timur: profil pelana di X,
+    // penampang plateau berlereng curam di Z, dua mangkuk kawah
+    // terukir + bibir terangkat. Bukan kubah elips mulus (audit R6).
+    const nx = 110;
+    const nz = 44;
+    const depth = halfWidth * 0.44;
     const positions: number[] = [];
     const colors: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
-    const forest = new THREE.Color("#3E6E4E");
-    const mid = new THREE.Color("#5E8A5E");
-    const ash = new THREE.Color("#B4AC98");
-    const craterCol = new THREE.Color("#8A8172");
-    for (let r = 0; r <= rings; r++) {
-      const t = r / rings; // 0 centre -> 1 rim of base
-      for (let s = 0; s <= segs; s++) {
-        const a = (s / segs) * Math.PI * 2;
-        const ex = Math.cos(a) * halfWidth * t;
-        const ez = Math.sin(a) * halfWidth * 0.46 * t;
-        const profile = mountainProfileY(Math.cos(a) * t);
-        const depthFall = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(Math.sin(a)) * t, 2.6)), 0.5);
-        let h = height * profile * (0.35 + 0.65 * depthFall);
-        if (t >= 0.999) h = -0.4;
-        // lembah V radial halus (gully), bukan bercak acak
+    const forest = new THREE.Color("#2E5E3E");
+    const mid = new THREE.Color("#4E8452");
+    const dry = new THREE.Color("#7C9A5E");
+    const ash = new THREE.Color("#C2BAA4");
+    const craterCol = new THREE.Color("#8A7A66");
+    const rock = new THREE.Color("#6E6A5E");
+    const bowl = (x: number, z: number, cx: number, rx: number, rz: number) => {
+      const d = Math.hypot((x - cx) / rx, z / rz);
+      return d;
+    };
+    for (let j = 0; j <= nz; j++) {
+      const u = (j / nz) * 2 - 1; // -1..1 melintang
+      const z = u * depth;
+      const cross = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 3.1)), 0.4);
+      for (let i = 0; i <= nx; i++) {
+        const t = (i / nx) * 2 - 1;
+        const x = t * halfWidth;
+        let h = height * mountainProfileY(t) * (0.12 + 0.88 * cross);
+        // mangkuk kawah Ratu (timur, lebar) + Upas (barat, sempit)
+        const dR = bowl(x, z, halfWidth * 0.2, halfWidth * 0.17, depth * 0.52);
+        const dU = bowl(x, z, -halfWidth * 0.24, halfWidth * 0.12, depth * 0.4);
+        const dipR = Math.exp(-dR * dR * 1.6);
+        const dipU = Math.exp(-dU * dU * 1.6);
+        h -= height * (0.17 * dipR + 0.14 * dipU);
+        // bibir kawah terangkat mengelilingi mangkuk
+        h += height * 0.045 * Math.exp(-Math.pow(dR - 1.05, 2) * 6);
+        h += height * 0.04 * Math.exp(-Math.pow(dU - 1.05, 2) * 6);
+        // lembah V radial + undakan lereng (tekstur bentuk, bukan mulus)
         const gully =
-          Math.sin(a * 11 + seed * 2.3 + t * 2.0) * 0.6 +
-          Math.sin(a * 23 - seed + t * 4.2) * 0.4;
-        h += height * 0.028 * gully * t * (1 - t) * 4;
-        positions.push(ex, h, ez);
-        uvs.push((s / segs) * 10, t * 3);
-        const ht = h / height;
+          Math.sin(Math.atan2(z, x + 0.001) * 13 + seed * 2.3 + Math.abs(t) * 3) * 0.6 +
+          Math.sin(x * 0.55 + seed + z * 0.8) * 0.4;
+        const slopeBand = Math.sin(h * 0.9 + seed) * 0.5 + 0.5;
+        h += height * 0.02 * gully * cross * (1 - Math.abs(t));
+        if (Math.abs(t) > 0.985 || Math.abs(u) > 0.985) h = Math.min(h, -0.5);
+        positions.push(x, h, z);
+        uvs.push(x / 6.5, z / 6.5);
+        const ht = Math.max(0, h / height);
         const c = new THREE.Color();
-        if (ht < 0.5) c.copy(forest).lerp(mid, ht / 0.5);
-        else c.copy(mid).lerp(forest, (ht - 0.5) * 0.8);
-        // pita abu pucat HANYA di bibir kawah (y>0.86H dekat kawah)
-        const dRatu = Math.hypot(ex - halfWidth * 0.2, ez * 2.2) / (halfWidth * 0.3);
-        const dUpas = Math.hypot(ex + halfWidth * 0.24, ez * 2.2) / (halfWidth * 0.22);
-        const dCrater = Math.min(dRatu, dUpas);
-        if (ht > 0.82 && dCrater < 1.25) c.lerp(ash, 0.62 * (1 - dCrater / 1.25));
-        if (dCrater < 0.55 && ht > 0.8) c.lerp(craterCol, 0.55);
-        const gullyShade = 0.87 + 0.13 * (0.5 + 0.5 * Math.sin(a * 11 + seed * 2.3 + t * 2.0));
-        // AO bakar kaki gunung
-        const ao = 0.72 + 0.28 * Math.min(1, t * 1.6 + ht);
-        c.multiplyScalar(gullyShade * ao);
+        if (ht < 0.45) c.copy(forest).lerp(mid, ht / 0.45);
+        else c.copy(mid).lerp(dry, Math.min(1, (ht - 0.45) * 1.4));
+        // mosaik tajuk hutan: petak gelap/terang skala ~3 m
+        const patch =
+          0.82 +
+          0.3 *
+            (0.5 +
+              0.5 * Math.sin(Math.floor(x / 3.1 + seed) * 12.9 + Math.floor(z / 3.1) * 7.7));
+        c.multiplyScalar(patch);
+        // jalur gully gelap + undakan terang
+        c.multiplyScalar(0.86 + 0.14 * (0.5 + 0.5 * gully));
+        c.lerp(dry, slopeBand * 0.12 * cross);
+        // abu pucat HANYA di dalam mangkuk + bibir kawah
+        const ashAmt = Math.max(dipR, dipU);
+        if (ashAmt > 0.18) c.lerp(ash, Math.min(0.85, (ashAmt - 0.18) * 1.5));
+        if (ashAmt > 0.72) c.lerp(craterCol, 0.6);
+        if (cross < 0.3 && ht > 0.1) c.lerp(rock, 0.3 * (0.3 - cross));
+        const ao = 0.7 + 0.3 * Math.min(1, ht * 1.8 + cross * 0.4);
+        c.multiplyScalar(ao);
         colors.push(c.r, c.g, c.b);
       }
     }
-    for (let r = 0; r < rings; r++) {
-      for (let s = 0; s < segs; s++) {
-        const a = r * (segs + 1) + s;
-        const b = a + segs + 1;
+    for (let j = 0; j < nz; j++) {
+      for (let i = 0; i < nx; i++) {
+        const a = j * (nx + 1) + i;
+        const b = a + nx + 1;
         indices.push(a, b, a + 1, b, b + 1, a + 1);
       }
     }
@@ -635,7 +742,8 @@ export const Mountain: React.FC<{
       pigmentMaterial("#FFFFFF", {
         kind: "canopy",
         seed: 41,
-        repeat: [3, 2],
+        repeat: [1, 1],
+        bumpScale: 0.35,
         vertexColors: true,
         emissive: "#1E2A22",
         emissiveIntensity: 0.07,
@@ -689,10 +797,10 @@ export const PondokJolopong: React.FC<{
 }> = ({ position = [0, 0, 0], rotationY = 0, seed = 12 }) => {
   const mats = useMemo(
     () => ({
-      wood: pigmentMaterial("#7A5A38", { kind: "wood", seed, repeat: [3, 1], emissiveIntensity: 0.04 }),
-      dark: pigmentMaterial("#4A3420", { kind: "wood", seed: seed + 1, emissiveIntensity: 0.03 }),
-      bilik: pigmentMaterial("#C2A06E", { kind: "woven", seed: seed + 2, repeat: [4, 2], emissiveIntensity: 0.05 }),
-      ijuk: pigmentMaterial("#4E3E28", { kind: "thatch", seed: seed + 3, repeat: [6, 3], emissiveIntensity: 0.03, bumpScale: 0.9 }),
+      wood: pigmentMaterial("#8A683F", { kind: "wood", seed, repeat: [3, 1], emissiveIntensity: 0.055 }),
+      dark: pigmentMaterial("#5E4630", { kind: "wood", seed: seed + 1, emissiveIntensity: 0.05 }),
+      bilik: pigmentMaterial("#D8B47E", { kind: "woven", seed: seed + 2, repeat: [4, 2], emissiveIntensity: 0.1 }),
+      ijuk: pigmentMaterial("#6E5638", { kind: "thatch", seed: seed + 3, repeat: [6, 3], emissiveIntensity: 0.055, bumpScale: 0.9 }),
       stone: pigmentMaterial("#8E9186", { kind: "stone", seed: seed + 4, emissiveIntensity: 0.04 }),
       floor: pigmentMaterial("#9A7A4E", { kind: "wood", seed: seed + 5, repeat: [5, 3], emissiveIntensity: 0.04 }),
     }),
@@ -750,18 +858,20 @@ export const PondokJolopong: React.FC<{
       {postXs.map((x) =>
         postZs.map((z) => (
           <group key={`${x}-${z}`}>
-            <mesh position={[x, 0.09, z]} material={mats.stone} castShadow receiveShadow>
-              <cylinderGeometry args={[0.24, 0.32, 0.18, 8]} />
+            <mesh position={[x, -0.18, z]} material={mats.stone} castShadow receiveShadow>
+              <cylinderGeometry args={[0.26, 0.38, 0.85, 8]} />
             </mesh>
-            <mesh position={[x, kolong / 2 + 0.06, z]} material={mats.dark} castShadow>
-              <boxGeometry args={[PONDOK.postM, kolong, PONDOK.postM]} />
+            {/* tiang lanjut 0,9 m ke bawah datum: tanah miring di
+                bawah rumah tidak pernah membuat kolong melayang */}
+            <mesh position={[x, kolong / 2 - 0.4, z]} material={mats.dark} castShadow>
+              <boxGeometry args={[PONDOK.postM, kolong + 0.95, PONDOK.postM]} />
             </mesh>
           </group>
         )),
       )}
-      <mesh position={[0, kolong * 0.52, 0]}>
-        <boxGeometry args={[L - 0.3, kolong * 0.92, W - 0.3]} />
-        <meshBasicMaterial color="#14100A" transparent opacity={0.42} depthWrite={false} />
+      <mesh position={[0, kolong * 0.52 - 0.45, 0]}>
+        <boxGeometry args={[L - 0.3, kolong * 0.92 + 0.9, W - 0.3]} />
+        <meshBasicMaterial color="#1E160C" transparent opacity={0.34} depthWrite={false} />
       </mesh>
       {/* lantai palupuh + tepas depan (selatan) */}
       <mesh position={[0, floorY - 0.035, 0.55]} material={mats.floor} castShadow receiveShadow>
@@ -803,12 +913,16 @@ export const PondokJolopong: React.FC<{
             rotation={[0.6, 0, 0]}
             material={mats.wood}
           >
-            <boxGeometry args={[0.7, 0.09, 0.025]} />
+            <boxGeometry args={[0.7, 0.07, 0.025]} />
           </mesh>
         ))}
-        <mesh position={[0, 0, 0.03]}>
-          <planeGeometry args={[0.7, 0.8]} />
-          <meshBasicMaterial color="#8A5A28" toneMapped={false} />
+        <mesh position={[0, 0, 0.045]}>
+          <planeGeometry args={[0.72, 0.82]} />
+          <meshBasicMaterial color="#FFB45E" toneMapped={false} />
+        </mesh>
+        {/* ambang jendela + pot kecil: jendela terbaca dari jauh */}
+        <mesh position={[0, -0.54, 0.1]} material={mats.wood} castShadow>
+          <boxGeometry args={[1.0, 0.08, 0.22]} />
         </mesh>
       </group>
       {/* ampig segitiga ujung atap */}
@@ -853,7 +967,7 @@ export const PondokJolopong: React.FC<{
           {/* bayangan bawah eave di dinding */}
           <mesh position={[0, wallTop - 0.24, s * (W / 2 + 0.09)]}>
             <planeGeometry args={[L, 0.48]} />
-            <meshBasicMaterial color="#1E1408" transparent opacity={0.36} depthWrite={false} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#1E1408" transparent opacity={0.2} depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
         </group>
       ))}
@@ -897,14 +1011,24 @@ export const PondokJolopong: React.FC<{
             castShadow
             receiveShadow
           >
-            <boxGeometry args={[0.78, 0.09, 0.34]} />
+            <boxGeometry args={[0.82, 0.1, 0.36]} />
           </mesh>
         ))}
+        {/* stringer + kaki menembus 1,1 m ke bawah datum + batu
+            pijakan: tangga tidak pernah melayang di tanah miring */}
         {[-0.42, 0.42].map((x) => (
-          <mesh key={x} position={[x, 0.3, 0.12]} rotation={[-0.62, 0, 0]} material={mats.dark} castShadow>
-            <boxGeometry args={[0.09, 0.95, 0.09]} />
-          </mesh>
+          <group key={x}>
+            <mesh position={[x, -0.12, 0.12]} rotation={[-0.62, 0, 0]} material={mats.dark} castShadow>
+              <boxGeometry args={[0.1, 1.9, 0.1]} />
+            </mesh>
+            <mesh position={[x, -0.55, 0.52]} material={mats.dark} castShadow>
+              <boxGeometry args={[0.11, 1.25, 0.11]} />
+            </mesh>
+          </group>
         ))}
+        <mesh position={[0, -0.32, 0.62]} material={mats.stone} castShadow receiveShadow>
+          <boxGeometry args={[1.05, 0.75, 0.55]} />
+        </mesh>
       </group>
     </group>
   );
@@ -1015,7 +1139,7 @@ export const GiantBoat: React.FC<{
     return geo;
   }, [completeness]);
   const woodMat = useMemo(() => {
-    const m = pigmentMaterial("#8A683F", { kind: "wood", seed, emissiveIntensity: 0.04, bumpScale: 0.8 });
+    const m = pigmentMaterial("#7E5E3A", { kind: "wood", seed, emissiveIntensity: 0.045, bumpScale: 0.8 });
     m.side = THREE.DoubleSide;
     return m;
   }, [seed]);
@@ -1162,9 +1286,9 @@ export const HullPlanking: React.FC<{ completeness?: number }> = ({ completeness
       return m;
     };
     return {
-      plankA: mk("#A67C4E", 121),
+      plankA: mk("#9A7448", 121),
       plankB: mk("#7E5A36", 122),
-      plankC: mk("#93703F", 123),
+      plankC: mk("#86663C", 123),
       rib: mk("#4E3620", 124),
       rim: mk("#C49A62", 125),
     };
@@ -1204,21 +1328,23 @@ export const Dam: React.FC<{
   const stones = useMemo(() => {
     const rand = mulberry32(seed * 8191);
     const out: { pos: Vec3; scale: Vec3; rotY: number; color: string }[] = [];
-    const rows = Math.max(5, Math.round(height / 0.78));
+    const rows = Math.max(7, Math.round(height / 0.5));
     for (let row = 0; row < rows; row++) {
       const v = row / (rows - 1);
       const y = 0.35 + v * (height - 0.6);
       // muka hilir (selatan +z) berundak mundur tiap baris
       const zFace = 1.9 - v * 1.5;
-      const n = Math.floor(width / 1.05);
+      const n = Math.floor(width / 0.68);
       for (let i = 0; i < n; i++) {
         const x = -width / 2 + (i + 0.5) * (width / n) + (rand() - 0.5) * 0.3;
         // lengkung mengikuti celah + puncak belum selesai di timur
         const arc = -Math.pow(Math.abs(x) / (width / 2), 2) * 1.6;
         if (row === rows - 1 && x > width * 0.18 && rand() < 0.55) continue;
-        const s = 0.62 + rand() * 0.85;
+        const s = 0.36 + rand() * 0.42;
         const gray = 0.8 + rand() * 0.4;
-        const col = new THREE.Color(row < 2 ? "#6E7268" : "#8E9186").multiplyScalar(gray);
+        const col = new THREE.Color(row < 2 ? "#66705F" : "#8E9186")
+          .lerp(new THREE.Color("#9A8A72"), rand() * 0.4)
+          .multiplyScalar(gray);
         out.push({
           pos: [x, y + (rand() - 0.5) * 0.14, zFace + arc + (rand() - 0.5) * 0.3],
           scale: [s * 1.35, s * 0.82, s],
@@ -1254,15 +1380,20 @@ export const Dam: React.FC<{
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [stones]);
   const stoneGeo = useMemo(() => {
-    const geo = new THREE.IcosahedronGeometry(0.62, 1);
+    // Detail 2 + displace halus: batu susun membulat, bukan kentang
+    // poligon raksasa memenuhi frame (audit R6 1B/6B).
+    const geo = new THREE.IcosahedronGeometry(0.62, 2);
     const pos = geo.attributes.position as THREE.BufferAttribute;
-    const rand = mulberry32(seed * 40503);
-    const seen = new Map<string, number>();
+    const ph = seed * 2.11;
     for (let i = 0; i < pos.count; i++) {
-      const key = `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`;
-      if (!seen.has(key)) seen.set(key, 0.84 + rand() * 0.32);
-      const f = seen.get(key)!;
-      pos.setXYZ(i, pos.getX(i) * f, pos.getY(i) * f, pos.getZ(i) * f);
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const f =
+        1 +
+        0.12 * Math.sin(vx * 5.2 + ph) * Math.cos(vz * 4.6 - ph) +
+        0.07 * Math.sin(vy * 6.1 + ph * 2);
+      pos.setXYZ(i, vx * f, vy * f * 0.88, vz * f);
     }
     geo.computeVertexNormals();
     return geo;
@@ -1276,8 +1407,21 @@ export const Dam: React.FC<{
     [],
   );
   const seepX = [-width * 0.28, width * 0.05, width * 0.34];
+  const coreMat = useMemo(
+    () => pigmentMaterial("#4E4638", { kind: "earth", seed: 20, repeat: [10, 2], emissiveIntensity: 0.04 }),
+    [],
+  );
   return (
     <group position={position as unknown as [number, number, number]}>
+      {/* inti tanah padat di belakang muka batu: celah antar batu
+          gelap berisi, bukan tembus langit/air */}
+      <mesh position={[0, height * 0.42, 0.1]} rotation={[0.18, 0, 0]} material={coreMat} receiveShadow castShadow>
+        <boxGeometry args={[width * 1.02, height * 1.05, 2.6]} />
+      </mesh>
+      {/* kerikil puncak + jalan punggung */}
+      <mesh position={[0, height - 0.12, 0.28]} material={coreMat} receiveShadow>
+        <boxGeometry args={[width * 0.98, 0.3, 1.7]} />
+      </mesh>
       <instancedMesh
         ref={ref}
         args={[stoneGeo, stoneMat, stones.length]}
@@ -1295,7 +1439,7 @@ export const Dam: React.FC<{
           castShadow
           receiveShadow
         >
-          <cylinderGeometry args={[0.3, 0.34, width * 0.9, 8]} />
+          <cylinderGeometry args={[0.19, 0.23, width * 0.9, 8]} />
         </mesh>
       ))}
       {/* rembesan: garis air tipis dari celah + riak di kaki */}
@@ -1478,7 +1622,7 @@ export const GedoganFrame: React.FC<{
     [],
   );
   const clothMat = useMemo(
-    () => pigmentMaterial("#A63D50", { kind: "cloth", seed: 82, repeat: [4, 3], emissiveIntensity: 0.04 }),
+    () => pigmentMaterial("#C04A5A", { kind: "cloth", seed: 82, repeat: [4, 3], emissiveIntensity: 0.09 }),
     [],
   );
   const threadRef = useRef<THREE.InstancedMesh>(null);
@@ -1497,7 +1641,7 @@ export const GedoganFrame: React.FC<{
   const beat = Math.pow(Math.abs(Math.sin(shuttlePhase * Math.PI * 2)), 2);
   const bareraZ = -0.34 + beat * 0.17;
   const bareraY = 0.5 + beat * 0.045;
-  const threadCount = 56;
+  const threadCount = 64;
   useLayoutEffect(() => {
     const mesh = threadRef.current;
     if (!mesh) return;
@@ -1509,7 +1653,7 @@ export const GedoganFrame: React.FC<{
       m.compose(
         new THREE.Vector3(x, mid[1], mid[2]),
         q,
-        new THREE.Vector3(0.006, warpL, 0.006),
+        new THREE.Vector3(0.011, warpL, 0.011),
       );
       mesh.setMatrixAt(i, m);
     }
@@ -1539,6 +1683,19 @@ export const GedoganFrame: React.FC<{
       <mesh position={[0, anchor[1] + 0.04, anchor[2]]} rotation={[0, 0, Math.PI / 2]} material={woodMat} castShadow>
         <cylinderGeometry args={[0.04, 0.04, clothW + 0.24, 7]} />
       </mesh>
+      {/* rel samping penghubung tambatan -> tempat duduk: rangka
+          gedogan terbaca sebagai satu alat, bukan potongan lepas */}
+      {[-clothW / 2 - 0.06, clothW / 2 + 0.06].map((x) => (
+        <mesh
+          key={`rail${x}`}
+          position={[x, (hapit[1] + anchor[1]) / 2 - 0.06, (hapit[2] + anchor[2]) / 2]}
+          rotation={[Math.PI / 2 - warpAngle, 0, 0]}
+          material={woodMat}
+          castShadow
+        >
+          <cylinderGeometry args={[0.032, 0.032, warpL + 0.3, 7]} />
+        </mesh>
+      ))}
       {/* helai lungsi tegang ter-instancing */}
       <instancedMesh ref={threadRef} args={[threadGeo, threadMat, threadCount]} frustumCulled={false} />
       {/* zona kain jadi bermotif dekat penenun */}
@@ -1562,7 +1719,7 @@ export const GedoganFrame: React.FC<{
         material={woodMat}
         castShadow
       >
-        <boxGeometry args={[clothW + 0.14, 0.075, 0.035]} />
+        <boxGeometry args={[clothW + 0.2, 0.11, 0.05]} />
       </mesh>
       {/* caor sandaran punggung + tali caor ke hapit */}
       <mesh position={[0, 0.42, 0.98]} rotation={[0.22, 0, 0]} material={woodMat} castShadow>
@@ -1836,7 +1993,7 @@ export const LocationSet: React.FC<{
       <SkyDome rig={rig} />
       <CelestialDisc rig={rig} />
       <RigLights rig={baseRig} frame={frame} progress={progress} shadowExtent={shadowExtent} />
-      <TerrainMesh locationId={locationId} segments={segments} />
+      <TerrainMesh locationId={locationId} segments={segments} rig={rig} />
       <WaterSurface locationId={locationId} frame={frame} rig={rig} />
       {rig.practicals
         .filter((p) => p.kind === "torch" || p.kind === "fire")
@@ -1846,12 +2003,26 @@ export const LocationSet: React.FC<{
       {outdoor && (
         <CloudLobes
           rig={rig}
-          center={[0, bigScale ? 46 : 30, -105]}
+          // Rendah + dekat cukup agar lobus MASUK frame portrait di
+          // atas horizon (sebelumnya y30/z-105 selalu di luar frame)
+          center={[0, bigScale ? 42 : 17, bigScale ? -130 : -82]}
           frame={frame}
-          count={5}
+          count={6}
           seed={seed + 3}
-          opacity={rig.starAmount > 0.4 ? 0.3 : 0.52}
-          scaleM={bigScale ? 44 : 27}
+          opacity={rig.starAmount > 0.4 ? 0.42 : 0.85}
+          scaleM={bigScale ? 46 : 30}
+        />
+      )}
+      {outdoor && !bigScale && (
+        <MistLayers
+          center={[0, 2.4, -36]}
+          frame={frame}
+          width={64}
+          opacity={0.17}
+          color={rig.fogColor}
+          seed={seed + 31}
+          wind={rig.wind}
+          layers={3}
         />
       )}
       {atmosphere && (
@@ -1866,9 +2037,9 @@ export const LocationSet: React.FC<{
       {outdoor && !bigScale && (
         <>
           <GrassInstances
-            center={[0, 0, -1]}
-            radius={11}
-            count={430}
+            center={[0, 0, -2.5]}
+            radius={10}
+            count={240}
             seed={seed + 21}
             frame={frame}
             ground={(x, z) => g(x, z)}
@@ -1876,14 +2047,14 @@ export const LocationSet: React.FC<{
           <ShrubInstances
             center={[0, 0, -2]}
             radius={17}
-            count={52}
+            count={40}
             seed={seed + 22}
             ground={(x, z) => g(x, z)}
           />
           <StoneInstances
             center={[0, 0, -2]}
             radius={15}
-            count={58}
+            count={44}
             seed={seed + 23}
             ground={(x, z) => g(x, z)}
           />
@@ -1904,13 +2075,13 @@ export const LocationSet: React.FC<{
             </group>
           )}
           <TreeCluster locationId={locationId} count={22} seed={4} radius={50} minRadius={17} />
-          <SpeciesTree species="beringin" position={[-13, g(-13, -13), -13]} seed={41} scale={0.95} />
+          <SpeciesTree species="beringin" position={[-15, g(-15, -15), -15]} seed={41} scale={0.85} />
           <Lesung position={[-3.4, g(-3.4, 2.2), 2.2]} rotationY={0.4} />
           <Stump position={[-4.6, g(-4.6, -0.5), -0.5]} />
           {!hideMountain && (
             <>
-              <Mountain position={[-44, -1, -86]} halfWidth={38} seed={6} heightScale={1.22} />
-              <Mountain position={[40, -1, -98]} halfWidth={30} seed={7} heightScale={0.82} />
+              <Mountain position={[-62, -1, -128]} halfWidth={44} seed={6} heightScale={1.0} />
+              <Mountain position={[58, -1, -140]} halfWidth={38} seed={7} heightScale={0.8} />
             </>
           )}
         </>
@@ -1921,8 +2092,8 @@ export const LocationSet: React.FC<{
           <TreeCluster locationId={locationId} count={26} seed={5} radius={60} minRadius={21} />
           {!hideMountain && (
             <>
-              <Mountain position={[-52, 0, -104]} halfWidth={42} seed={8} heightScale={1.2} />
-              <Mountain position={[46, 0, -112]} halfWidth={34} seed={9} heightScale={0.85} />
+              <Mountain position={[-70, 0, -140]} halfWidth={48} seed={8} heightScale={1.0} />
+              <Mountain position={[64, 0, -150]} halfWidth={42} seed={9} heightScale={0.8} />
             </>
           )}
         </>
@@ -1932,8 +2103,8 @@ export const LocationSet: React.FC<{
           <PondokJolopong position={[-0.6, g(-0.6, -4.6), -4.6]} />
           <BambooFence position={[4.8, g(4.8, -1), -1]} rotationY={Math.PI / 2.4} length={9.5} />
           <SpeciesTree species="pisang" position={[-4.6, g(-4.6, -2.6), -2.6]} seed={51} />
-          <SpeciesTree species="aren" position={[6.4, g(6.4, -6.5), -6.5]} seed={52} scale={0.9} />
-          <SpeciesTree species="beringin" position={[-9.5, g(-9.5, -9), -9]} seed={53} scale={0.9} />
+          <SpeciesTree species="aren" position={[8.5, g(8.5, -9), -9]} seed={52} scale={0.85} />
+          <SpeciesTree species="beringin" position={[-12, g(-12, -12), -12]} seed={53} scale={0.85} />
           <TreeCluster locationId={locationId} count={30} seed={6} radius={42} minRadius={11} />
           <Lesung position={[2.7, g(2.7, 0.9), 0.9]} rotationY={-0.3} />
         </>
@@ -1941,16 +2112,16 @@ export const LocationSet: React.FC<{
       {locationId === "hutan-merantau" && (
         <>
           <TreeCluster locationId={locationId} count={46} seed={7} radius={54} minRadius={7} />
-          <SpeciesTree species="hutan" position={[-6.5, g(-6.5, -8), -8]} seed={61} scale={0.9} />
+          <SpeciesTree species="hutan" position={[-9, g(-9, -11), -11]} seed={61} scale={0.85} />
           <SpeciesTree species="bambu" position={[7.5, g(7.5, -6), -6]} seed={62} />
           <Stump position={[2.2, g(2.2, 1.8), 1.8]} seed={8} />
-          {!hideMountain && <Mountain position={[-26, 0, -92]} halfWidth={40} seed={8} heightScale={1.15} />}
+          {!hideMountain && <Mountain position={[-52, 0, -132]} halfWidth={48} seed={8} heightScale={0.95} />}
         </>
       )}
       {locationId === "pertemuan-mata-air" && (
         <>
           <TreeCluster locationId={locationId} count={28} seed={8} radius={40} minRadius={12} />
-          <SpeciesTree species="beringin" position={[-8, g(-8, -8.5), -8.5]} seed={71} />
+          <SpeciesTree species="beringin" position={[-11, g(-11, -12), -12]} seed={71} scale={0.85} />
           <SpeciesTree species="pisang" position={[6.8, g(6.8, -4.5), -4.5]} seed={72} />
           <Stump position={[-2.8, g(-2.8, -2.4), -2.4]} seed={9} />
           <StoneInstances
@@ -1970,8 +2141,8 @@ export const LocationSet: React.FC<{
           <SpeciesTree species="aren" position={[11, g(11, -11), -11]} seed={82} />
           {!hideMountain && (
             <>
-              <Mountain position={[48, 2, -104]} halfWidth={44} seed={10} heightScale={1.05} />
-              <Mountain position={[-56, 0, -96]} halfWidth={36} seed={11} heightScale={1.25} />
+              <Mountain position={[68, 2, -148]} halfWidth={50} seed={10} heightScale={0.95} />
+              <Mountain position={[-74, 0, -140]} halfWidth={44} seed={11} heightScale={1.05} />
             </>
           )}
         </>
@@ -1979,11 +2150,11 @@ export const LocationSet: React.FC<{
       {locationId === "bukit-kain-merah" && (
         <>
           <TreeCluster locationId={locationId} count={20} seed={11} radius={62} minRadius={17} />
-          <SpeciesTree species="hutan" position={[-10, g(-10, -10), -10]} seed={91} scale={0.85} />
+          <SpeciesTree species="hutan" position={[-13, g(-13, -13), -13]} seed={91} scale={0.8} />
           {!hideBoat && (
             <GiantBoat position={[-30, -6.2, -22]} rotationY={0.5} completeness={0.94} />
           )}
-          {!hideMountain && <Mountain position={[-58, -6, -108]} halfWidth={44} seed={11} heightScale={1.1} />}
+          {!hideMountain && <Mountain position={[-84, -6, -156]} halfWidth={54} seed={11} heightScale={0.95} />}
         </>
       )}
       {(locationId === "gunung" || locationId === "aerial-gunung") && (
@@ -2007,9 +2178,9 @@ export const LocationSet: React.FC<{
           />
           {!hideMountain && (
             <>
-              <Mountain position={[-86, -2, -120]} halfWidth={52} seed={14} heightScale={1.24} />
-              <Mountain position={[82, -2, -132]} halfWidth={42} seed={15} heightScale={0.84} />
-              <Mountain position={[128, -2, -150]} halfWidth={58} seed={16} heightScale={0.72} />
+              <Mountain position={[-110, -2, -170]} halfWidth={60} seed={14} heightScale={1.05} />
+              <Mountain position={[104, -2, -185]} halfWidth={50} seed={15} heightScale={0.8} />
+              <Mountain position={[168, -2, -210]} halfWidth={66} seed={16} heightScale={0.68} />
             </>
           )}
         </>

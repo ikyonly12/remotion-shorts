@@ -138,7 +138,7 @@ export const KICK_R6 = {
  * karangan; seluruh rig tendangan digeser vertikal sebesar tinggi
  * terrain di sol tumpu (KICK_GROUND_Y) supaya sol awal/tumpu/mendarat
  * persis di tanah yang sama dengan mesh dunia. Kaki kanan menendang
- * lambung di titik kontak awal (0,78, 0,55+KICK_GROUND_Y, -0,13).
+ * lambung di titik kontak awal (0,70, 0,60+KICK_GROUND_Y, -0,13).
  * Lambung dimodelkan bidang singgung di titik kontak dengan normal
  * keluar n (ke arah penendang, miring ke atas mengikuti lengkung
  * lambung); perahu bergerak translasi +x + rock pitch teredam mengelilingi
@@ -148,7 +148,11 @@ export const KICK_R6 = {
  */
 /** Tinggi terrain dunia di sol tumpu — datum vertikal rig tendangan. */
 export const KICK_GROUND_Y = groundHeightAt('tepi-danau', -0.05, 0.13);
-export const HULL_CONTACT_LOCAL = v3(0.78, 0.55 + KICK_GROUND_Y, -0.13);
+// Titik kontak dalam jangkauan kaki (paha+betis 0,843 dari pinggul
+// (-0,02,0,93) aktor di x+0,16): jarak pinggul->sol 0,70, lutut menekuk
+// ~62deg, telapak rata di permukaan — titik lama (0,78,0,55) di luar
+// jangkauan sehingga kaki preset menembus lambung di still kontak.
+export const HULL_CONTACT_LOCAL = v3(0.7, 0.6 + KICK_GROUND_Y, -0.13);
 export const HULL_NORMAL = normalize(v3(-0.92, 0.39, 0));
 export const BOAT_PIVOT = v3(1.9, 0.1 + KICK_GROUND_Y, -0.13);
 export const SUPPORT_SOLE = v3(-0.05, KICK_GROUND_Y, 0.13);

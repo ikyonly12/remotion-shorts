@@ -177,7 +177,7 @@ export const buildHand = (
     let cum = 0;
     let cur = base;
     const fl = handLen * HAND_PROP.fingerLen[i];
-    const rBase = handLen * (i === 3 ? 0.072 : 0.086);
+    const rBase = handLen * (i === 3 ? 0.066 : 0.078);
     for (let sIdx = 0; sIdx < 3; sIdx++) {
       cum += def.fingers[i][sIdx];
       const segLen = fl * HAND_PROP.segRatio[sIdx];

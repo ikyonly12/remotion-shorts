@@ -288,10 +288,10 @@ check("gedogan-sudut", gedogan.warpAngleDeg >= 10 && gedogan.warpAngleDeg <= 20,
 
 // Formula sumber wajib tetap bentuk yang dihitung gate ini.
 for (const snippet of [
-  "const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.2)), 0.55);",
-  "const saddle = 1 - 0.055 * Math.exp(-Math.pow(t / 0.13, 2));",
-  "const ratu = 1 - 0.085 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));",
-  "const upas = 1 - 0.07 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));",
+  "const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.6)), 0.42);",
+  "const saddle = 1 - 0.1 * Math.exp(-Math.pow(t / 0.13, 2));",
+  "const ratu = 1 - 0.15 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));",
+  "const upas = 1 - 0.12 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));",
   "const keelY = 0.15 + 2.0 * Math.pow(Math.abs(t), 3.0);",
   "(BOAT.hullHeight - hullSection(t, 0)[1]) / (BOAT.hullHeight - 0.15)",
 ]) {
@@ -299,10 +299,10 @@ for (const snippet of [
 }
 const mountainProfileY = (t) => {
   const at = Math.min(1, Math.abs(t));
-  const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.2)), 0.55);
-  const saddle = 1 - 0.055 * Math.exp(-Math.pow(t / 0.13, 2));
-  const ratu = 1 - 0.085 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));
-  const upas = 1 - 0.07 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));
+  const base = Math.pow(Math.max(0, 1 - Math.pow(at, 3.6)), 0.42);
+  const saddle = 1 - 0.1 * Math.exp(-Math.pow(t / 0.13, 2));
+  const ratu = 1 - 0.15 * Math.exp(-Math.pow((t - 0.2) / 0.11, 2));
+  const upas = 1 - 0.12 * Math.exp(-Math.pow((t + 0.24) / 0.085, 2));
   return base * saddle * ratu * upas;
 };
 const boatInvertedProfileY = (t) => {
@@ -318,6 +318,9 @@ const overlayRms = Math.sqrt(overlaySum / 41);
 metrics.silhouetteOverlayRms = +overlayRms.toFixed(4);
 check("overlay-gunung-perahu", overlayRms <= 0.16, `RMS ${overlayRms.toFixed(4)}`);
 check("gunung-dua-kawah", mountainProfileY(0.2) < mountainProfileY(0.02) && mountainProfileY(-0.24) < mountainProfileY(-0.02));
+// Cekungan harus DALAM terbaca (>=0,1 di bawah bibir), bukan kubah mulus
+check("gunung-kawah-dalam", mountainProfileY(0.42) - mountainProfileY(0.2) >= 0.1 && mountainProfileY(-0.44) - mountainProfileY(-0.24) >= 0.08,
+  `ratu ${(mountainProfileY(0.42) - mountainProfileY(0.2)).toFixed(3)} upas ${(mountainProfileY(-0.44) - mountainProfileY(-0.24)).toFixed(3)}`);
 
 // Label peta di dalam papan 2,6 x 1,9 m; tinggi pil diasumsikan 0,2*w.
 const labels = [...mapSource.matchAll(/\{ text: "([^"]+)", at: \[(-?[\d.]+), (-?[\d.]+)\], w: ([\d.]+) \}/g)].map(
@@ -328,7 +331,7 @@ check("label-peta-jumlah", labels.length === 5, `${labels.length}`);
 for (const label of labels) {
   check(
     `label-peta-aman ${label.text}`,
-    Math.abs(label.x) + label.w / 2 <= 1.3 && Math.abs(label.y) + label.w * 0.1 <= 0.95,
+    Math.abs(label.x) + label.w / 2 <= 1.05 && Math.abs(label.y) + label.w * 0.1 <= 0.78,
     `${label.x},${label.y},w=${label.w}`,
   );
 }
@@ -343,6 +346,15 @@ check("foliage-depth-bayangan", texturesSource.includes("MeshDepthMaterial") && 
 check("flora-depth-instancing", floraSource.includes("customDepthMaterial={depth}"));
 check("scatter-depth-instancing", (scatterSource.match(/customDepthMaterial=/g) ?? []).length >= 2);
 check("pondok-bilik-berbingkai", (worldSource.match(/framedPanel\(/g) ?? []).length >= 5);
+// --- anti-regresi audit visual R6 (still cloud v1) ---
+check("foliage-tanpa-emissive-putih", !texturesSource.includes("emissive: new THREE.Color(base)") && texturesSource.includes('emissive: new THREE.Color("#1E3320")'));
+check("rumput-cap-foreground", scatterSource.includes("Math.min(count, 200)") && scatterSource.includes("vividGreen"));
+check("horizon-ridges-berlapis", worldSource.includes("export const HorizonRidges") && worldSource.includes("<HorizonRidges"));
+check("awan-kontras", atmosphereSource.includes("#4A3049") && worldSource.includes("cloudShadow"));
+check("akar-beringin-ke-tanah", floraSource.includes("len: grounded ? topY + 0.4") && floraSource.includes("const len = topY + 0.4;"));
+check("pohon-cap-jarak", floraSource.includes("6.2 + r * 0.3"));
+check("bendungan-batu-kecil", worldSource.includes("const s = 0.36 + rand() * 0.42;") && worldSource.includes("IcosahedronGeometry(0.62, 2)"));
+check("tangga-menempel-tanah", worldSource.includes("stringer + kaki menembus"));
 check("atmosfer-shaft-key", atmosphereSource.includes("lightTravelDirection(rig.key)"));
 check("stage-shaft-key", stageSource.includes("<ShaftBeams") && stageSource.includes("useStageRig"));
 check("index-api-world", indexSource.includes("LocationSet") && indexSource.includes("PhaseAtmosphere") && indexSource.includes("gate-world.mjs"));
@@ -385,13 +397,13 @@ metrics.staticCost = {
   instancedMeshTemplateTags: instancedTags,
   pointsTemplateTags: pointsTags,
   treeClusterRuntimeBatches: 8,
-  locationScatterInstances: { grass: 430, shrubs: 52, stones: 58 },
+  locationScatterInstances: { grass: 240, shrubs: 40, stones: 44 },
   terrainVertices118: 119 * 119,
-  mountainVertices: 35 * 111,
+  mountainVertices: 111 * 45,
 };
 check("instancing-template", instancedTags >= 7, `${instancedTags}`);
 check("treecluster-8-batch", (floraSource.match(/<InstancedBatch /g) ?? []).length === 8);
-check("scatter-count-tercatat", worldSource.includes("count={430}") && worldSource.includes("count={52}") && worldSource.includes("count={58}"));
+check("scatter-count-tercatat", worldSource.includes("count={240}") && worldSource.includes("count={40}") && worldSource.includes("count={44}"));
 
 // ---------- 8. self-test fail-closed ----------
 const base = rigForShot("3A");
@@ -438,7 +450,7 @@ if (process.argv.includes("--json")) {
   console.log(
     `biaya statis: world ${totalLines} baris/${totalBytes} byte, Stage ${stageLines} baris, ` +
       `${meshTags} template mesh, ${instancedTags} template instancedMesh, ${pointsTags} template points; ` +
-      `TreeCluster 8 batch; scatter 430 rumput + 52 semak + 58 batu`,
+      `TreeCluster 8 batch; scatter 240 rumput + 40 semak + 44 batu`,
   );
   console.log(`self-test rig rusak ditolak: ${selfTestPass}/${broken.length}`);
   if (failures.length) {

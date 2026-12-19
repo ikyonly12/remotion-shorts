@@ -302,8 +302,8 @@ const Shot1A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     Math.sin(f * 0.045) * 14 * seg(f, 30, 50),
   );
   // jin pengangkut papan melintas di belakang (barat -> timur)
-  const jinX = lerp(-4.4, 2.6, clamp01(f / 78));
-  const jin2X = lerp(3.2, -1.8, clamp01(f / 78));
+  const jinX = lerp(-3.6, 1.7, clamp01(f / 78));
+  const jin2X = lerp(2.3, -1.7, clamp01(f / 78));
   return (
     <>
       <LocationSet locationId={loc} rig={rig} frame={f} shadowExtent={30} />
@@ -331,7 +331,7 @@ const Shot1A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       <JinKartu shot={shot} f={f} position={[jin2X, contactY(loc, jin2X, -4.1), -4.1]}
         yawDeg={-84} mode="angkut" seed={4} heightM={1.95}
         heldProps={[hp('batu','both',clamp01(f/78),0.9,4)]} />
-      <JinKartu shot={shot} f={f} position={[1.9, contactY(loc, 1.9, -2.2), -2.2]}
+      <JinKartu shot={shot} f={f} position={[1.45, contactY(loc, 1.45, -2.2), -2.2]}
         yawDeg={-38} mode="palu" seed={7} heightM={2.25}
         heldProps={[hp('palu','R',(f%15)/15,1,7)]} />
       <SmokeColumn position={[-3.2, 1.85, 1.8]} frame={f} wind={[0.12, 0.55]} />
@@ -339,8 +339,10 @@ const Shot1A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       <RippleRings position={[1.8, -0.33, -6.4]} frame={f} maxRadius={2.2} />
       <RippleRings position={[-3.4, -0.33, -7.6]} frame={f} maxRadius={1.7} seed={5} />
       <GrassField
-        center={[-1, 0, 1.6]}
-        radius={4.6}
+        center={[-1, 0, 0.4]}
+        radius={3.6}
+        count={240}
+        heightScale={0.72}
         frame={f}
         seed={12}
         ground={(x, z) => gy(loc, x, z)}
@@ -561,8 +563,10 @@ const Shot3A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         heldProps={[hp('busur','both',aim,heightM/1.72,3)]}
       />
       <GrassField
-        center={[0, 0, 1.4]}
-        radius={5.4}
+        center={[0, 0, 0.1]}
+        radius={3.8}
+        count={240}
+        heightScale={0.68}
         frame={f}
         seed={18}
         ground={(gx, gz) => gy(loc, gx, gz)}
@@ -690,8 +694,10 @@ const Shot3C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         heldProps={[hp('buntelan','R',(f%27)/27,1,3)]}
       />
       <GrassField
-        center={[0.4, 0, 1.2]}
-        radius={6}
+        center={[0.4, 0, -0.7]}
+        radius={4.2}
+        count={260}
+        heightScale={0.7}
         frame={f}
         seed={21}
         windAmp={1.25}
@@ -714,7 +720,7 @@ const Shot4A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
   const rig = rigForShot(shot.id);
   const loc = locOf(rig);
   const approach = seg(f, 0, 82);
-  const sx = lerp(-2.7, -0.88, approach);
+  const sx = lerp(-2.5, -0.7, approach);
   const sz = lerp(1.0, 0.55, approach);
   const walking = 1 - seg(f, 72, 90);
   const kneelStart = seg(f, 104, 115) * 0.32; // lutut mulai turun, dilanjutkan 4B
@@ -748,7 +754,7 @@ const Shot4A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[1.08, contactY(loc, 1.08, -0.38), -0.38]}
+        position={[0.9, contactY(loc, 0.9, -0.38), -0.38]}
         yawDeg={lerp(-128, -64, dayangTurn)}
         pose={withHead(presetPose('berdiri', 'dayang'), lerp(0, 10, seg(f, 92, 110)), lerp(4, -3, seg(f, 92, 110)))}
         expression={lerpExpression('netral', 'terkejut', seg(f, 92, 106) * 0.55)}
@@ -759,8 +765,10 @@ const Shot4A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       <RippleRings position={[3.6, -0.23, -1.3]} frame={f} maxRadius={1.5} color="#D8E4D8" />
       <GlowSprite position={[3.6, -0.05, -1.3]} scale={0.85} color="#F2D98C" opacity={0.22} />
       <GrassField
-        center={[-0.4, 0, 1.7]}
-        radius={5}
+        center={[-0.4, 0, 0.4]}
+        radius={3.8}
+        count={250}
+        heightScale={0.7}
         frame={f}
         seed={24}
         ground={(x, z) => gy(loc, x, z)}
@@ -852,8 +860,10 @@ const Shot4B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       />
       <RippleRings position={[3.6, -0.23, -1.3]} frame={f} maxRadius={1.3} color="#D8E4D8" />
       <GrassField
-        center={[0, 0, 1.6]}
-        radius={4}
+        center={[0, 0, 0.4]}
+        radius={3.2}
+        count={220}
+        heightScale={0.68}
         frame={f}
         seed={27}
         ground={(x, z) => gy(loc, x, z)}
@@ -929,8 +939,10 @@ const Shot4C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         spread={4.2}
       />
       <GrassField
-        center={[0, 0, 1.3]}
-        radius={3.2}
+        center={[0, 0, 0.3]}
+        radius={2.6}
+        count={180}
+        heightScale={0.62}
         frame={f}
         seed={30}
         ground={(x, z) => gy(loc, x, z)}
@@ -1084,8 +1096,10 @@ const Shot5C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       </mesh>
       <RippleRings position={[-6.4, -2.95, -11]} frame={f} maxRadius={2.4} color="#E8C98F" />
       <GrassField
-        center={[0, 0, 1.8]}
-        radius={5}
+        center={[0, 0, 0.5]}
+        radius={3.6}
+        count={240}
+        heightScale={0.7}
         frame={f}
         seed={33}
         windAmp={1.3}
@@ -1185,8 +1199,10 @@ const Shot6A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       <Fireflies center={[0, 0.8, -2]} frame={f} count={24} spread={11} />
       <RippleRings position={[-2.6, -0.33, -7.2]} frame={f} maxRadius={2} />
       <GrassField
-        center={[-0.6, 0, 2]}
-        radius={4.6}
+        center={[-0.6, 0, 0.7]}
+        radius={3.6}
+        count={240}
+        heightScale={0.72}
         frame={f}
         seed={36}
         ground={(x, z) => gy(loc, x, z)}
@@ -1227,11 +1243,11 @@ const Shot6B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         stepM={0.2}
       />
       {/* perahu hampir jadi di danau utara bendungan */}
-      <group position={[-2.4, 0.28, -17.5]} rotation={[0, 0.46, 0]}><GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.9} /><HullPlanking completeness={0.9} /></group>
+      <group position={[-1.7, 0.28, -15.8]} rotation={[0, 0.46, 0]} scale={0.58}><GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.9} /><HullPlanking completeness={0.9} /></group>
       {/* jin kartu memasang papan heldProps; sesudah kontak papan jadi
           bagian lambung 3D (cut-on-action berikutnya), bukan mesh pegang */}
       <JinKartu shot={shot} f={f}
-        position={[lerp(2.6, 1.8, plankLift), lerp(1.15, 2.2, plankLift), lerp(-13.2, -13.6, plankLift)]}
+        position={[lerp(2.4, 1.7, plankLift), lerp(1.15, 2.05, plankLift), lerp(-12.6, -13.0, plankLift)]}
         yawDeg={-32} mode="palu" seed={14} heightM={2.1}
         heldProps={[hp('papan','L',plankLift,1.1,14), hp('palu','R',(f%15)/15,1,14)]} />
       <Actor
@@ -1343,8 +1359,10 @@ const Shot7A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         opacity={0.14 + waveAmp * 0.22}
       />
       <GrassField
-        center={[0.4, 0, 1.6]}
-        radius={5}
+        center={[0.4, 0, 0.4]}
+        radius={3.6}
+        count={240}
+        heightScale={0.7}
         frame={f}
         seed={39}
         windAmp={1.7}
@@ -1375,10 +1393,10 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
   const flood = seg(f, 0, 22);
   const flee = seg(f, 24, 40); // membeku f8, menoleh f16, buyar f24-38
   const jinSpots: {x: number; z: number; seed: number; h: number}[] = [
-    {x: -2.4, z: -2.5, seed: 21, h: 2.15},
-    {x: -3.3, z: 0.8, seed: 22, h: 2.0},
-    {x: -1.9, z: 1.8, seed: 23, h: 2.25},
-    {x: -4.0, z: -4.5, seed: 24, h: 1.95},
+    {x: -1.45, z: -2.3, seed: 21, h: 2.15},
+    {x: -1.8, z: -0.5, seed: 22, h: 2.0},
+    {x: -1.2, z: 0.55, seed: 23, h: 2.25},
+    {x: -2.35, z: -3.6, seed: 24, h: 1.95},
   ];
   return (
     <>
@@ -1394,7 +1412,7 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[1.35, contactY(loc, 1.35, 0.4), 0.4]}
+        position={[0.78, contactY(loc, 0.78, -0.55), -0.55]}
         yawDeg={78}
         pose={lerpPose(
           presetPose('kibas', 'dayang', seg(f, 0, 24)),
@@ -1413,7 +1431,7 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         ]}
       />
       {jinSpots.map((jin) => {
-        const jx = jin.x - flee * (2.4 + jin.seed * 0.08);
+        const jx = jin.x - flee * (1.5 + jin.seed * 0.05);
         const jz = jin.z - flee * 1.6;
         const frozen = f < 24;
         return (
@@ -1561,7 +1579,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     const fl = seg(frame, 73, 87);
     const fe = fl * fl * (3 - 2 * fl);
     return [
-      4.284 + b.offsetM * 0.3 + fe * 0.55,
+      4.2 + b.offsetM * 0.3 + fe * 0.55,
       0.027 + Math.sin(fl * Math.PI) * 2.6 + fe * 1.5,
       0.83 - fe * 1.9,
     ];
@@ -1591,7 +1609,32 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     lerp(0, 18, seg(f, 73, 87)),
     lerp(4, -16, seg(f, 73, 87)) - aware * 2,
   );
-  const recoilX = -0.3 * seg(f, 73, 80) + 0.1 * seg(f, 80, 87);
+  const recoilX = 0.16 - 0.3 * seg(f, 73, 80) + 0.1 * seg(f, 80, 87);
+  // Kaki penendang dari IK kontak (contact.ts): sol kp.kickSole persis di
+  // permukaan lambung saat sentuh/tahan, nol penetrasi — preset saja
+  // menembus lambung (sol preset x~0,84 > titik kontak). Dua-tulang
+  // sagital: paha 0,42 betis 0,423 (proporsi skeleton x tinggi 1,72),
+  // pinggul lokal (-0,02, 0,93). Blend masuk f50-58, keluar f80-87.
+  const ikBlend = seg(f, 50, 58) * (1 - seg(f, 80, 87));
+  const soleLocal = {x: kp.kickSole.x - recoilX, y: kp.kickSole.y - KICK_GROUND_Y};
+  const hipLocal = {x: -0.02, y: 0.93};
+  const dxIk = soleLocal.x - hipLocal.x;
+  const dyIk = soleLocal.y - hipLocal.y;
+  const distIk = Math.min(0.835, Math.max(0.25, Math.hypot(dxIk, dyIk)));
+  const alphaIk = (Math.atan2(dxIk, -dyIk) * 180) / Math.PI;
+  const betaIk = (Math.acos(Math.min(1, Math.max(-1,
+    (0.42 ** 2 + distIk ** 2 - 0.423 ** 2) / (2 * 0.42 * distIk)))) * 180) / Math.PI;
+  const kneeIk = 180 - (Math.acos(Math.min(1, Math.max(-1,
+    (0.42 ** 2 + 0.423 ** 2 - distIk ** 2) / (2 * 0.42 * 0.423)))) * 180) / Math.PI;
+  const poseIk: Pose = {
+    ...pose,
+    legR: {
+      pitch: lerp(pose.legR.pitch, alphaIk - betaIk, ikBlend),
+      abd: lerp(pose.legR.abd, 6, ikBlend),
+      knee: lerp(pose.legR.knee, kneeIk, ikBlend),
+      ankle: lerp(pose.legR.ankle ?? 0, 24, ikBlend),
+    },
+  };
   const ghost = flip > 0.04 && flip < 0.96;
   const renderBoat = (df: number, opacity: number) => {
     const gFlip = seg(f + df, 73, 87);
@@ -1609,7 +1652,6 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       </FadingGroup>
     );
   };
-  void kp;
   return (
     <>
       <SkyDome rig={rig} />
@@ -1639,7 +1681,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         kind="sangkuriang"
         position={[recoilX, KICK_GROUND_Y, 0]}
         yawDeg={88}
-        pose={pose}
+        pose={poseIk}
         expression={lerpExpression(
           lerpExpression('terkejut', 'marah', seg(f, 8, 24)),
           'takut', seg(f, 73, 87) * 0.35)}
@@ -1651,13 +1693,15 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         idle={f < 50}
         viseme={visemeAt(f, 8, 51)}
       />
-      <SplinterCone f={f} origin={[0.82, 0.62, -0.13]} />
-      <DustBurst origin={[0.82, 0.62, -0.13]} frame={f} startFrame={KICK_R6.touchFrame} count={120} power={1.7} color="#C9A876" />
+      <SplinterCone f={f} origin={[0.72, 0.66, -0.13]} />
+      <DustBurst origin={[0.72, 0.66, -0.13]} frame={f} startFrame={KICK_R6.touchFrame} count={120} power={1.7} color="#C9A876" />
       <DustBurst origin={[0.1, 0.12, 0.1]} frame={f} startFrame={73} count={60} power={0.8} color="#A89878" />
       <RippleRings position={[3.4, -0.33, -6.8]} frame={f} maxRadius={2.8} />
       <GrassField
-        center={[-0.8, 0, 1.7]}
-        radius={4.2}
+        center={[-0.8, 0, 0.5]}
+        radius={3.2}
+        count={220}
+        heightScale={0.68}
         frame={f}
         seed={45}
         windAmp={1.3}
@@ -1854,10 +1898,14 @@ const overlayTitle = (
   <div
     style={{
       position: 'absolute',
-      left: 90,
-      width: 900,
+      left: 110,
+      width: 860,
       top,
       textAlign: 'center',
+      background: 'rgba(14,22,18,0.42)',
+      borderRadius: 22,
+      padding: '18px 24px 22px',
+      boxSizing: 'border-box',
       opacity,
       pointerEvents: 'none',
       zIndex: 70,
@@ -1867,8 +1915,10 @@ const overlayTitle = (
       style={{
         fontFamily: "'Playfair Display', Georgia, serif",
         fontWeight: 800,
-        fontSize: 76,
-        letterSpacing: '0.14em',
+        fontSize: 66,
+        letterSpacing: '0.12em',
+        whiteSpace: 'normal',
+        overflowWrap: 'break-word',
         color: '#F7EFDA',
         textShadow: '0 3px 14px rgba(8,12,10,0.8)',
       }}
@@ -1910,10 +1960,10 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
         <div
           style={{
             position: 'absolute',
-            left: 140,
-            width: 800,
-            top: 340,
-            height: 420,
+            left: 190,
+            width: 700,
+            top: 275,
+            height: 295,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -1921,7 +1971,7 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
             opacity,
             pointerEvents: 'none',
             zIndex: 70,
-            background: 'rgba(12,20,16,0.34)',
+            background: 'rgba(12,20,16,0.30)',
             border: '2px solid rgba(232,220,192,0.55)',
             borderRadius: 26,
           }}
@@ -1930,8 +1980,9 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
             style={{
               fontFamily: "'Playfair Display', Georgia, serif",
               fontWeight: 900,
-              fontSize: 92,
-              letterSpacing: '0.1em',
+              fontSize: 63,
+              letterSpacing: '0.08em',
+              whiteSpace: 'nowrap',
               color: '#F7EFDA',
               textShadow: '0 3px 16px rgba(8,12,10,0.85)',
             }}
@@ -1941,7 +1992,7 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
           <div
             style={{
               marginTop: 16,
-              width: 420,
+              width: 340,
               height: 3,
               background: 'rgba(232,220,192,0.75)',
             }}
@@ -1950,8 +2001,9 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
             style={{
               marginTop: 20,
               fontFamily: "'EB Garamond', Georgia, serif",
-              fontSize: 46,
-              letterSpacing: '0.3em',
+              fontSize: 33,
+              letterSpacing: '0.24em',
+              whiteSpace: 'nowrap',
               color: '#E8DCC0',
             }}
           >
@@ -1972,14 +2024,17 @@ const PHRASES_R6: {text: string; start: number; end: number}[] = [
   {text:'dan membendung sungai jadi danau... dalam satu malam.', start:78, end:169},
   {text:'Di tanah Sunda, hiduplah Dayang Sumbi,', start:169, end:229},
   {text:'awet muda, ditemani anjing setianya, Tumang.', start:229, end:319},
-  {text:'Anaknya, Sangkuriang, tumbuh jadi pemuda tampan dan sakti,', start:319, end:414},
+  {text:'Anaknya, Sangkuriang, tumbuh', start:319, end:366},
+  {text:'jadi pemuda tampan dan sakti,', start:366, end:414},
   {text:'dengan bekas luka kecil di dahinya.', start:414, end:481},
   {text:'Karena kesalahpahaman, ia pergi merantau jauh.', start:481, end:564},
-  {text:'Bertahun-tahun kemudian ia pulang, bertemu Dayang Sumbi yang masih muda,', start:564, end:679},
+  {text:'Bertahun-tahun kemudian ia pulang,', start:564, end:622},
+  {text:'bertemu Dayang Sumbi yang masih muda,', start:622, end:679},
   {text:'“Nyai… maukah kau jadi istriku?”', start:697, end:754},
   {text:'Ia tak tahu, perempuan itu ibunya sendiri.', start:760, end:856},
   {text:'Dayang Sumbi mengenali bekas luka itu.', start:856, end:935},
-  {text:'Ia memberi syarat mustahil: bendung Sungai Citarum jadi danau,', start:935, end:1032},
+  {text:'Ia memberi syarat mustahil:', start:935, end:978},
+  {text:'bendung Sungai Citarum jadi danau,', start:978, end:1032},
   {text:'dan buat perahu raksasa,', start:1032, end:1078},
   {text:'“Sebelum fajar.”', start:1078, end:1106},
   {text:'Malam itu, Sangkuriang dibantu makhluk-makhluk halus.', start:1120, end:1212},
@@ -1988,8 +2043,11 @@ const PHRASES_R6: {text: string; start: number; end: number}[] = [
   {text:'“Sebelum dia selesai…”', start:1337, end:1365},
   {text:'Langit menyala seperti fajar,', start:1365, end:1412},
   {text:'“Fajar?! Perahuku belum selesai!”', start:1465, end:1508},
-  {text:'Perahu itu terbalik... dan jadilah Gunung Tangkuban Parahu.', start:1545, end:1641},
-  {text:'Menurut kamu, Sangkuriang gagal karena takdir, atau karena ibunya? Tulis di komentar!', start:1641, end:1788},
+  {text:'Perahu itu terbalik...', start:1545, end:1590},
+  {text:'dan jadilah Gunung Tangkuban Parahu.', start:1590, end:1641},
+  {text:'Menurut kamu, Sangkuriang gagal', start:1641, end:1696},
+  {text:'karena takdir, atau karena ibunya?', start:1696, end:1748},
+  {text:'Tulis di komentar!', start:1748, end:1788},
 ];
 
 const splitTwoLinesR6 = (text: string): string[] => {
@@ -2010,15 +2068,22 @@ export const SubtitleR6: React.FC<{absoluteFrame: number}> = ({absoluteFrame}) =
     clamp01((absoluteFrame - phrase.start) / 4),
     clamp01((phrase.end - absoluteFrame) / 4),
   );
+  const lines = splitTwoLinesR6(phrase.text);
+  const longest = Math.max(...lines.map((l) => l.length));
+  // Lebar teks maks 894-2*28=838px di x90..984; ~0,44em/karakter
+  // EB Garamond bold -> font turun sebelum baris menyentuh tepi.
+  const fontSize = longest > 36 ? 46 : longest > 32 ? 50 : longest > 27 ? 54 : 58;
   return (
     <div style={{position:'absolute', left:90, width:894, top:1330, display:'flex',
-      justifyContent:'center', pointerEvents:'none', zIndex:80}}>
-      <div style={{opacity, maxWidth:'100%', textAlign:'center',
-        fontFamily:"'EB Garamond', Georgia, serif", fontWeight:700, fontSize:56,
-        lineHeight:1.18, color:'#F7EFDA', background:'rgba(10,14,12,0.44)',
-        borderRadius:20, padding:'10px 34px 14px', textShadow:'0 2px 8px rgba(0,0,0,0.85)'}}>
-        {splitTwoLinesR6(phrase.text).map((line, i) => (
-          <div key={i} style={{whiteSpace:'nowrap'}}>{line}</div>
+      justifyContent:'center', pointerEvents:'none', zIndex:80, boxSizing:'border-box'}}>
+      <div style={{opacity, maxWidth:'100%', width:'100%', boxSizing:'border-box',
+        textAlign:'center',
+        fontFamily:"'EB Garamond', Georgia, serif", fontWeight:700, fontSize,
+        lineHeight:1.18, color:'#F7EFDA', background:'rgba(10,14,12,0.5)',
+        borderRadius:20, padding:'10px 28px 14px', textShadow:'0 2px 8px rgba(0,0,0,0.85)',
+        whiteSpace:'normal', overflowWrap:'break-word', overflow:'hidden'}}>
+        {lines.map((line, i) => (
+          <div key={i} style={{whiteSpace:'normal', overflowWrap:'break-word'}}>{line}</div>
         ))}
       </div>
     </div>

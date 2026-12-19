@@ -27,10 +27,10 @@ export const SCAR_LOCAL = {
   a: -0.34,
   b: 0.46,
   /** Panjang luka (fraksi ry) & arah miring lokal (derajat dari vertikal). */
-  length: 0.26,
+  length: 0.3,
   tiltDeg: 14,
   /** Lebar goresan (fraksi ry). */
-  width: 0.055,
+  width: 0.07,
 } as const;
 
 /** Urutan oklusi mengikat — painter + gate membaca konstanta ini. */

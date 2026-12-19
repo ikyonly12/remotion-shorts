@@ -252,7 +252,9 @@ const labelTexture = (text: string): THREE.CanvasTexture => {
   ctx.lineWidth = 5;
   ctx.stroke();
   ctx.fillStyle = '#FFF6DC';
-  ctx.font = 'bold 58px Georgia, serif';
+  // font menyesuaikan panjang teks: label panjang tidak terpotong pil
+  const fontPx = Math.min(58, Math.floor(560 / Math.max(6, text.length * 0.62)));
+  ctx.font = `bold ${fontPx}px Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 320, 66);
@@ -322,17 +324,17 @@ export const MapRelief: React.FC<{
   const labels: {text: string; at: readonly [number, number]; w: number; from: number}[] =
     variant === '2A'
       ? [
-          {text: 'Cisanti', at: [0.82, -0.52], w: 0.68, from: 0.18},
-          {text: 'S. Citarum', at: [-0.5, 0.3], w: 0.86, from: 0.42},
-          {text: 'Tangkuban Parahu', at: [0.14, 0.66], w: 1.14, from: 0.66},
+          {text: 'Cisanti', at: [0.68, -0.48], w: 0.58, from: 0.18},
+          {text: 'S. Citarum', at: [-0.4, 0.28], w: 0.76, from: 0.42},
+          {text: 'Tangkuban Parahu', at: [0.08, 0.58], w: 0.98, from: 0.66},
         ]
       : [
-          {text: 'Cekungan Bandung', at: [0.48, -0.36], w: 1.12, from: 0.3},
-          {text: 'S. Citarum', at: [-0.5, 0.3], w: 0.86, from: 0.12},
-          {text: 'Bendungan', at: [-0.28, 0.68], w: 0.82, from: 0.82},
+          {text: 'Cekungan Bandung', at: [0.38, -0.32], w: 0.98, from: 0.3},
+          {text: 'S. Citarum', at: [-0.4, 0.28], w: 0.76, from: 0.12},
+          {text: 'Bendungan', at: [-0.22, 0.6], w: 0.72, from: 0.82},
         ];
   return (
-    <group position={[0, 1.52, 0]} rotation={[-0.3, 0, 0]}>
+    <group position={[0, 1.52, 0]} rotation={[-0.3, 0, 0]} scale={0.86}>
       {/* papan + kaki penyangga */}
       <mesh position={[0, 0, -0.07]} material={woodMat} castShadow receiveShadow>
         <boxGeometry args={[2.78, 2.08, 0.09]} />
@@ -432,9 +434,9 @@ export const MapRelief: React.FC<{
 
 /** Label peta untuk gate: semua di dalam papan 2,6x1,9 (zona aman scene). */
 export const MAP_LABELS: readonly { text: string; at: readonly [number, number]; w: number }[] = [
-  { text: "Cisanti", at: [0.82, -0.52], w: 0.68 },
-  { text: "S. Citarum", at: [-0.5, 0.3], w: 0.86 },
-  { text: "Tangkuban Parahu", at: [0.14, 0.66], w: 1.14 },
-  { text: "Cekungan Bandung", at: [0.48, -0.36], w: 1.12 },
-  { text: "Bendungan", at: [-0.28, 0.68], w: 0.82 },
+  { text: "Cisanti", at: [0.68, -0.48], w: 0.58 },
+  { text: "S. Citarum", at: [-0.4, 0.28], w: 0.76 },
+  { text: "Tangkuban Parahu", at: [0.08, 0.58], w: 0.98 },
+  { text: "Cekungan Bandung", at: [0.38, -0.32], w: 0.98 },
+  { text: "Bendungan", at: [-0.22, 0.6], w: 0.72 },
 ];
