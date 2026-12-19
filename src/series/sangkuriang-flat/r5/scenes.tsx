@@ -407,13 +407,19 @@ const Shot2B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     <>
       <LocationSet locationId={loc} rig={rig} frame={f} shadowExtent={20} />
       <TerrainPatch location="pondok" paletteLocation={loc} />
-      {/* Dayang duduk di tepas: y = top box tepas DECK.topYM persis */}
+      {/* Fix still: dulu Dayang [0,05,-1,7] yaw48 + gedogan di depannya
+          dari kamera selatan az8/el3-7 -> hanya kepala di atas gedogan
+          (top gedogan deck+0,88 = setinggi pusat kepala duduk).
+          Sekarang Dayang digeser barat, yaw52, gedogan 0,7 m di depan-
+          timurnya, kamera barat-daya el12-16 (shots.ts): badan+tangan
+          Dayang di kiri gedogan, wajah y~650, Tumang duduk di baratnya.
+          y = top box tepas DECK.topYM persis, semua di rect dek. */}
       <Actor
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[0.05, DECK.topYM, -1.7]}
-        yawDeg={48}
+        position={[-0.52, DECK.topYM, -1.68]}
+        yawDeg={52}
         pose={pose}
         expression={lerpExpression('netral', 'senang', glance)}
         eyeline={{x: lerp(0, 0.55, glance), y: lerp(0.45, 0.25, glance)}}
@@ -423,14 +429,14 @@ const Shot2B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         windRad={0.045}
       />
       <LoomProp
-        position={[0.53, DECK.topYM, -1.28]}
-        yawDeg={48}
+        position={[0.03, DECK.topYM, -1.25]}
+        yawDeg={52}
         frame={f}
         shuttlePhase={weavePhase}
       />
       <Tumang
-        position={[-0.3, contactY(loc, -0.3, -0.95), -0.95]}
-        yawDeg={58}
+        position={[-0.95, contactY(loc, -0.95, -1.35), -1.35]}
+        yawDeg={72}
         frame={f}
         headYawDeg={lerp(-8, 14, glance)}
         earTwitch={pulse(f, 60, 72)}
@@ -1548,18 +1554,30 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
   const flipEase = flip * flip * (3 - 2 * flip);
   // Perahu diskala 0,42 (panjang ~10 m): lambung 24 m penuh tidak
   // pernah muat jangkar kamera CU->WS shot ini (pusatnya keluar frame
-  // ribuan px, terukur proyeksi). Titik kontak hullSection(t=-0,35,
-  // s=0,26) tetap jatuh di HULL_CONTACT_LOCAL (0,78, 0,576, -0,13);
-  // offset luncur boatStateAt diskala 0,3 mengikuti skala visual.
+  // ribuan px, terukur proyeksi). Offset luncur boatStateAt diskala
+  // 0,3 mengikuti skala visual; kontak f46 + boatStateAt tak berubah.
+  //
+  // Fix still: staging lama (pusat [2,49,0,29,-0,63] yaw +0,15) menaruh
+  // Sangkuriang DI DALAM tapak lambung — dinding selatan lambung
+  // (z~+0,7 di x=0) di depan badannya dari kamera selatan, jadi di
+  // frame kontak hanya kaki terlihat di bawah lambung. Sekarang
+  // lambung diagonal NW-SE (yaw -18°): buritan di NW belakang
+  // Sangkuriang, haluan keluar frame kanan-depan, Sangkuriang di
+  // barat-daya lambung di ruang terbuka. Pusat [4,284,0,027,0,83]
+  // dipilih supaya titik permukaan hullSection(t=-0,72, s=0,26)
+  // diskala 0,42 jatuh PERSIS di HULL_CONTACT_LOCAL
+  // (0,78, 0,576, -0,13) — kontak kaki-lambung f46 tetap nyata,
+  // hanya sisi lambung yang menghadap kamera yang berubah.
   const BOAT_SCALE = 0.42;
+  const BOAT_YAW = -0.314; // -18°
   const boatPosAt = (frame: number): V3 => {
     const b = boatStateAt(frame, {touchFrame: 46, holdFrames: 8});
     const fl = seg(frame, 54, 94);
     const fe = fl * fl * (3 - 2 * fl);
     return [
-      2.49 + b.offsetM * 0.3 + fe * 0.55,
-      0.29 + Math.sin(fl * Math.PI) * 2.6 + fe * 1.5,
-      -0.63 - fe * 1.9,
+      4.284 + b.offsetM * 0.3 + fe * 0.55,
+      0.027 + Math.sin(fl * Math.PI) * 2.6 + fe * 1.5,
+      0.83 - fe * 1.9,
     ];
   };
   const boatPos = boatPosAt(f);
@@ -1594,7 +1612,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         key={df}
         opacity={opacity}
         position={boatPosAt(f + df)}
-        rotation={[-gEase * 2.88, 0.15, gBoat.pitchRad + gEase * 0.14]}
+        rotation={[-gEase * 2.88, BOAT_YAW, gBoat.pitchRad + gEase * 0.14]}
         scale={BOAT_SCALE}
       >
         <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} /><HullPlanking completeness={0.94} />
@@ -1622,7 +1640,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       />
       {ghost && renderBoat(-0.7, 0.16)}
       {ghost && renderBoat(0.7, 0.16)}
-      <group position={boatPos} rotation={[boatRoll, 0.15, boatPitch]} scale={BOAT_SCALE}>
+      <group position={boatPos} rotation={[boatRoll, BOAT_YAW, boatPitch]} scale={BOAT_SCALE}>
         <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} /><HullPlanking completeness={0.94} />
       </group>
       <Actor

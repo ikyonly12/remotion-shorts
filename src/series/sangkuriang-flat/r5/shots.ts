@@ -127,8 +127,11 @@ export const SHOTS: Shot[] = [
   {
     id: '2B', start: 228, duration: 118,
     label: 'MS Dayang menenun + Tumang, insert toropong membuka',
-    camera: cam({kind: 'truck-track', d: [4.05, 3.68], az: [8, 2], el: [3, 7],
-      target: [[0.25, 1.26, -1.45], [0.38, 1.36, -1.4]], fov: [44, 44]}),
+    // Fix still: kamera dari barat-daya + el tinggi, target digeser barat
+    // supaya trio Tumang-Dayang-gedogan muat portrait; gedogan di kanan
+    // Dayang, tidak lagi menutup badan (proyeksi di scenes.tsx Shot2B).
+    camera: cam({kind: 'truck-track', d: [4.35, 3.96], az: [-12, -6], el: [12, 16],
+      target: [[-0.45, 1.4, -1.45], [-0.38, 1.46, -1.42]], fov: [44, 44]}),
     transitionIn: {kind: 'match-cut', bridge: 'bentuk', jlCutFrames: 10, brightnessJump: 34,
       bridgeNote: 'titik pondok di peta membesar jadi clearing pondok nyata di posisi layar sama; burung hutan masuk 10f lebih dulu (J-cut)'},
     motion: {subject: 1.5, world: 0.9, lowMotionPct: 0,
@@ -284,8 +287,12 @@ export const SHOTS: Shot[] = [
   {
     id: '8A', start: 1482, duration: 94,
     label: 'CU reaction marah -> pull-back WS tendangan perahu terbalik',
-    camera: cam({kind: 'pull-back-crane', d: [1.95, 8.4], az: [-14, -6], el: [0, 9],
-      target: [[0.05, 1.44, 0], [1.3, 0.5, -0.9]], fov: [38, 52],
+    // Fix still: pull-back tetap CU->WS, tapi azimuth akhir ke barat
+    // (-18, bukan -6) + target akhir lebih barat supaya di frame kontak
+    // f46 wajah/badan/kaki Sangkuriang + titik kontak + lambung diagonal
+    // (scenes.tsx Shot8A) terlihat bersamaan, tidak tertutup lambung.
+    camera: cam({kind: 'pull-back-crane', d: [1.95, 8.4], az: [-14, -18], el: [0, 9],
+      target: [[0.05, 1.44, 0], [0.9, 0.55, -0.7]], fov: [38, 52],
       gazeOmega: 4.5, impactFrames: [46]}),
     framingException:
       'pull-back akibat Bagian 5.2: CU wajah marah ke WS skala tendangan dalam satu shot, perubahan framing jauh di atas pita 8-15% memang disengaja',
