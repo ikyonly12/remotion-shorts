@@ -781,7 +781,12 @@ export const Shot4A: React.FC<{frame: number}> = ({frame}) => {
             deep="#2E5A52" glint="#F7E3B0" seed={5} />
           <LightPool x={540} y={1260} rx={470} ry={150} color="#F2C078" intensity={0.34} />
         </Svg>
-        <RegistryStage shot={SHOT_4A} env={env} figures={figures} frame={frame} />
+        {/* allowSamePlane: Sangkuriang berjalan diagonal z 8,6→6,4 melintasi
+            bidang Dayang (z 7,6) sesaat di ±frame 14 shot ini — lintasan
+            gerak yang disengaja, bukan staging sejajar; staging akhir tetap
+            diagonal (6,4 vs 7,6). Tanpa ini validateScene melempar di
+            tengah langkah (run 50438066433 shard 13, frame 601). */}
+        <RegistryStage shot={SHOT_4A} env={env} figures={figures} frame={frame} allowSamePlane />
         <DepthLayer z={-5} camera={{x: 0, y: 0, zoom: 1}} blurOverride={5}>
           <Svg>
             <FernForeground x={-30} y={1960} scale={1.15} color="#14241a" sway={Math.sin(frame / 30) * 0.8} />
