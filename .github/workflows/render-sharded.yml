@@ -108,7 +108,7 @@ jobs:
           cache: npm
       - run: npm ci
       - id: plan
-        run: python3 -c "import json,os; n=max(1,min(20,int(os.environ['SHARDS']))); print('shards='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
+        run: python3 -c "import json,os; n=max(1,min(40,int(os.environ['SHARDS']))); print('shards='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
         env:
           SHARDS: ${{ inputs.shards }}
       - name: Build single shared Rspack bundle

@@ -520,7 +520,10 @@ def resolve_prev_episode(slug: str):
 # GitHub and start as slots free. No global "one render at a time" lock any more: each dispatch finds its OWN run by
 # dispatch_id ([RUN_NOT_FOUND]) and a render sizes its shards from the free slots (render_shards()).
 ACTIONS_POOL = int(os.environ.get("ACTIONS_POOL", "40"))
-MAX_SHARDS = 20
+# Default cap stays 20 shards/video; RENDER_MAX_SHARDS raises it only when a
+# dispatch explicitly sets it (user override 2026-12-19: 40 shards for the
+# Sangkuriang flat-story render). The workflow plan clamp mirrors this at 40.
+MAX_SHARDS = int(os.environ.get("RENDER_MAX_SHARDS", "20"))
 
 # B2 (Fase 1 quick wins, L-MUS-014) — parallel stills dispatches (matrix 6 since 2026-12-08, was 3).
 # 1 = legacy single dispatch. The workflow file needs NO change: each dispatch
