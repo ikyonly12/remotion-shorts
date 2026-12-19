@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-19 11:25 WIB — Sangkuriang flat ronde 4 render selesai (40 shard)
+
+- HEAD at writing: `0603cab`
+
+- commits: 6b90bfe integrasi komposisi flat-story ronde 4 + cap shard env-configurable; 0603cab fix shot 4A lintasan diagonal (run pertama 50438066433 gagal, diperbaiki lalu dispatch ulang)
+- run final: 50440088653 https://github.com/ikyonly12/remotion-shorts/actions/runs/50440088653 success, 40 job render (0-39) terverifikasi via jobs API, dispatch muse-4105146949ae, headSha 0603cab; user override 40 shard khusus video ini (2026-12-19 10:27 WIB)
+- output: artifact stitched -> out/final/sangkuriang-flat/sangkuriang-flat-1080p.mp4, salinan ~/workspace/your_files/sangkuriang-r4-1080x1920.mp4 (52.685.600 B) + versi WhatsApp sangkuriang-r4-1080x1920-wa.mp4 (14.506.683 B, CRF28 maxrate1800k faststart; CRF27 tanpa cap = 47MB karena grain)
+- verifikasi: ffprobe 1080x1920 30fps 1800 frame 60,00 dtk h264+aac48k; loudnorm input_i -14,05 LUFS TP -0,20 LRA 6,10 (ebur128 I -14,0 LRA 6,6); blackdetect+freezedetect bersih; frame-diff mean per shot >=3 di 19/21 shot (5B 2,63; 7C 2,27), overall mean 5,05
+- visual: contact 21 shot tengah + strip 8A/3A/6A dilihat; komposisi cocok still ronde 4; tidak ada ghost/kepala lepas; tendangan 8A kontak kaki-lambung lalu perahu berotasi kaku terbalik
+- residual: kaki melayang 1A/7A, luka 3B nyaris tak terbaca, batang tengah 3A, perahu 8A terbaca mangkuk, jin foreground 6A menutupi sebagian frame, frame-diff 5B/7C di bawah 3, dissolve antar-beat 3C-4A & 8B-9A belum overlap (hard cut batas beat)
+- locks: released sangkuriang-flat, sangkuriang-flat-root, sangkuriang-flat-shards
+- handoff: MP4 untuk dinilai user (motion kamera/karakter); jangan revisi tanpa perintah user
+
 ## 2026-12-15 20:27 WIB — Rumah Emak Ep5+Ep7 re-render pasangan 2 selesai (finisher, izin khusus user 2026-12-15)
 
 - HEAD at writing: `4b47b45`
