@@ -28,6 +28,7 @@ import type {Shot} from './shots';
 import {cameraPoseAt} from './camera';
 import {
   groundHeightAt,
+  hullSection,
   locationById,
   mulberry32,
   pigmentMaterial,
@@ -892,14 +893,24 @@ export const JinFigure: React.FC<{
   seed?: number;
   heightM?: number;
 }> = ({position, yawDeg, frame, mode = 'angkut', seed = 1, heightM = 2.05}) => {
-  const mats = useMemo(
-    () => ({
-      robe: pigmentMaterial('#26343E', {kind: 'cloth', seed: 61 + seed}),
-      robeDark: pigmentMaterial('#1B262E', {kind: 'cloth', seed: 62 + seed}),
-      skin: pigmentMaterial('#3A4A44', {kind: 'pigment', seed: 63 + seed}),
-    }),
-    [seed],
-  );
+  const mats = useMemo(() => {
+    // Jin harus terbaca sebagai MAKHLUK di rig malam: warna dasar
+    // dinaikkan + emissive teal sendiri (pendar makhluk halus), bukan
+    // blok hitam yang hanya mengandalkan practical obor.
+    const robe = pigmentMaterial('#41605F', {kind: 'cloth', seed: 61 + seed});
+    robe.emissive = new THREE.Color('#1E4A42');
+    robe.emissiveIntensity = 0.55;
+    const robeDark = pigmentMaterial('#2E4A4E', {kind: 'cloth', seed: 62 + seed});
+    robeDark.emissive = new THREE.Color('#173A38');
+    robeDark.emissiveIntensity = 0.5;
+    const skin = pigmentMaterial('#7E9A86', {kind: 'pigment', seed: 63 + seed});
+    skin.emissive = new THREE.Color('#2A5548');
+    skin.emissiveIntensity = 0.45;
+    const sash = pigmentMaterial('#C9B490', {kind: 'cloth', seed: 64 + seed});
+    sash.emissive = new THREE.Color('#4A3A20');
+    sash.emissiveIntensity = 0.4;
+    return {robe, robeDark, skin, sash};
+  }, [seed]);
   const walk = mode === 'angkut' || mode === 'dorong' || mode === 'buyak';
   const bob = walk
     ? Math.abs(Math.sin(frame * 0.32 + seed * 2.2)) * 0.055
@@ -930,33 +941,84 @@ export const JinFigure: React.FC<{
       rotation={[0, (yawDeg * Math.PI) / 180, sway]}
       scale={s}
     >
-      {/* halo rim makhluk halus */}
-      <mesh position={[0, 0.92, -0.03]} renderOrder={3}>
-        <cylinderGeometry args={[0.3, 0.52, 1.86, 12, 1, true]} />
-        <meshBasicMaterial
-          color="#7FB8A8"
-          transparent
-          opacity={0.13}
-          side={THREE.BackSide}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
+      {/* cangkang rim: salinan siluet sedikit lebih besar, BackSide
+          aditif — tepi jubah/kepala/bahu selalu berpendar memisahkan
+          jin dari latar gelap, dari sudut kamera mana pun */}
+      {[
+        {pos: [0, 0.95, 0] as V3, scale: [1.1, 1.015, 1.1] as V3, geo: 'robe'},
+        {pos: [0, 1.52, 0] as V3, scale: [1.14, 1.1, 1.14] as V3, geo: 'shoulder'},
+        {pos: [0, 1.86, 0.02] as V3, scale: [1.2, 1.2, 1.2] as V3, geo: 'head'},
+      ].map(({pos, scale: shScale, geo}) => (
+        <mesh key={geo} position={pos} scale={shScale} renderOrder={3}>
+          {geo === 'robe' ? (
+            <cylinderGeometry args={[0.21, 0.46, 1.72, 14]} />
+          ) : geo === 'shoulder' ? (
+            <sphereGeometry args={[0.27, 14, 10]} />
+          ) : (
+            <sphereGeometry args={[0.165, 16, 12]} />
+          )}
+          <meshBasicMaterial
+            color="#8FD8C4"
+            transparent
+            opacity={0.34}
+            side={THREE.BackSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+            fog={false}
+          />
+        </mesh>
+      ))}
       {/* jubah meruncing, ujung melayang di atas tanah */}
       <mesh position={[0, 0.95, 0]} material={mats.robe} castShadow receiveShadow>
         <cylinderGeometry args={[0.21, 0.46, 1.72, 14]} />
       </mesh>
+      {/* kelim jubah compang-camping: ujung runcing terbaca siluet */}
+      {Array.from({length: 9}, (_, i) => {
+        const a = (i / 9) * Math.PI * 2 + seed;
+        const len = 0.16 + ((i * 37 + seed * 11) % 5) * 0.045;
+        return (
+          <mesh
+            key={i}
+            position={[Math.cos(a) * 0.42, 0.12 - len / 2, Math.sin(a) * 0.42]}
+            rotation={[Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22 + Math.PI]}
+            material={i % 2 ? mats.robeDark : mats.robe}
+            castShadow
+          >
+            <coneGeometry args={[0.085, len, 6]} />
+          </mesh>
+        );
+      })}
       <mesh position={[0, 1.52, 0]} material={mats.robeDark} castShadow>
         <sphereGeometry args={[0.27, 14, 10]} />
       </mesh>
-      {/* kepala + mata berpendar (beda warna dari kunang-kunang) */}
+      {/* mantel bahu + selempang pucat: penanda tubuh, bukan kerucut */}
+      <mesh position={[0, 1.44, 0]} material={mats.robeDark} castShadow>
+        <cylinderGeometry args={[0.2, 0.4, 0.34, 14, 1, true]} />
+      </mesh>
+      <mesh position={[0, 1.16, 0]} rotation={[Math.PI / 2 - 0.28, 0.3, 0]} scale={[1, 0.85, 1]} material={mats.sash}>
+        <torusGeometry args={[0.27, 0.045, 8, 20]} />
+      </mesh>
+      {/* kepala + tudung + mata berpendar (beda dari kunang-kunang) */}
       <mesh position={[0, 1.86, 0.02]} material={mats.skin} castShadow>
         <sphereGeometry args={[0.165, 16, 12]} />
       </mesh>
+      <mesh position={[0, 1.9, -0.03]} rotation={[0.35, 0, 0]} material={mats.robeDark} castShadow>
+        <torusGeometry args={[0.185, 0.055, 8, 18]} />
+      </mesh>
+      {/* mata depan + mata sisi: profil (yaw 88 di 1A/6A) tetap terbaca */}
       {[-0.062, 0.062].map((x) => (
-        <mesh key={x} position={[x, 1.89, 0.155]}>
-          <sphereGeometry args={[0.021, 8, 6]} />
-          <meshBasicMaterial color="#A8E8D8" toneMapped={false} fog={false} />
+        <React.Fragment key={x}>
+          <mesh position={[x, 1.89, 0.155]}>
+            <sphereGeometry args={[0.029, 8, 6]} />
+            <meshBasicMaterial color="#C8FFF0" toneMapped={false} fog={false} />
+          </mesh>
+          <GlowSprite position={[x, 1.89, 0.17]} scale={0.17} color="#8FD8C4" opacity={0.55} />
+        </React.Fragment>
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.152, 1.89, 0.07]}>
+          <sphereGeometry args={[0.024, 8, 6]} />
+          <meshBasicMaterial color="#C8FFF0" toneMapped={false} fog={false} />
         </mesh>
       ))}
       {/* lengan panjang kurus */}
@@ -968,12 +1030,14 @@ export const JinFigure: React.FC<{
           <mesh position={[0, -0.34, 0]} material={mats.robeDark} castShadow>
             <cylinderGeometry args={[0.055, 0.04, 0.68, 8]} />
           </mesh>
-          <mesh position={[0, -0.72, 0]} material={mats.skin} castShadow>
-            <sphereGeometry args={[0.062, 10, 8]} />
+          <mesh position={[0, -0.72, 0]} scale={[0.8, 1.35, 0.8]} material={mats.skin} castShadow>
+            <sphereGeometry args={[0.068, 10, 8]} />
           </mesh>
         </group>
       ))}
-      <GlowSprite position={[0, 1.1, 0]} scale={1.15} color="#5E8A7E" opacity={0.1} />
+      {/* pendar tubuh menyinari tanah/benda yang diangkut di dekatnya */}
+      <pointLight position={[0, 1.3, 0.5]} color="#7FD8C0" intensity={1.15} distance={3.2} decay={2} />
+      <GlowSprite position={[0, 1.1, 0]} scale={1.35} color="#5E8A7E" opacity={0.16} />
     </group>
   );
 };
@@ -1263,63 +1327,255 @@ export const FenceSegment: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
-/* Kain merah: gelombang + defleksi kontak + ghost shutter             */
+/* Kain merah: geometri kain sungguhan, bukan layar                    */
+/*                                                                     */
+/* Cacat still pertama: plane 3,2x1,55 m sejajar kamera, tepi lurus,   */
+/* emissive rata -> persegi panjang merah seperti layar. Perbaikan:    */
+/*  - ukuran kain manusiawi (2,15x1,12 m) digenggam di sudut atas,     */
+/*    menjuntai diagonal ke timur-bawah, bidangnya diputar ~29 derajat */
+/*    menjauhi kamera (foreshortening, bukan billboard);               */
+/*  - tepi tidak lurus: jepitan di genggaman, lebar membesar lalu      */
+/*    meruncing di ujung bebas, flutter tepi bawah/ujung;              */
+/*  - lipatan: gelombang z besar + kerut radial dari titik genggam +   */
+/*    vertex-color shading mengikuti turunan gelombang (lembah lipatan */
+/*    gelap, punggung terang) di atas tekstur tenun berborder ikat;    */
+/*  - kelim (hem) mengikuti tepi + rumbai ujung + gumpalan genggaman;  */
+/*  - practical merah di bawah kain menyinari tanah + wajah Dayang.    */
+/* Kontak (Bagian 1.3): defleksi tangan menekan kain (bulge) dan       */
+/* jepitan genggaman menarik vertex dekat tangan ke titik genggam.     */
 /* ------------------------------------------------------------------ */
+
+const CLOTH_W = 2.15;
+const CLOTH_H = 1.12;
+
+let clothTexCache: THREE.CanvasTexture | null = null;
+const clothTexture = (): THREE.CanvasTexture => {
+  if (clothTexCache) return clothTexCache;
+  const W = 768;
+  const H = 400;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d')!;
+  // dasar merah madder berlapis + garis tenun halus
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#B03024');
+  grad.addColorStop(0.55, '#A5281E');
+  grad.addColorStop(1, '#8E2018');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  const rand = mulberry32(20261219);
+  for (let i = 0; i < 2200; i++) {
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(70,12,8,0.14)' : 'rgba(232,120,80,0.10)';
+    ctx.fillRect(rand() * W, rand() * H, 14 + rand() * 30, 2);
+  }
+  for (let y = 0; y < H; y += 5) {
+    ctx.fillStyle = 'rgba(60,10,6,0.10)';
+    ctx.fillRect(0, y, W, 1.4);
+  }
+  // motif belah ketupat ikat samar di badan kain
+  ctx.strokeStyle = 'rgba(242,200,107,0.30)';
+  ctx.lineWidth = 3;
+  for (let gx = 0; gx < 6; gx++) {
+    for (let gy = 0; gy < 3; gy++) {
+      const cx = 90 + gx * 118;
+      const cy = 78 + gy * 122;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 30);
+      ctx.lineTo(cx + 24, cy);
+      ctx.lineTo(cx, cy + 30);
+      ctx.lineTo(cx - 24, cy);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(242,232,208,0.35)';
+      ctx.fillRect(cx - 3, cy - 3, 6, 6);
+    }
+  }
+  // border ikat: pita gelap + garis emas + gigi segitiga, semua tepi.
+  // Border inilah yang membuat bidang terbaca KAIN, bukan layar polos.
+  const border = (inset: number, w: number, color: string) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+  };
+  border(10, 20, '#5E140E');
+  border(26, 5, '#F2C86B');
+  border(38, 10, '#7E1B12');
+  border(48, 3, 'rgba(242,232,208,0.8)');
+  ctx.fillStyle = '#F2C86B';
+  const tooth = (x: number, y: number, dx: number, dy: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.lineTo(x + dy, y + dx);
+    ctx.closePath();
+    ctx.fill();
+  };
+  for (let x = 34; x < W - 40; x += 30) {
+    tooth(x, 18, 13, 13);
+    tooth(x, H - 18, 13, -13);
+  }
+  for (let y = 34; y < H - 40; y += 30) {
+    tooth(18, y, 13, 13);
+    tooth(W - 18, y, -13, 13);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  clothTexCache = tex;
+  return tex;
+};
+
+/**
+ * Titik kain pada (u: 0 genggaman -> 1 ujung bebas, v: 0 tepi atas ->
+ * 1 tepi bawah). Mengembalikan [x,y,z,shade]; shade = shading lipatan
+ * untuk vertex color. Deterministik dari frame (tanpa clock).
+ */
+const clothPoint = (
+  u: number,
+  v: number,
+  frame: number,
+  waveAmp: number,
+  lift: number,
+  deflectionM: number,
+): [number, number, number, number] => {
+  const w = 0.25 + waveAmp * 0.75; // kain tetap hidup walau kibasan reda
+  // profil lebar: terjepit di genggaman, membesar, meruncing di ujung
+  const widthProfile =
+    (0.3 + 0.7 * Math.sin(Math.min(u * 1.25, 1) * Math.PI * 0.5)) *
+    (1 - 0.38 * u * u * u);
+  const h = CLOTH_H * widthProfile;
+  // tepi atas: naik saat dikibas, lalu menjuntai turun ke timur
+  const yTop =
+    lift * 0.3 * Math.sin(u * Math.PI * 0.72) -
+    u * u * (0.62 - lift * 0.3) +
+    Math.sin(u * 4.6 - frame * 0.55) * 0.05 * w * u;
+  // flutter tepi: bawah + ujung bebas bergetar paling besar
+  const flutter =
+    Math.sin(u * 9.5 - frame * 0.85 + v * 2.4) *
+    0.075 *
+    w *
+    u *
+    (0.25 + v * v);
+  const y = yTop - v * h + flutter;
+  // gelombang utama z (ke arah kamera/menjauh) + gelombang kecil cepat
+  const phase = u * 6.4 - frame * 0.66 + v * 1.9;
+  const zWave =
+    Math.sin(phase) * 0.3 * w * Math.pow(u, 0.8) +
+    Math.sin(u * 11.5 - frame * 1.1 + v * 3) * 0.065 * w * u;
+  // kerut radial dari genggaman + puntiran ujung bebas
+  const wrinkle = Math.sin(v * 15 + u * 5 - frame * 0.4) * 0.055 * (1 - u) * (1 - u);
+  const curl = u * u * u * 0.34 * Math.sin(frame * 0.5 + 1.2) * w;
+  // defleksi kontak tangan (contact.clothPoseAt): tonjolan lokal
+  const bulge =
+    deflectionM * Math.exp(-((u - 0.14) ** 2 + (v - 0.3) ** 2) / 0.018);
+  const z = zWave + wrinkle + curl + bulge;
+  // pemendekan x saat gelombang besar (panjang kain kekal)
+  const x =
+    u * CLOTH_W * (1 - 0.1 * w * u) +
+    Math.sin(u * 5 - frame * 0.6) * 0.035 * w * u;
+  // shading lipatan dari turunan gelombang: punggung terang, lembah gelap
+  const slope = Math.cos(phase) * w * Math.pow(u, 0.8);
+  const shade = Math.max(
+    0.42,
+    Math.min(1.18, 0.82 + slope * 0.42 - v * 0.14 + (1 - u) * 0.08),
+  );
+  return [x, y, z, shade];
+};
 
 const ClothMesh: React.FC<{
   frame: number;
-  width: number;
-  height: number;
   waveAmp: number;
   lift: number;
   deflectionM: number;
   opacity: number;
   glow: number;
-}> = ({frame, width, height, waveAmp, lift, deflectionM, opacity, glow}) => {
-  const geometry = useMemo(
-    () => new THREE.PlaneGeometry(width, height, 30, 14),
-    [width, height],
-  );
-  // posisi dasar disimpan: vertex ditulis ulang tiap frame dari sini,
-  // bukan dari posisi hasil frame sebelumnya (anti-drift kumulatif)
-  const basePositions = useMemo(
-    () => Float32Array.from(geometry.attributes.position.array),
-    [geometry],
-  );
-  const material = useMemo(() => {
-    const m = pigmentMaterial('#C0392B', {kind: 'cloth', seed: 91, repeat: [5, 3]});
-    m.side = THREE.DoubleSide;
-    m.emissive = new THREE.Color('#8A1E10');
-    m.transparent = opacity < 0.999;
-    m.opacity = opacity;
-    m.depthWrite = opacity > 0.6;
-    return m;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opacity]);
-  material.emissiveIntensity = 0.25 + glow * 0.85;
-  const pos = geometry.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x0 = basePositions[i * 3];
-    const y0 = basePositions[i * 3 + 1];
-    const u = x0 / width + 0.5; // 0 di tangan, 1 ujung bebas
-    const v = y0 / height + 0.5;
-    const wave =
-      Math.sin(u * 7.2 - frame * 0.62 + v * 1.6) * 0.16 * waveAmp * u +
-      Math.sin(u * 3.1 - frame * 0.34) * 0.1 * waveAmp * u;
-    const droop = -(1 - lift) * 0.42 * u * u + lift * 0.34 * u;
-    const bulge =
-      deflectionM *
-      Math.exp(-((u - 0.16) ** 2 + (v - 0.55) ** 2) / 0.02);
-    pos.setXYZ(
-      i,
-      x0 + width / 2,
-      y0 + droop + Math.sin(u * 5 - frame * 0.5) * 0.05 * waveAmp * u,
-      wave + bulge,
+}> = ({frame, waveAmp, lift, deflectionM, opacity, glow}) => {
+  const SEG_U = 34;
+  const SEG_V = 16;
+  const geometry = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(1, 1, SEG_U, SEG_V);
+    geo.setAttribute(
+      'color',
+      new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3),
     );
+    return geo;
+  }, []);
+  const material = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({
+      map: clothTexture(),
+      roughness: 0.92,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      transparent: opacity < 0.999,
+      opacity,
+      depthWrite: opacity > 0.6,
+    });
+    m.emissive = new THREE.Color('#7E1B10');
+    return m;
+  }, [opacity]);
+  // emissive kecil saja: kain menyala karena practical + cahaya fajar
+  // buatan, bukan karena bidangnya sendiri rata menyala seperti layar
+  material.emissiveIntensity = 0.07 + glow * 0.2;
+  const pos = geometry.attributes.position as THREE.BufferAttribute;
+  const col = geometry.attributes.color as THREE.BufferAttribute;
+  const uv = geometry.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const u = uv.getX(i);
+    const v = 1 - uv.getY(i);
+    const [x, y, z, shade] = clothPoint(u, v, frame, waveAmp, lift, deflectionM);
+    pos.setXYZ(i, x, y, z);
+    col.setXYZ(i, shade, shade * 0.94, shade * 0.9);
   }
   pos.needsUpdate = true;
+  col.needsUpdate = true;
   geometry.computeVertexNormals();
   return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
+};
+
+/** Pita kelim mengikuti tepi kain (atas/bawah/ujung bebas). */
+const ClothHem: React.FC<{
+  frame: number;
+  waveAmp: number;
+  lift: number;
+  deflectionM: number;
+  edge: 'top' | 'bottom' | 'tip';
+}> = ({frame, waveAmp, lift, deflectionM, edge}) => {
+  const geometry = useMemo(() => new THREE.BufferGeometry(), []);
+  const N = 30;
+  const positions = new Float32Array((N + 1) * 2 * 3);
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const [u0, v0, u1, v1] =
+      edge === 'top'
+        ? [t, 0, t, 0.07]
+        : edge === 'bottom'
+          ? [t, 0.93, t, 1]
+          : [0.965, t, 1, t];
+    const a = clothPoint(u0, v0, frame, waveAmp, lift, deflectionM);
+    const b = clothPoint(u1, v1, frame, waveAmp, lift, deflectionM);
+    positions.set([a[0], a[1], a[2] + 0.006, b[0], b[1], b[2] + 0.006], i * 6);
+  }
+  const indices: number[] = [];
+  for (let i = 0; i < N; i++) {
+    const a = i * 2;
+    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return (
+    <mesh geometry={geometry} castShadow>
+      <meshStandardMaterial
+        color="#5E140E"
+        emissive="#3A0D08"
+        emissiveIntensity={0.5}
+        roughness={0.9}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  );
 };
 
 export const RedCloth: React.FC<{
@@ -1343,34 +1599,92 @@ export const RedCloth: React.FC<{
   deflectionM = 0,
   scale = 1,
   glow = 0.5,
-}) => (
-  <group position={position} rotation={[0, (yawDeg * Math.PI) / 180, 0]} scale={scale}>
-    {waveAmp > 0.45 &&
-      [-0.6, 0.6].map((df) => (
+}) => {
+  // bidang kain diputar menjauhi kamera + miring diagonal: ujung bebas
+  // pergi ke timur-utara (menjauh), bukan menempel sejajar layar
+  const yaw = (yawDeg * Math.PI) / 180 + 0.5 + Math.sin(frame * 0.3) * 0.07 * waveAmp;
+  const roll = -0.1 - waveAmp * 0.08 + Math.sin(frame * 0.45) * 0.03 * waveAmp;
+  const fringeMat = useMemo(
+    () => pigmentMaterial('#D8A84E', {kind: 'cloth', seed: 93}),
+    [],
+  );
+  const bunchMat = useMemo(() => {
+    const m = pigmentMaterial('#8E2018', {kind: 'cloth', seed: 92});
+    m.emissive = new THREE.Color('#4A100A');
+    m.emissiveIntensity = 0.5;
+    return m;
+  }, []);
+  return (
+    <group position={position} scale={scale}>
+      <group rotation={[0.06, yaw, roll]}>
+        {waveAmp > 0.55 &&
+          [-0.7, 0.7].map((df) => (
+            <ClothMesh
+              key={df}
+              frame={frame + df}
+              waveAmp={waveAmp}
+              lift={lift}
+              deflectionM={deflectionM}
+              opacity={0.07}
+              glow={glow}
+            />
+          ))}
         <ClothMesh
-          key={df}
-          frame={frame + df}
-          width={3.2}
-          height={1.55}
+          frame={frame}
           waveAmp={waveAmp}
           lift={lift}
           deflectionM={deflectionM}
-          opacity={0.15}
+          opacity={1}
           glow={glow}
         />
-      ))}
-    <ClothMesh
-      frame={frame}
-      width={3.2}
-      height={1.55}
-      waveAmp={waveAmp}
-      lift={lift}
-      deflectionM={deflectionM}
-      opacity={1}
-      glow={glow}
-    />
-  </group>
-);
+        <ClothHem frame={frame} waveAmp={waveAmp} lift={lift} deflectionM={deflectionM} edge="top" />
+        <ClothHem frame={frame} waveAmp={waveAmp} lift={lift} deflectionM={deflectionM} edge="bottom" />
+        <ClothHem frame={frame} waveAmp={waveAmp} lift={lift} deflectionM={deflectionM} edge="tip" />
+        {/* rumbai ujung bebas: helai terpisah berkibar, bukan tepi lurus */}
+        {Array.from({length: 9}, (_, i) => {
+          const v = 0.06 + (i / 8) * 0.88;
+          const [x, y, z] = clothPoint(1, v, frame, waveAmp, lift, deflectionM);
+          const sway = Math.sin(frame * 0.9 + i * 1.7) * 0.35 * (0.3 + waveAmp);
+          return (
+            <mesh
+              key={i}
+              position={[x + 0.07, y - 0.03, z]}
+              rotation={[sway * 0.6, 0, 1.25 + sway]}
+              material={fringeMat}
+              castShadow
+            >
+              <cylinderGeometry args={[0.006, 0.011, 0.17, 5]} />
+            </mesh>
+          );
+        })}
+        {/* gumpalan kain terjepit genggaman + dua ekor kain menjuntai */}
+        <mesh position={[0.02, -0.05, 0]} scale={[1.15, 0.85, 0.8]} material={bunchMat} castShadow>
+          <sphereGeometry args={[0.085, 12, 9]} />
+        </mesh>
+        {[-0.05, 0.07].map((dx, i) => (
+          <mesh
+            key={dx}
+            position={[dx, -0.24 - i * 0.05, 0.02]}
+            rotation={[0.15, 0, 0.22 - i * 0.3 + Math.sin(frame * 0.6 + i * 2) * 0.12 * waveAmp]}
+            material={bunchMat}
+            castShadow
+          >
+            <coneGeometry args={[0.055, 0.34, 7]} />
+          </mesh>
+        ))}
+      </group>
+      {/* practical kain: cahaya merah memancar ke tanah + wajah Dayang
+          (di bawah kain, di sisi kamera dari titik genggam) */}
+      <pointLight
+        position={[0.4, -0.55, 0.8]}
+        color="#E04426"
+        intensity={2 + glow * 4.5 + waveAmp * 3}
+        distance={8.5}
+        decay={2}
+      />
+    </group>
+  );
+};
 
 /* ------------------------------------------------------------------ */
 /* Ayam + Tumang                                                       */
@@ -1385,16 +1699,26 @@ export const Chicken: React.FC<{
   headYawDeg?: number;
   scale?: number;
 }> = ({position, yawDeg, frame, crow, headYawDeg = 0, scale = 1}) => {
-  const mats = useMemo(
-    () => ({
-      body: pigmentMaterial('#8A5A34', {kind: 'canopy', seed: 95}),
-      breast: pigmentMaterial('#C98A4E', {kind: 'canopy', seed: 96}),
-      tail: pigmentMaterial('#3A3A34', {kind: 'canopy', seed: 97}),
-      comb: pigmentMaterial('#C0392B', {kind: 'cloth', seed: 98}),
-      beak: pigmentMaterial('#E8B84E', {kind: 'pigment', seed: 99}),
-    }),
-    [],
-  );
+  const mats = useMemo(() => {
+    // Ayam 7C gelap tak terbaca: warna dinaikkan kontrasnya (dada
+    // terang, ekor hijau-hitam mengkilap, jengger/paruh menyala tipis)
+    // + rim fajar lokal di bawah — bentuk terbaca walau rig masih malam.
+    const body = pigmentMaterial('#A96A38', {kind: 'canopy', seed: 95});
+    const breast = pigmentMaterial('#E4A85E', {kind: 'canopy', seed: 96});
+    breast.emissive = new THREE.Color('#4A2A10');
+    breast.emissiveIntensity = 0.45;
+    const tail = pigmentMaterial('#2E5A4E', {kind: 'canopy', seed: 97});
+    tail.emissive = new THREE.Color('#0E2E28');
+    tail.emissiveIntensity = 0.6;
+    const wing = pigmentMaterial('#7E4A26', {kind: 'canopy', seed: 100});
+    const comb = pigmentMaterial('#D83A28', {kind: 'cloth', seed: 98});
+    comb.emissive = new THREE.Color('#7E1408');
+    comb.emissiveIntensity = 0.75;
+    const beak = pigmentMaterial('#F2C86B', {kind: 'pigment', seed: 99});
+    beak.emissive = new THREE.Color('#5E420E');
+    beak.emissiveIntensity = 0.55;
+    return {body, breast, tail, wing, comb, beak};
+  }, []);
   const bob = Math.sin(frame * 0.24) * 0.008;
   const neckPitch = lerp(0.5, -0.28, crow);
   const beakOpen = crow * 0.55;
@@ -1431,29 +1755,37 @@ export const Chicken: React.FC<{
       <mesh position={[0, 0.3, 0.14]} scale={[0.72, 0.85, 0.8]} material={mats.breast} castShadow>
         <sphereGeometry args={[0.17, 16, 12]} />
       </mesh>
-      {/* sayap */}
+      {/* sayap berlapis bulu: bidang sayap + 3 garis bulu terang */}
       {[-1, 1].map((s) => (
-        <mesh
-          key={s}
-          position={[s * 0.16, 0.36, -0.04]}
-          scale={[0.32, 0.78, 1.15]}
-          rotation={[0.15, 0, s * (0.18 + wingFlap)]}
-          material={mats.tail}
-          castShadow
-        >
-          <sphereGeometry args={[0.17, 14, 10]} />
-        </mesh>
+        <group key={s} position={[s * 0.16, 0.36, -0.04]} rotation={[0.15, 0, s * (0.18 + wingFlap)]}>
+          <mesh scale={[0.32, 0.78, 1.15]} material={mats.wing} castShadow>
+            <sphereGeometry args={[0.17, 14, 10]} />
+          </mesh>
+          {[0.06, 0, -0.06].map((dy, i) => (
+            <mesh
+              key={i}
+              position={[s * 0.045, dy, -0.02 - i * 0.045]}
+              scale={[0.16, 0.3, 0.85]}
+              rotation={[0.35, 0, 0]}
+              material={i % 2 ? mats.breast : mats.tail}
+            >
+              <sphereGeometry args={[0.13, 10, 8]} />
+            </mesh>
+          ))}
+        </group>
       ))}
-      {/* ekor melengkung */}
-      {[-0.5, -0.25, 0, 0.25, 0.5].map((a, i) => (
+      {/* ekor melengkung panjang: helai pipih melengkung ke atas,
+          siluet ayam jantan terbaca dari samping */}
+      {[-0.55, -0.28, 0, 0.28, 0.55].map((a, i) => (
         <mesh
           key={i}
-          position={[a * 0.16, 0.52, -0.3]}
-          rotation={[-0.95 - Math.abs(a) * 0.3, a * 0.7, 0]}
-          material={i % 2 ? mats.tail : mats.body}
+          position={[a * 0.17, 0.58, -0.34]}
+          scale={[0.42, 1, 0.16]}
+          rotation={[-0.72 - Math.abs(a) * 0.35, a * 0.55, a * 0.35]}
+          material={i % 2 ? mats.tail : mats.wing}
           castShadow
         >
-          <coneGeometry args={[0.045, 0.42, 7]} />
+          <sphereGeometry args={[0.3, 12, 9]} />
         </mesh>
       ))}
       {/* leher + kepala */}
@@ -1461,33 +1793,59 @@ export const Chicken: React.FC<{
         <mesh position={[0, 0.13, 0.02]} scale={[0.8, 1, 0.9]} material={mats.breast} castShadow>
           <cylinderGeometry args={[0.055, 0.085, 0.3 + crow * 0.09, 10]} />
         </mesh>
+        {/* kerah bulu leher emas (hackle) memisahkan kepala dari badan */}
+        <mesh position={[0, 0.16, 0.01]} scale={[1, 0.75, 1]} material={mats.beak} castShadow>
+          <coneGeometry args={[0.105, 0.2, 12, 1, true]} />
+        </mesh>
         <group position={[0, 0.3 + crow * 0.07, 0.05]}>
           <mesh scale={[0.85, 0.95, 1.05]} material={mats.body} castShadow>
             <sphereGeometry args={[0.095, 16, 12]} />
           </mesh>
-          {[-0.035, 0, 0.035].map((z, i) => (
-            <mesh key={i} position={[0, 0.1, z]} material={mats.comb} castShadow>
-              <sphereGeometry args={[0.032 - Math.abs(i - 1) * 0.006, 10, 8]} />
+          {/* jengger besar bergerigi pipih: penanda ayam paling terbaca */}
+          {[-0.055, -0.018, 0.02, 0.055].map((z, i) => (
+            <mesh
+              key={i}
+              position={[0, 0.115 - Math.abs(i - 1.5) * 0.012, z]}
+              scale={[0.38, 1.25, 0.85]}
+              material={mats.comb}
+              castShadow
+            >
+              <sphereGeometry args={[0.042, 10, 8]} />
             </mesh>
           ))}
-          <mesh position={[0, -0.075, 0.055]} scale={[0.7, 1.15, 0.8]} material={mats.comb}>
-            <sphereGeometry args={[0.04, 10, 8]} />
-          </mesh>
+          {/* gelambir dua lobus */}
+          {[-0.028, 0.028].map((x) => (
+            <mesh key={x} position={[x, -0.095, 0.06]} scale={[0.65, 1.35, 0.75]} material={mats.comb}>
+              <sphereGeometry args={[0.042, 10, 8]} />
+            </mesh>
+          ))}
           {[-1, 1].map((s) => (
-            <mesh key={s} position={[s * 0.072, 0.025, 0.055]}>
-              <sphereGeometry args={[0.016, 8, 6]} />
-              <meshBasicMaterial color="#14100C" />
-            </mesh>
+            <React.Fragment key={s}>
+              <mesh position={[s * 0.072, 0.025, 0.055]}>
+                <sphereGeometry args={[0.019, 8, 6]} />
+                <meshBasicMaterial color="#14100C" />
+              </mesh>
+              <mesh position={[s * 0.082, 0.036, 0.066]}>
+                <sphereGeometry args={[0.007, 6, 5]} />
+                <meshBasicMaterial color="#FFF4D8" toneMapped={false} fog={false} />
+              </mesh>
+            </React.Fragment>
           ))}
-          {/* paruh atas/bawah membuka saat kokok */}
-          <mesh position={[0, 0.012, 0.13]} rotation={[Math.PI / 2 - beakOpen * 0.5, 0, 0]} material={mats.beak} castShadow>
-            <coneGeometry args={[0.032, 0.13, 8]} />
+          {/* paruh panjang terang, atas/bawah membuka saat kokok */}
+          <mesh position={[0, 0.014, 0.155]} rotation={[Math.PI / 2 - beakOpen * 0.5, 0, 0]} material={mats.beak} castShadow>
+            <coneGeometry args={[0.034, 0.17, 8]} />
           </mesh>
-          <mesh position={[0, -0.03, 0.115]} rotation={[Math.PI / 2 + beakOpen, 0, 0]} material={mats.beak}>
-            <coneGeometry args={[0.024, 0.1, 8]} />
+          <mesh position={[0, -0.034, 0.135]} rotation={[Math.PI / 2 + beakOpen, 0, 0]} material={mats.beak}>
+            <coneGeometry args={[0.025, 0.13, 8]} />
           </mesh>
         </group>
       </group>
+      {/* rim fajar buatan dari belakang-atas (timur): tepi ekor, jengger,
+          dan punggung menyala memisahkan ayam dari latar malam;
+          fill hangat lemah dari depan supaya dada/paruh terbaca.
+          Intensitas kecil: jarak lokal <1 m (skala staging 0,58). */}
+      <pointLight position={[0, 0.95, -0.85]} color="#FF9A4E" intensity={0.55} distance={3.4} decay={2} />
+      <pointLight position={[0.35, 0.55, 0.95]} color="#FFD9A8" intensity={0.16} distance={2.6} decay={2} />
     </group>
   );
 };
@@ -1639,6 +1997,10 @@ const reliefH = (x: number, y: number): number => {
 };
 
 const mapTexture = (): THREE.CanvasTexture => {
+  // Peta = insert grafis perkamen TERANG (cacat still: hijau gelap,
+  // label kecil tak terbaca di ponsel). Daratan perkamen-sage, laut
+  // biru muda, pantai/sungai bergaris tebal gelap, pegunungan cokelat
+  // berkontur — semua terbaca walau rig shot malam.
   const W = 1152;
   const H = 842;
   const c = document.createElement('canvas');
@@ -1647,25 +2009,35 @@ const mapTexture = (): THREE.CanvasTexture => {
   const ctx = c.getContext('2d')!;
   const px = (x: number) => ((x + 1.3) / 2.6) * W;
   const py = (y: number) => (1 - (y + 0.95) / 1.9) * H;
-  // daratan pigmen hijau berlapis
   const grad = ctx.createLinearGradient(0, H, 0, 0);
-  grad.addColorStop(0, '#3E5F43');
-  grad.addColorStop(0.55, '#55754E');
-  grad.addColorStop(1, '#7C8B57');
+  grad.addColorStop(0, '#D9C491');
+  grad.addColorStop(0.55, '#E7D7AE');
+  grad.addColorStop(1, '#EFE0BC');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
   const rand = mulberry32(20261219);
-  for (let i = 0; i < 2600; i++) {
+  // bercak perkamen + dataran hijau sage
+  for (let i = 0; i < 2000; i++) {
     const x = rand() * W;
     const y = rand() * H;
-    const r = 4 + rand() * 22;
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(46,74,52,0.16)' : 'rgba(157,184,164,0.13)';
+    const r = 4 + rand() * 24;
+    ctx.fillStyle =
+      rand() > 0.55 ? 'rgba(140,150,96,0.20)' : 'rgba(180,150,96,0.16)';
     ctx.beginPath();
     ctx.ellipse(x, y, r, r * 0.55, rand() * Math.PI, 0, Math.PI * 2);
     ctx.fill();
   }
-  // laut utara + garis pantai
-  ctx.fillStyle = '#33505A';
+  // rumpun hutan: titik hijau tua berkelompok
+  for (let i = 0; i < 260; i++) {
+    const x = rand() * W;
+    const y = H * 0.3 + rand() * H * 0.66;
+    ctx.fillStyle = 'rgba(74,104,64,0.55)';
+    ctx.beginPath();
+    ctx.arc(x, y, 3 + rand() * 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // laut utara biru muda + garis pantai cokelat tebal
+  ctx.fillStyle = '#7FA8B8';
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(W, 0);
@@ -1676,14 +2048,33 @@ const mapTexture = (): THREE.CanvasTexture => {
   }
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(232,220,192,0.75)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#5E4630';
+  ctx.lineWidth = 7;
   ctx.stroke();
-  // bayangan pegunungan (arsir kontur sepusat)
+  ctx.strokeStyle = 'rgba(94,70,48,0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const x = (i / 24) * W;
+    const y = py(0.72 + Math.sin(i * 1.35) * 0.045 + Math.sin(i * 0.4) * 0.03);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // pegunungan: isi tan + kontur cokelat sepusat tebal
   for (const p of PEAKS) {
+    ctx.fillStyle = 'rgba(168,132,88,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(
+      px(p.x), py(p.y),
+      (p.r * 1.7 / 2.6) * W,
+      (p.r * 1.7 / 1.9) * H,
+      0, 0, Math.PI * 2,
+    );
+    ctx.fill();
     for (let ring = 5; ring >= 1; ring--) {
-      ctx.strokeStyle = `rgba(36,52,38,${0.1 + ring * 0.045})`;
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = `rgba(94,70,48,${0.35 + ring * 0.11})`;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.ellipse(
         px(p.x), py(p.y),
@@ -1693,17 +2084,24 @@ const mapTexture = (): THREE.CanvasTexture => {
       );
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(232,220,192,0.5)';
+    // segitiga puncak
+    ctx.fillStyle = '#6E5236';
     ctx.beginPath();
-    ctx.ellipse(px(p.x) - 8, py(p.y) - 10, 26, 13, -0.5, 0, Math.PI * 2);
+    ctx.moveTo(px(p.x), py(p.y) - 26);
+    ctx.lineTo(px(p.x) + 20, py(p.y) + 12);
+    ctx.lineTo(px(p.x) - 20, py(p.y) + 12);
+    ctx.closePath();
     ctx.fill();
   }
   // kawah Tangkuban
-  ctx.fillStyle = '#6E6A5E';
+  ctx.fillStyle = '#8A7A66';
   ctx.beginPath();
-  ctx.ellipse(px(0.18), py(0.44), 30, 15, 0, 0, Math.PI * 2);
+  ctx.ellipse(px(0.18), py(0.44), 34, 17, 0, 0, Math.PI * 2);
   ctx.fill();
-  // sungai Citarum: garis gading + inti biru
+  ctx.strokeStyle = '#5E4630';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // sungai Citarum: casing cokelat tebal + inti biru dalam
   const riverPath = () => {
     ctx.beginPath();
     RIVER.forEach(([x, y], i) => {
@@ -1716,17 +2114,21 @@ const mapTexture = (): THREE.CanvasTexture => {
     ctx.lineTo(px(RIVER[RIVER.length - 1][0]), py(RIVER[RIVER.length - 1][1]));
   };
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#E8DCC0';
+  ctx.strokeStyle = '#5E4630';
+  ctx.lineWidth = 22;
+  riverPath();
+  ctx.stroke();
+  ctx.strokeStyle = '#2E6E9E';
   ctx.lineWidth = 13;
   riverPath();
   ctx.stroke();
-  ctx.strokeStyle = '#5E8AA8';
-  ctx.lineWidth = 7;
+  ctx.strokeStyle = 'rgba(220,240,248,0.75)';
+  ctx.lineWidth = 4;
   riverPath();
   ctx.stroke();
-  // anak sungai tipis
-  ctx.strokeStyle = 'rgba(232,220,192,0.55)';
-  ctx.lineWidth = 4;
+  // anak sungai
+  ctx.strokeStyle = 'rgba(46,110,158,0.8)';
+  ctx.lineWidth = 7;
   for (const [x0, y0, x1, y1] of [
     [0.2, -0.5, 0.55, -0.18],
     [-0.15, 0.05, 0.05, 0.36],
@@ -1737,28 +2139,28 @@ const mapTexture = (): THREE.CanvasTexture => {
     ctx.quadraticCurveTo(px((x0 + x1) / 2 + 0.08), py((y0 + y1) / 2), px(x1), py(y1));
     ctx.stroke();
   }
-  // bingkai ganda + kompas
-  ctx.strokeStyle = 'rgba(232,220,192,0.85)';
+  // bingkai ganda cokelat + kompas
+  ctx.strokeStyle = '#5E4630';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(16, 16, W - 32, H - 32);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+  const cx = W - 112;
+  const cy = H - 112;
   ctx.lineWidth = 5;
-  ctx.strokeRect(18, 18, W - 36, H - 36);
-  ctx.lineWidth = 2;
-  ctx.strokeRect(34, 34, W - 68, H - 68);
-  const cx = W - 110;
-  const cy = H - 110;
-  ctx.strokeStyle = 'rgba(232,220,192,0.9)';
   ctx.beginPath();
-  ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 46, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = '#E8DCC0';
+  ctx.fillStyle = '#5E4630';
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 52);
-  ctx.lineTo(cx + 11, cy);
-  ctx.lineTo(cx - 11, cy);
+  ctx.moveTo(cx, cy - 54);
+  ctx.lineTo(cx + 13, cy);
+  ctx.lineTo(cx - 13, cy);
   ctx.closePath();
   ctx.fill();
-  ctx.font = 'bold 34px Georgia, serif';
+  ctx.font = 'bold 40px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('U', cx, cy - 62);
+  ctx.fillText('U', cx, cy - 66);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -1768,22 +2170,23 @@ let mapTexCache: THREE.CanvasTexture | null = null;
 
 const labelTexture = (text: string): THREE.CanvasTexture => {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 112;
+  c.width = 640;
+  c.height = 128;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = 'rgba(16,24,18,0.78)';
-  const r = 30;
+  // pil gelap di atas perkamen terang: kontras maksimum, huruf besar
+  ctx.fillStyle = 'rgba(38,28,18,0.92)';
+  const r = 34;
   ctx.beginPath();
-  ctx.roundRect(6, 14, 500, 84, r);
+  ctx.roundRect(6, 12, 628, 104, r);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(232,220,192,0.65)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#F2C86B';
+  ctx.lineWidth = 5;
   ctx.stroke();
-  ctx.fillStyle = '#F2E8D0';
-  ctx.font = 'bold 47px Georgia, serif';
+  ctx.fillStyle = '#FFF6DC';
+  ctx.font = 'bold 58px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 58);
+  ctx.fillText(text, 320, 66);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -1808,28 +2211,32 @@ export const MapRelief: React.FC<{
     const geo = new THREE.PlaneGeometry(2.6, 1.9, 78, 57);
     const pos = geo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
-      pos.setZ(i, reliefH(pos.getX(i), pos.getY(i)));
+      pos.setZ(i, reliefH(pos.getX(i), pos.getY(i)) * 0.55);
     }
     geo.computeVertexNormals();
     return geo;
   }, []);
   const route = useMemo(() => {
     const pts = RIVER.map(
-      ([x, y]) => new THREE.Vector3(x, y, reliefH(x, y) + 0.028),
+      ([x, y]) => new THREE.Vector3(x, y, reliefH(x, y) * 0.55 + 0.03),
     );
-    const geo = new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(pts),
-      90,
-      0.014,
-      6,
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.023, 7);
+  }, []);
+  const routeCasing = useMemo(() => {
+    const pts = RIVER.map(
+      ([x, y]) => new THREE.Vector3(x, y, reliefH(x, y) * 0.55 + 0.022),
     );
-    return geo;
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.036, 7);
   }, []);
   const routeIndexCount = route.index ? route.index.count : 0;
+  const casingIndexCount = routeCasing.index ? routeCasing.index.count : 0;
   const routeProgress =
     variant === '2A' ? seg(frame, 4, duration * 0.72) : seg(frame, 3, duration * 0.78);
   if (route.index) {
     route.setDrawRange(0, Math.floor(routeIndexCount * routeProgress));
+  }
+  if (routeCasing.index) {
+    routeCasing.setDrawRange(0, Math.floor(casingIndexCount * routeProgress));
   }
   const woodMat = useMemo(
     () => pigmentMaterial('#5A4230', {kind: 'wood', seed: 111, repeat: [3, 1]}),
@@ -1846,14 +2253,14 @@ export const MapRelief: React.FC<{
   const labels: {text: string; at: readonly [number, number]; w: number; from: number}[] =
     variant === '2A'
       ? [
-          {text: 'Cisanti', at: [0.88, -0.52], w: 0.42, from: 0.18},
-          {text: 'S. Citarum', at: [-0.52, 0.34], w: 0.56, from: 0.42},
-          {text: 'Tangkuban Parahu', at: [0.16, 0.68], w: 0.78, from: 0.66},
+          {text: 'Cisanti', at: [0.82, -0.52], w: 0.58, from: 0.18},
+          {text: 'S. Citarum', at: [-0.5, 0.3], w: 0.74, from: 0.42},
+          {text: 'Tangkuban Parahu', at: [0.14, 0.66], w: 1.0, from: 0.66},
         ]
       : [
-          {text: 'Cekungan Bandung', at: [0.52, -0.34], w: 0.72, from: 0.3},
-          {text: 'S. Citarum', at: [-0.52, 0.34], w: 0.56, from: 0.12},
-          {text: 'Bendungan', at: [-0.3, 0.68], w: 0.52, from: 0.82},
+          {text: 'Cekungan Bandung', at: [0.48, -0.36], w: 0.98, from: 0.3},
+          {text: 'S. Citarum', at: [-0.5, 0.3], w: 0.74, from: 0.12},
+          {text: 'Bendungan', at: [-0.28, 0.68], w: 0.7, from: 0.82},
         ];
   return (
     <group position={[0, 1.52, 0]} rotation={[-0.3, 0, 0]}>
@@ -1867,16 +2274,27 @@ export const MapRelief: React.FC<{
         </mesh>
       ))}
       <mesh geometry={relief} receiveShadow castShadow>
-        <meshStandardMaterial map={mapTexCache} roughness={0.94} />
+        {/* emissiveMap: perkamen tetap terang terbaca di rig malam,
+            shading relief tetap hidup dari cahaya shot */}
+        <meshStandardMaterial
+          map={mapTexCache}
+          emissiveMap={mapTexCache}
+          emissive="#FFFFFF"
+          emissiveIntensity={0.42}
+          roughness={0.94}
+        />
       </mesh>
-      {/* rute tergambar mengikuti narasi */}
-      <mesh geometry={route} renderOrder={3}>
-        <meshBasicMaterial color="#F2C86B" toneMapped={false} />
+      {/* rute emas bercasing gelap, tergambar mengikuti narasi */}
+      <mesh geometry={routeCasing} renderOrder={3}>
+        <meshBasicMaterial color="#4A2E14" toneMapped={false} />
+      </mesh>
+      <mesh geometry={route} renderOrder={4}>
+        <meshBasicMaterial color="#FFCE54" toneMapped={false} />
       </mesh>
       {/* genangan cekungan terisi (5B) */}
       {variant === '5B' && fillProgress > 0 && (
         <mesh
-          position={[0.44, 0.02, reliefH(0.44, 0.02) + 0.045]}
+          position={[0.44, 0.02, reliefH(0.44, 0.02) * 0.55 + 0.045]}
           scale={[0.55 + fillProgress * 0.75, 0.4 + fillProgress * 0.55, 1]}
           renderOrder={2}
         >
@@ -1891,15 +2309,15 @@ export const MapRelief: React.FC<{
       )}
       {/* titik emas lokasi */}
       <group
-        position={[focusPt[0], focusPt[1], reliefH(focusPt[0], focusPt[1]) + 0.06]}
+        position={[focusPt[0], focusPt[1], reliefH(focusPt[0], focusPt[1]) * 0.55 + 0.07]}
         scale={dotScale}
       >
         <mesh renderOrder={4}>
-          <sphereGeometry args={[0.035, 14, 10]} />
+          <sphereGeometry args={[0.048, 14, 10]} />
           <meshBasicMaterial color="#F2C86B" toneMapped={false} />
         </mesh>
         <mesh renderOrder={4}>
-          <ringGeometry args={[0.055, 0.07, 28]} />
+          <ringGeometry args={[0.075, 0.095, 28]} />
           <meshBasicMaterial
             color="#F2C86B"
             transparent
@@ -1910,7 +2328,7 @@ export const MapRelief: React.FC<{
         </mesh>
       </group>
       <GlowSprite
-        position={[focusPt[0], focusPt[1], reliefH(focusPt[0], focusPt[1]) + 0.1]}
+        position={[focusPt[0], focusPt[1], reliefH(focusPt[0], focusPt[1]) * 0.55 + 0.11]}
         scale={0.42 * dotScale}
         color="#F2C86B"
         opacity={0.4 * dotPulse}
@@ -1925,11 +2343,11 @@ export const MapRelief: React.FC<{
             position={[
               label.at[0],
               label.at[1],
-              reliefH(label.at[0], label.at[1]) + 0.09,
+              reliefH(label.at[0], label.at[1]) * 0.55 + 0.1,
             ]}
             renderOrder={5}
           >
-            <planeGeometry args={[label.w, label.w * 0.219]} />
+            <planeGeometry args={[label.w, label.w * 0.2]} />
             <meshBasicMaterial
               map={getLabel(label.text)}
               transparent
@@ -1939,6 +2357,160 @@ export const MapRelief: React.FC<{
           </mesh>
         );
       })}
+    </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Lambung perahu: papan + rusuk + rim (overlay untuk GiantBoat)       */
+/*                                                                     */
+/* GiantBoat hidup di world/World.tsx (wilayah worker dunia): hull     */
+/* satu permukaan tekstur kayu halus -> di rig malam 6A/8A terbaca     */
+/* cokelat polos raksasa / siluet hitam. Overlay ini digambar di       */
+/* ruang lokal perahu yang sama (hullSection dari world, satu sumber   */
+/* geometri): pita papan memanjang berselang warna, rusuk melintang    */
+/* di luar permukaan, lis atas (gunwale) terang sebagai rim obor/      */
+/* bulan, lunas. Pasang DI DALAM grup transform yang sama dengan       */
+/* GiantBoat (scenes 6B, 8A renderBoat + grup utama, 8B FadingGroup):  */
+/*   <GiantBoat ... /> <HullPlanking completeness={0.94} />             */
+/* ------------------------------------------------------------------ */
+
+const hullNormal = (t: number, s: number): THREE.Vector3 => {
+  const e = 0.02;
+  const p = hullSection(t, s);
+  const pt = hullSection(Math.min(1, t + e), s);
+  const ps = hullSection(t, Math.min(1, s + e));
+  const vt = new THREE.Vector3(pt[0] - p[0], pt[1] - p[1], pt[2] - p[2]);
+  const vs = new THREE.Vector3(ps[0] - p[0], ps[1] - p[1], ps[2] - p[2]);
+  const n = new THREE.Vector3().crossVectors(vs, vt).normalize();
+  // arah keluar = menjauhi sumbu tengah perahu
+  if (n.z * s + n.y * 0.2 < 0) n.negate();
+  return n;
+};
+
+const hullPoint = (t: number, s: number, offset: number): THREE.Vector3 => {
+  const p = hullSection(t, s);
+  const n = hullNormal(t, s);
+  return new THREE.Vector3(
+    p[0] + n.x * offset,
+    p[1] + n.y * offset,
+    p[2] + n.z * offset,
+  );
+};
+
+export const HullPlanking: React.FC<{
+  /** Samakan dengan completeness GiantBoat supaya celah papan belum
+   * jadi (sisi selatan ke haluan) tidak tertutup overlay. */
+  completeness?: number;
+}> = ({completeness = 0.94}) => {
+  const {strakes, ribs, rims} = useMemo(() => {
+    // pita papan memanjang: band s berselang, kedua sisi lambung
+    const bands: [number, number][] = [
+      [0.1, 0.3],
+      [0.3, 0.5],
+      [0.5, 0.68],
+      [0.68, 0.84],
+      [0.84, 0.985],
+    ];
+    const strakeGeos: THREE.BufferGeometry[] = [];
+    for (const side of [-1, 1]) {
+      for (const [s0, s1] of bands) {
+        const LT = 44;
+        const positions: number[] = [];
+        const uvs: number[] = [];
+        const indices: number[] = [];
+        for (let i = 0; i <= LT; i++) {
+          const t = (i / LT) * 2 - 1;
+          for (const s of [s0, s1]) {
+            const p = hullPoint(t, side * s, 0.05);
+            positions.push(p.x, p.y, p.z);
+            uvs.push(i / LT * 12, s * 2);
+          }
+        }
+        for (let i = 0; i < LT; i++) {
+          const tMid = ((i + 0.5) / LT) * 2 - 1;
+          const sMid = side * ((s0 + s1) / 2);
+          // celah papan belum jadi sama seperti GiantBoat
+          if (completeness < 1 && sMid > 0.25 && tMid > completeness * 1.6 - 0.6) {
+            continue;
+          }
+          const a = i * 2;
+          indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        strakeGeos.push(geo);
+      }
+    }
+    // rusuk melintang di luar permukaan + lis atas/lunas
+    const ribGeos: THREE.TubeGeometry[] = [];
+    for (let k = -7; k <= 7; k++) {
+      const t = k / 8.4;
+      const pts: THREE.Vector3[] = [];
+      for (let j = 0; j <= 14; j++) {
+        const s = (j / 14) * 2 - 1;
+        pts.push(hullPoint(t, s * 0.97, 0.1));
+      }
+      ribGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.07, 6));
+    }
+    const rimGeos: THREE.TubeGeometry[] = [];
+    for (const s of [-0.995, 0.995, 0]) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 30; i++) {
+        const t = (i / 30) * 2 - 1;
+        pts.push(hullPoint(t, s, s === 0 ? 0.08 : 0.12));
+      }
+      rimGeos.push(
+        new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(pts),
+          60,
+          s === 0 ? 0.11 : 0.18,
+          7,
+        ),
+      );
+    }
+    return {strakes: strakeGeos, ribs: ribGeos, rims: rimGeos};
+  }, [completeness]);
+  const mats = useMemo(() => {
+    const mk = (color: string, seed: number, emissive: string, ei: number) => {
+      const m = pigmentMaterial(color, {kind: 'wood', seed, repeat: [1, 1]});
+      m.side = THREE.DoubleSide;
+      m.emissive = new THREE.Color(emissive);
+      m.emissiveIntensity = ei;
+      return m;
+    };
+    return {
+      // papan berselang terang/gelap: garis papan terbaca di malam,
+      // emissive cokelat tipis mencegah lambung jadi blok hitam 8A
+      plankA: mk('#A67C4E', 121, '#33200E', 0.5),
+      plankB: mk('#7E5A36', 122, '#261806', 0.5),
+      plankC: mk('#93703F', 123, '#2E1D0A', 0.5),
+      rib: mk('#4E3620', 124, '#1C1006', 0.45),
+      // lis atas terang: rim obor/bulan di tepi lambung
+      rim: mk('#C49A62', 125, '#4A3012', 0.65),
+    };
+  }, []);
+  const plankMats = [mats.plankA, mats.plankB, mats.plankC, mats.plankB, mats.plankA];
+  return (
+    <group>
+      {strakes.map((geo, i) => (
+        <mesh
+          key={`s${i}`}
+          geometry={geo}
+          material={plankMats[i % plankMats.length]}
+          castShadow
+          receiveShadow
+        />
+      ))}
+      {ribs.map((geo, i) => (
+        <mesh key={`r${i}`} geometry={geo} material={mats.rib} castShadow />
+      ))}
+      {rims.map((geo, i) => (
+        <mesh key={`g${i}`} geometry={geo} material={mats.rim} castShadow />
+      ))}
     </group>
   );
 };

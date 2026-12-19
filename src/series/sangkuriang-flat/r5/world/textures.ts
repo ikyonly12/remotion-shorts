@@ -22,6 +22,7 @@ export type TextureKind =
   | "thatch" // ijuk/alang rows along V
   | "stone" // rounded river stones
   | "cloth" // woven threads
+  | "woven" // anyaman bilik bambu (over-under strips, pondok walls)
   | "canopy" // leaf dabs
   | "earth"; // soil + sparse grass flecks
 
@@ -90,7 +91,7 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
   const img = ctx.createImageData(SIZE, SIZE);
   const baseColor = new THREE.Color(base);
   for (let i = 0; i < SIZE * SIZE; i++) {
-    const f = 0.82 + field[i] * 0.36;
+    const f = 0.9 + field[i] * 0.3; // lantai terang: mottling tak boleh menenggelamkan malam
     img.data[i * 4] = Math.min(255, baseColor.r * 255 * f);
     img.data[i * 4 + 1] = Math.min(255, baseColor.g * 255 * f);
     img.data[i * 4 + 2] = Math.min(255, baseColor.b * 255 * f);
@@ -101,7 +102,7 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
   // horizontal brush dabs (never diagonal hatching)
   ctx.globalAlpha = 0.1;
   for (let i = 0; i < 260; i++) {
-    ctx.fillStyle = rand() > 0.5 ? shade(base, 1.18) : shade(base, 0.82);
+    ctx.fillStyle = rand() > 0.5 ? shade(base, 1.22) : shade(base, 0.9);
     const w = 14 + rand() * 42;
     const h = 2 + rand() * 4;
     ctx.beginPath();
@@ -114,9 +115,9 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
     const rows = 5;
     for (let r = 0; r < rows; r++) {
       const y = (r * SIZE) / rows;
-      ctx.fillStyle = "rgba(30,18,10,0.55)";
+      ctx.fillStyle = "rgba(30,18,10,0.38)";
       ctx.fillRect(0, y, SIZE, 2);
-      ctx.strokeStyle = "rgba(40,24,12,0.28)";
+      ctx.strokeStyle = "rgba(40,24,12,0.2)";
       for (let g = 0; g < 7; g++) {
         ctx.beginPath();
         const gy = y + 4 + rand() * (SIZE / rows - 8);
@@ -134,14 +135,14 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
       const x = rand() * SIZE;
       const y = rand() * SIZE;
       const len = 16 + rand() * 26;
-      ctx.strokeStyle = rand() > 0.45 ? "rgba(52,38,20,0.5)" : "rgba(214,188,140,0.4)";
+      ctx.strokeStyle = rand() > 0.45 ? "rgba(84,64,36,0.42)" : "rgba(232,208,160,0.5)";
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + (rand() - 0.5) * 4, y + len);
       ctx.stroke();
     }
     for (let r = 0; r < 4; r++) {
-      ctx.fillStyle = "rgba(30,20,10,0.35)";
+      ctx.fillStyle = "rgba(48,34,18,0.3)";
       ctx.fillRect(0, (r * SIZE) / 4, SIZE, 3);
     }
   } else if (kind === "stone") {
@@ -174,20 +175,54 @@ export const pigmentTexture = (kind: TextureKind, base: string, seed = 7): THREE
       const x = rand() * SIZE;
       const y = rand() * SIZE;
       const r = 4 + rand() * 11;
-      ctx.fillStyle = shade(base, 0.78 + rand() * 0.55);
+      ctx.fillStyle = shade(base, 0.88 + rand() * 0.62);
       ctx.beginPath();
       ctx.ellipse(x, y, r, r * 0.72, rand() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (kind === "earth") {
-    for (let i = 0; i < 700; i++) {
+    // Bercak tanah/rumput pendek lebar — BUKAN garis duri hitam (temuan
+    // still cloud 1: tanah terbaca berduri). Daun = elips kecil terang.
+    for (let i = 0; i < 520; i++) {
       const x = rand() * SIZE;
       const y = rand() * SIZE;
-      ctx.strokeStyle = rand() > 0.5 ? "rgba(90,120,70,0.5)" : "rgba(40,32,20,0.45)";
+      const r = 3 + rand() * 7;
+      ctx.fillStyle =
+        rand() > 0.45 ? "rgba(126,158,92,0.4)" : "rgba(150,130,92,0.32)";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.42, (rand() - 0.5) * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 240; i++) {
+      // helai rumput pendek terang, condong (bukan tegak hitam)
+      const x = rand() * SIZE;
+      const y = rand() * SIZE;
+      ctx.strokeStyle = "rgba(140,170,104,0.55)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + (rand() - 0.5) * 3, y - 3 - rand() * 6);
+      ctx.quadraticCurveTo(x + 2, y - 4, x + 4 + rand() * 3, y - 6 - rand() * 4);
       ctx.stroke();
+    }
+    ctx.lineWidth = 1;
+  } else if (kind === "woven") {
+    // Anyaman bilik: strip bambu over-under, terang-gelap bergantian.
+    const strip = SIZE / 8;
+    for (let j = 0; j < 8; j++) {
+      for (let i = 0; i < 8; i++) {
+        const over = (i + j) % 2 === 0;
+        ctx.fillStyle = shade(base, over ? 1.14 : 0.86);
+        if (over) ctx.fillRect(i * strip, j * strip + 1, strip, strip - 2);
+        else ctx.fillRect(i * strip + 1, j * strip, strip - 2, strip);
+        ctx.fillStyle = "rgba(255,244,214,0.16)";
+        if (over) ctx.fillRect(i * strip, j * strip + 2, strip, 3);
+        else ctx.fillRect(i * strip + 2, j * strip, 3, strip);
+      }
+    }
+    ctx.strokeStyle = "rgba(52,38,20,0.4)";
+    for (let k = 0; k <= 8; k++) {
+      ctx.beginPath(); ctx.moveTo(k * strip, 0); ctx.lineTo(k * strip, SIZE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, k * strip); ctx.lineTo(SIZE, k * strip); ctx.stroke();
     }
   }
 
@@ -207,6 +242,10 @@ export interface PigmentMaterialOpts {
   roughness?: number;
   flatShading?: boolean;
   vertexColors?: boolean;
+  /** slight self-lift so shadow sides never go pure black at night */
+  emissiveIntensity?: number;
+  /** emissive tint (default: base colour; set explicitly for vertexColors) */
+  emissive?: string;
 }
 
 /** the one matte-pigment material; colour lives in the texture */
@@ -221,5 +260,7 @@ export const pigmentMaterial = (base: string, opts: PigmentMaterialOpts = {}): T
     metalness: 0,
     flatShading: opts.flatShading ?? false,
     vertexColors: opts.vertexColors ?? false,
+    emissive: new THREE.Color(opts.emissive ?? base),
+    emissiveIntensity: opts.emissiveIntensity ?? 0,
   });
 };

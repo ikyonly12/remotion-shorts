@@ -56,6 +56,7 @@ import {
   TerrainPatch,
   Tumang,
   CloudPuffs,
+  HullPlanking,
   type V3,
 } from './Stage';
 import {
@@ -225,7 +226,7 @@ const Shot1A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="sangkuriang"
-        position={[-0.3, contactY(loc, -0.3, -1.25), -1.25]}
+        position={[-0.55, contactY(loc, -0.55, -0.55), -0.55]}
         yawDeg={52}
         pose={pose}
         expression={lerpExpression('netral', 'marah', seg(f, 58, 80) * 0.55)}
@@ -260,14 +261,14 @@ const Shot1A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         rotation={[0, f * 0.01, 0]}
       />
       <JinFigure
-        position={[2.9, contactY(loc, 2.9, -1.6), -1.6]}
+        position={[1.9, contactY(loc, 1.9, -2.2), -2.2]}
         yawDeg={-38}
         frame={f}
         mode="palu"
         seed={7}
         heightM={2.25}
       />
-      <SmokeColumn position={[-2.6, 1.85, 2.8]} frame={f} wind={[0.12, 0.55]} />
+      <SmokeColumn position={[-3.2, 1.85, 1.8]} frame={f} wind={[0.12, 0.55]} />
       <Fireflies center={[0, 0.6, -3]} frame={f} count={20} />
       <RippleRings position={[1.8, -0.33, -6.4]} frame={f} maxRadius={2.2} />
       <RippleRings position={[-3.4, -0.33, -7.6]} frame={f} maxRadius={1.7} seed={5} />
@@ -303,7 +304,7 @@ const Shot1B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     lerp(0, -52, seg(f, 48, 60)) + lerp(0, 30, seg(f, 64, 78)),
     seg(f, 64, 78) * 7,
   );
-  const jinX = lerp(-4.6, -1.2, clamp01(f / 78));
+  const jinX = lerp(-3.0, -0.4, clamp01(f / 78));
   const eastGlow = 0.1 + seg(f, 0, 78) * 0.3;
   return (
     <>
@@ -340,7 +341,7 @@ const Shot1B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         rotation={[0, 0, -f * 0.045]}
       />
       <JinFigure
-        position={[5.4, crestY(5.4), -8.2]}
+        position={[3.4, crestY(3.4), -8.2]}
         yawDeg={-70}
         frame={f}
         mode="palu"
@@ -411,8 +412,8 @@ const Shot2B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[-0.15, DECK.topYM, -1.62]}
-        yawDeg={16}
+        position={[0.05, DECK.topYM, -1.7]}
+        yawDeg={48}
         pose={pose}
         expression={lerpExpression('netral', 'senang', glance)}
         eyeline={{x: lerp(0, 0.55, glance), y: lerp(0.45, 0.25, glance)}}
@@ -422,14 +423,14 @@ const Shot2B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         windRad={0.045}
       />
       <LoomProp
-        position={[-0.12, DECK.topYM, -1.02]}
-        yawDeg={8}
+        position={[0.53, DECK.topYM, -1.28]}
+        yawDeg={48}
         frame={f}
         shuttlePhase={weavePhase}
       />
       <Tumang
-        position={[1.05, contactY(loc, 1.05, -0.15), -0.15]}
-        yawDeg={-58}
+        position={[-0.3, contactY(loc, -0.3, -0.95), -0.95]}
+        yawDeg={58}
         frame={f}
         headYawDeg={lerp(-8, 14, glance)}
         earTwitch={pulse(f, 60, 72)}
@@ -597,7 +598,7 @@ const Shot3C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     lookBack * 74,
     lookBack * 4,
   );
-  const pondokY = gy(loc, -7.2, -6.4);
+  const pondokY = gy(loc, -2.7, -3.9);
   return (
     <>
       <LocationSet locationId={loc} rig={rig} frame={f} shadowExtent={36} />
@@ -608,14 +609,14 @@ const Shot3C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         stepM={0.1}
       />
       {/* pondok kecil di barat + Dayang diam di pintu */}
-      <group position={[-7.2, pondokY, -6.4]} scale={0.82}>
+      <group position={[-2.7, pondokY, -3.9]} scale={0.82}>
         <PondokJolopong position={[0, 0, 0]} rotationY={0.5} />
       </group>
       <Actor
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[-5.7, contactY(loc, -5.7, -4.6), -4.6]}
+        position={[-1.7, contactY(loc, -1.7, -2.2), -2.2]}
         yawDeg={58}
         pose={presetPose('sedih', 'dayang')}
         expression="sedih"
@@ -937,7 +938,7 @@ const Shot5A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="sangkuriang"
-        position={[-0.14, contactY(loc, -0.14, -0.3), -0.3]}
+        position={[-0.12, contactY(loc, -0.12, -0.52), -0.52]}
         yawDeg={66}
         pose={presetPose('berdiri', 'sangkuriang')}
         expression={lerpExpression('cinta', 'ragu', seg(f, 44, 64))}
@@ -949,7 +950,7 @@ const Shot5A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[0.28, contactY(loc, 0.28, -0.72), -0.72]}
+        position={[0.2, contactY(loc, 0.2, -0.72), -0.72]}
         yawDeg={-60}
         pose={dayangPose}
         expression={lerpExpression(
@@ -1081,7 +1082,7 @@ const Shot6A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
     },
     headYaw: lerp(18, -22, seg(f, 44, 78)),
   };
-  const fgX = lerp(-4.2, 4.4, clamp01((f + 6) / 101));
+  const fgX = lerp(-1.55, -1.3, clamp01(f / 95));
   const midX = lerp(-3.4, 1.9, clamp01(f / 95));
   const stoneX = lerp(2.8, -1.6, clamp01(f / 95));
   const torchPos = rig.practicals.filter((p) => p.kind === 'torch');
@@ -1109,7 +1110,7 @@ const Shot6A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       />
       {/* jin foreground melintas memikul balok */}
       <JinFigure
-        position={[fgX, contactY(loc, fgX, 2.15), 2.15]}
+        position={[fgX, contactY(loc, fgX, 1.5), 1.5]}
         yawDeg={90}
         frame={f}
         mode="angkut"
@@ -1117,7 +1118,7 @@ const Shot6A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         heightM={2.3}
       />
       <LogProp
-        position={[fgX, contactY(loc, fgX, 2.15) + 2.18, 2.15]}
+        position={[fgX, contactY(loc, fgX, 1.5) + 2.18, 1.5]}
         rotation={[0, 0.06, Math.PI / 2]}
         length={4.6}
         radius={0.24}
@@ -1207,7 +1208,7 @@ const Shot6B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
   );
   const plankLift = seg(f, 6, 52);
   const waterY = lerp(0.92, 1.13, seg(f, 0, 113));
-  const logX = lerp(-6.5, -3.2, clamp01(f / 113));
+  const logX = lerp(-5.2, -2.6, clamp01(f / 113));
   return (
     <>
       <LocationSet locationId={loc} rig={rig} frame={f} shadowExtent={52} />
@@ -1218,7 +1219,7 @@ const Shot6B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         stepM={0.2}
       />
       {/* perahu hampir jadi di danau utara bendungan */}
-      <GiantBoat position={[-2.4, 0.28, -17.5]} rotationY={0.46} completeness={0.9} />
+      <group position={[-2.4, 0.28, -17.5]} rotation={[0, 0.46, 0]}><GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.9} /><HullPlanking completeness={0.9} /></group>
       <JinFigure
         position={[1.8, 1.15, -13.6]}
         yawDeg={-32}
@@ -1240,7 +1241,7 @@ const Shot6B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="sangkuriang"
-        position={[2.3, crestY(2.3), -8]}
+        position={[1.35, crestY(1.35), -8]}
         yawDeg={58}
         pose={pose}
         expression={lerpExpression('senang', 'ragu', lookEast * 0.7)}
@@ -1263,7 +1264,7 @@ const Shot6B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         radius={0.34}
       />
       <JinFigure
-        position={[-4.8, crestY(-4.8), -7.7]}
+        position={[-3.6, crestY(-3.6), -7.7]}
         yawDeg={72}
         frame={f}
         mode="angkut"
@@ -1403,10 +1404,10 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
   const flood = seg(f, 0, 22);
   const flee = seg(f, 28, 48);
   const jinSpots: {x: number; z: number; seed: number; h: number}[] = [
-    {x: -5.5, z: -3.5, seed: 21, h: 2.15},
-    {x: -7.5, z: 0.5, seed: 22, h: 2.0},
-    {x: -4.2, z: 2.2, seed: 23, h: 2.25},
-    {x: -9, z: -6, seed: 24, h: 1.95},
+    {x: -2.4, z: -2.5, seed: 21, h: 2.15},
+    {x: -3.3, z: 0.8, seed: 22, h: 2.0},
+    {x: -1.9, z: 1.8, seed: 23, h: 2.25},
+    {x: -4.0, z: -4.5, seed: 24, h: 1.95},
   ];
   return (
     <>
@@ -1422,7 +1423,7 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         shot={shot}
         frame={f}
         kind="dayang"
-        position={[1.9, contactY(loc, 1.9, 0.4), 0.4]}
+        position={[1.35, contactY(loc, 1.35, 0.4), 0.4]}
         yawDeg={78}
         pose={lerpPose(
           presetPose('kibas', 'dayang', seg(f, 0, 30)),
@@ -1437,7 +1438,7 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         windRad={0.13}
       />
       <RedCloth
-        position={[2.24, contactY(loc, 1.9, 0.4) + 1.5, 0.46]}
+        position={[1.69, contactY(loc, 1.35, 0.4) + 1.5, 0.46]}
         yawDeg={-8}
         frame={f}
         waveAmp={lerp(0.85, 0.3, seg(f, 26, 47))}
@@ -1446,8 +1447,8 @@ const Shot7B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         glow={0.9}
       />
       {jinSpots.map((jin) => {
-        const jx = jin.x - flee * (4.5 + jin.seed * 0.12);
-        const jz = jin.z - flee * 2.2;
+        const jx = jin.x - flee * (2.4 + jin.seed * 0.08);
+        const jz = jin.z - flee * 1.6;
         const frozen = f < 28;
         return (
           <JinFigure
@@ -1506,15 +1507,15 @@ const Shot7C: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         frame={f}
         crow={crowTotal}
         headYawDeg={lerp(0, -58, seg(f, 40, 51))}
-        scale={0.58}
+        scale={0.68}
       />
       {/* sahutan jauh: ayam kedua kecil di pagar barat */}
       <Chicken
-        position={[-2.3, contactY(loc, -2.3, -1.5) + 0.8, -1.5]}
+        position={[-1.6, contactY(loc, -1.6, -1.2) + 0.8, -1.2]}
         yawDeg={72}
         frame={f + 9}
         crow={seg(f, 30, 40) * (1 - seg(f, 44, 52)) * 0.8}
-        scale={0.44}
+        scale={0.5}
       />
       <GlowSprite position={[16, 4.5, -12]} scale={20} color="#E86A2E" opacity={0.3} />
       <GrassField
@@ -1596,7 +1597,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
         rotation={[-gEase * 2.88, 0.15, gBoat.pitchRad + gEase * 0.14]}
         scale={BOAT_SCALE}
       >
-        <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} />
+        <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} /><HullPlanking completeness={0.94} />
       </FadingGroup>
     );
   };
@@ -1622,7 +1623,7 @@ const Shot8A: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
       {ghost && renderBoat(-0.7, 0.16)}
       {ghost && renderBoat(0.7, 0.16)}
       <group position={boatPos} rotation={[boatRoll, 0.15, boatPitch]} scale={BOAT_SCALE}>
-        <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} />
+        <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} /><HullPlanking completeness={0.94} />
       </group>
       <Actor
         shot={shot}
@@ -1684,7 +1685,7 @@ const Shot8B: React.FC<{shot: Shot; f: number}> = ({shot, f}) => {
           rotation={[-2.72, 0.18, 0.1]}
           scale={0.52}
         >
-          <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} />
+          <GiantBoat position={[0, 0, 0]} rotationY={0} completeness={0.94} /><HullPlanking completeness={0.94} />
         </FadingGroup>
       )}
       <SmokeColumn
@@ -1892,7 +1893,7 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
         <>{overlayTitle('GUNUNG TANGKUBAN PARAHU', null, seg(frame, 36, 54), 360)}</>
       );
     case '9A': {
-      const opacity = seg(frame, 92, 114);
+      const opacity = seg(frame, 38, 62);
       if (opacity <= 0) return null;
       return (
         <div
@@ -1900,8 +1901,8 @@ export const ShotOverlay: React.FC<{shot: Shot; frame: number}> = ({shot, frame}
             position: 'absolute',
             left: 140,
             width: 800,
-            top: 340,
-            height: 420,
+            top: 800,
+            height: 380,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

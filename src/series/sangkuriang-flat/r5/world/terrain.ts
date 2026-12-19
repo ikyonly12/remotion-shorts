@@ -50,7 +50,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin malam dari danau ke darat (utara->selatan); riak kecil mengarah ke tepi selatan.",
     scaleNote: "Perahu 24x7x6 m (mitos tercatat); tokoh 1,70 m; danau mulai z<-6, permukaan y=-0,35.",
     extentM: 60, waterLevelM: -0.35,
-    groundPalette: ["#3A3A30", "#4A4A3A", "#5C5A48"],
+    groundPalette: ["#4A4A3C", "#5E5C48", "#767258"],
   },
   {
     id: "bendungan-danau", name: "Bendungan + danau terbentuk", shots: ["1B", "6B"],
@@ -62,7 +62,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Air danau naik di utara bendungan (y=1,1), rembesan kecil ke selatan; angin lembah barat->timur.",
     scaleNote: "Cekungan 70 m; tokoh di bendungan terbaca kecil (EWS) — skala disengaja.",
     extentM: 80, waterLevelM: 1.1,
-    groundPalette: ["#2E3A3A", "#42504A", "#5A6A5E"],
+    groundPalette: ["#3E4E4C", "#54665C", "#708274"],
   },
   {
     id: "pondok-dayang", name: "Pondok jolopong Dayang", shots: ["2B", "7C"],
@@ -74,7 +74,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin siang timur laut pelan (daun pandan); anak sungai kecil di timur clearing.",
     scaleNote: "Pondok 6x4 m, tepas y=0,9; Dayang 1,58 m duduk selonjor; ayam 0,45 m di pagar y=1,1.",
     extentM: 45, waterLevelM: null,
-    groundPalette: ["#2F4F3A", "#456B4A", "#6E8B5A"],
+    groundPalette: ["#3E6248", "#557D58", "#82A06C"],
   },
   {
     id: "hutan-merantau", name: "Hutan + jalan merantau", shots: ["3A", "3B", "3C"],
@@ -86,7 +86,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin pagi dari timur; tidak ada air terbuka, tanah hutan lembap.",
     scaleNote: "Pohon 9-16 m bervariasi; tokoh tumbuh 1,25->1,70 m di garis tanah sama.",
     extentM: 70, waterLevelM: null,
-    groundPalette: ["#33503C", "#4A6B4A", "#7C8B57"],
+    groundPalette: ["#40624A", "#5A7D58", "#8E9C68"],
   },
   {
     id: "pertemuan-mata-air", name: "Clearing mata air (pertemuan + lamaran + pengenalan)",
@@ -99,7 +99,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Mata air mengalir ke selatan; angin sore barat pelan (selendang).",
     scaleNote: "Clearing 18 m; kolam y=-0,25; bunga lamaran di tengah frame setinggi dada Dayang.",
     extentM: 45, waterLevelM: -0.25,
-    groundPalette: ["#3A5A42", "#55754E", "#7D8B5F"],
+    groundPalette: ["#4A6E52", "#67865E", "#92A270"],
   },
   {
     id: "sungai-citarum", name: "Lembah Sungai Citarum", shots: ["5C"],
@@ -111,7 +111,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Arus Citarum ke barat laut; angin lembah naik ke timur sore hari.",
     scaleNote: "Lembah lebar 90 m skala mitos terkompresi; sungai lebar 9 m di y=-6.",
     extentM: 110, waterLevelM: -6,
-    groundPalette: ["#33505A", "#4A6B5E", "#7C8B57"],
+    groundPalette: ["#40626E", "#5A7D70", "#8E9C68"],
   },
   {
     id: "pembangunan-malam", name: "Galangan malam (makhluk halus bekerja)", shots: ["6A"],
@@ -123,7 +123,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin danau utara->selatan membawa asap obor ke kamera; air di utara z<-8.",
     scaleNote: "Halaman kerja 26 m; jin 1,9-2,3 m ramping; balok 6 m dipikul dua jin.",
     extentM: 60, waterLevelM: -0.35,
-    groundPalette: ["#2A2E2A", "#3E4238", "#55584A"],
+    groundPalette: ["#3A4038", "#4E5448", "#686C5A"],
   },
   {
     id: "bukit-kain-merah", name: "Bukit timur + fajar palsu", shots: ["7A", "7B"],
@@ -135,7 +135,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin naik dari lembah barat mengangkat kain ke timur; tidak ada air di puncak.",
     scaleNote: "Puncak y=6 di atas lembah; kain 3,2x1,6 m; perahu terlihat kecil di lembah barat (7B).",
     extentM: 90, waterLevelM: null,
-    groundPalette: ["#2E3A34", "#45584A", "#6E7D5A"],
+    groundPalette: ["#3E4E44", "#576C5A", "#80906C"],
   },
   {
     id: "gunung", name: "Gunung Tangkuban Parahu (legenda)", shots: ["8B"],
@@ -147,7 +147,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin punggungan barat->timur membawa uap kawah; danau surut di selatan.",
     scaleNote: "Skala mitos: profil 50 m lebar, tinggi 14 m (dicatat jujur, bukan geografis).",
     extentM: 90, waterLevelM: null,
-    groundPalette: ["#3E5F43", "#5E7D5A", "#8A8B7A"],
+    groundPalette: ["#4A6E52", "#6E8F6A", "#9A9C8A"],
   },
   {
     id: "aerial-gunung", name: "Aerial Tangkuban Parahu masa kini", shots: ["9A"],
@@ -159,7 +159,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Angin ketinggian barat->timur; petak sawah lembah organik, bukan kota dominan.",
     scaleNote: "Gunung lebar +-1400 m terkompresi aerial; kamera h_c +-120 m di atas lembah.",
     extentM: 900, waterLevelM: null,
-    groundPalette: ["#4A6B4A", "#6E8B5A", "#9DB8A4"],
+    groundPalette: ["#557D58", "#82A06C", "#AEC6B4"],
   },
   {
     id: "peta", name: "Kartu peta tanah Sunda", shots: ["2A", "5B"],
@@ -171,7 +171,7 @@ export const LOCATIONS: readonly LocationMap[] = [
     windWater: "Sungai sebagai garis gading mengikuti alur nyata.",
     scaleNote: "Bentuk/alur geografi akurat, skala peta tidak diklaim akurat.",
     extentM: 20, waterLevelM: null,
-    groundPalette: ["#2C4634", "#456B4A", "#7C8B57"],
+    groundPalette: ["#3A5A44", "#557D58", "#8E9C68"],
   },
 ];
 

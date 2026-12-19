@@ -256,8 +256,8 @@ export const ProofLightDebug: React.FC = () => <ProofLight debug />;
 /* Lembar tangan + luka                                                */
 /* ------------------------------------------------------------------ */
 
-export const HAND_SHEET_FRAMES = 1;
-export const SCAR_SHEET_FRAMES = 1;
+export const HAND_SHEET_FRAMES = 2;
+export const SCAR_SHEET_FRAMES = 2;
 
 const SheetShell: React.FC<{title: string; children: React.ReactNode}> = ({
   title,

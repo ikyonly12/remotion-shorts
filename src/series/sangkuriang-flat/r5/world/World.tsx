@@ -154,9 +154,20 @@ export const RigLights: React.FC<{
       if (l && !l.target.parent) l.parent?.add(l.target);
     }
   }, []);
+  // Ground bounce = fill dihangatkan langit bawah, BUKAN sky[2] mentah
+  // (sering nyaris hitam -> sisi bawah kanopi/dinding blok hitam).
+  const bounce = useMemo(
+    () =>
+      new THREE.Color(rig.fill.color)
+        .lerp(new THREE.Color(rig.sky[2]), 0.35)
+        .multiplyScalar(0.85),
+    [rig],
+  );
   return (
     <>
-      <hemisphereLight args={[rig.fill.color, rig.sky[2], rig.fill.intensity]} />
+      <hemisphereLight args={[rig.fill.color, bounce, rig.fill.intensity]} />
+      {/* lift kecil sisi bayang vertikal (dinding/kanopi) agar tak hitam pekat */}
+      <ambientLight color={rig.fill.color} intensity={rig.fill.intensity * 0.16} />
       <directionalLight
         ref={keyRef}
         position={[dir[0] * 70, dir[1] * 70, dir[2] * 70]}
@@ -171,7 +182,7 @@ export const RigLights: React.FC<{
         shadow-camera-near={5}
         shadow-camera-far={180}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
+        shadow-normalBias={0.015}
         shadow-radius={2}
       />
       {rig.rim.intensity > 0 && (
@@ -193,13 +204,13 @@ export const RigLights: React.FC<{
             position={p.pos as unknown as [number, number, number]}
             color={p.color}
             intensity={p.intensity * flicker}
-            distance={p.radius * 2.2}
+            distance={p.radius * 2.6}
             decay={2}
             castShadow={i < 2}
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.004}
             shadow-camera-near={0.25}
-            shadow-camera-far={p.radius * 2.2}
+            shadow-camera-far={p.radius * 2.6}
           />
         );
       })}
@@ -235,16 +246,29 @@ export const TerrainMesh: React.FC<{
       mx = Math.max(mx, h);
       pos.setY(i, h);
     }
+    geo.computeVertexNormals();
+    const nrm = geo.attributes.normal as THREE.BufferAttribute;
+    const rock = new THREE.Color("#8E8878");
     for (let i = 0; i < pos.count; i++) {
       const t = mx > mn ? (hs[i] - mn) / (mx - mn) : 0.5;
       if (t < 0.5) tmp.copy(low).lerp(mid, t * 2);
       else tmp.copy(mid).lerp(high, (t - 0.5) * 2);
-      colors[i * 3] = tmp.r;
-      colors[i * 3 + 1] = tmp.g;
-      colors[i * 3 + 2] = tmp.b;
+      // lereng curam = batu/cokelat terbuka (alur gunung & tebing terbaca,
+      // bukan kerucut hijau polos 9A); datar tetap rumput/tanah.
+      const slope = 1 - Math.abs(nrm.getY(i));
+      if (slope > 0.18) tmp.lerp(rock, Math.min(0.75, (slope - 0.18) * 1.9));
+      // mottling deterministik skala besar + pita kontur halus
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const mottle =
+        0.92 +
+        0.08 * Math.sin(x * 0.35 + z * 0.21) * Math.sin(z * 0.43 - x * 0.13) +
+        0.035 * Math.sin(hs[i] * 2.4);
+      colors[i * 3] = tmp.r * mottle;
+      colors[i * 3 + 1] = tmp.g * mottle;
+      colors[i * 3 + 2] = tmp.b * mottle;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
     return geo;
   }, [locationId, segments, loc]);
   const material = useMemo(
@@ -254,6 +278,8 @@ export const TerrainMesh: React.FC<{
         seed: 21,
         repeat: [loc.extentM / 3, loc.extentM / 3],
         vertexColors: true,
+        emissive: "#24302A",
+        emissiveIntensity: 0.1,
       }),
     [loc],
   );
@@ -264,7 +290,7 @@ export const WaterSurface: React.FC<{
   locationId: LocationId;
   frame: number;
   color?: string;
-}> = ({ locationId, frame, color = "#1E3A4A" }) => {
+}> = ({ locationId, frame, color = "#2E5266" }) => {
   const loc = locationById(locationId);
   const material = useMemo(() => {
     const tex = pigmentTexture("pigment", color, 33).clone();
@@ -308,17 +334,18 @@ export const Mountain: React.FC<{
 }> = ({ position = [0, 0, 0], halfWidth = 26, seed = 5 }) => {
   const geometry = useMemo(() => {
     const rand = mulberry32(seed * 104729);
-    const rings = 22;
-    const segs = 72;
+    const rings = 30;
+    const segs = 96;
     const height = halfWidth * 0.54;
     const positions: number[] = [];
     const colors: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
-    const forest = new THREE.Color("#3E5F43");
-    const mid = new THREE.Color("#5E7D5A");
-    const rock = new THREE.Color("#8A8578");
-    const craterCol = new THREE.Color("#6E6A5E");
+    const forest = new THREE.Color("#4A6E52");
+    const mid = new THREE.Color("#6E8F6A");
+    const rock = new THREE.Color("#9A9484");
+    const craterCol = new THREE.Color("#7A7264");
+    const rimCol = new THREE.Color("#B4AC98");
     const jitter: number[] = [];
     for (let s = 0; s <= segs; s++) jitter.push(0.92 + rand() * 0.16);
     for (let r = 0; r <= rings; r++) {
@@ -331,6 +358,10 @@ export const Mountain: React.FC<{
         // crater bowl offset east of centre, flat-ish summit plateau
         const cd = Math.hypot(ex - halfWidth * 0.12, (ez) * 2) / (halfWidth * 0.34);
         h -= height * 0.2 * Math.exp(-cd * cd);
+        // punggungan radial: alur turun lereng (bukan kerucut polos)
+        const gully = Math.sin(a * 13 + seed * 2.3 + t * 2.2) * 0.6 +
+          Math.sin(a * 29 - seed + t * 4.5) * 0.4;
+        h += height * 0.045 * gully * t * (1 - t) * 4;
         h += height * 0.03 * Math.sin(a * 7 + seed) * t * (1 - t) * 4;
         positions.push(ex, h, ez);
         uvs.push(s / segs * 8, t * 3);
@@ -339,6 +370,10 @@ export const Mountain: React.FC<{
         if (cd < 0.8 && t < 0.4) c.copy(craterCol);
         else if (ht < 0.45) c.copy(forest).lerp(mid, ht / 0.45);
         else c.copy(mid).lerp(rock, (ht - 0.45) / 0.55);
+        // bibir kawah terang + alur gelap searah gully geometri
+        if (cd > 0.75 && cd < 1.15 && t < 0.45) c.lerp(rimCol, 0.55);
+        const gullyShade = 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(a * 13 + seed * 2.3 + t * 2.2));
+        c.multiplyScalar(gullyShade);
         colors.push(c.r, c.g, c.b);
       }
     }
@@ -358,7 +393,15 @@ export const Mountain: React.FC<{
     return geo;
   }, [halfWidth, seed]);
   const material = useMemo(
-    () => pigmentMaterial("#FFFFFF", { kind: "canopy", seed: 41, vertexColors: true }),
+    () =>
+      pigmentMaterial("#FFFFFF", {
+        kind: "canopy",
+        seed: 41,
+        repeat: [3, 2],
+        vertexColors: true,
+        emissive: "#26322A",
+        emissiveIntensity: 0.1,
+      }),
     [],
   );
   return (
@@ -374,8 +417,14 @@ export const Mountain: React.FC<{
 
 // ---------- trees (varied, seeded) ----------
 
-const CANOPY_COLORS = ["#3E5F43", "#4A6B4A", "#55754E", "#2F4F3A", "#6E8B5A"];
+const CANOPY_COLORS = ["#4A6B4A", "#55754E", "#64855A", "#3E6248", "#75955F", "#5E7D5A"];
 
+/**
+ * Pohon berlapis (fix lolipop blob hitam still cloud 1): batang
+ * bercabang ke 5-7 gumpal daun kecil tak rata (offset + skala beda +
+ * warna beda per gumpal), tekstur daun ruang objek, sisi bayang
+ * diangkat emissive tipis — terang/gelap tetap dari rig.
+ */
 export const Tree: React.FC<{
   position: Vec3;
   seed?: number;
@@ -383,46 +432,82 @@ export const Tree: React.FC<{
 }> = ({ position, seed = 1, scale = 1 }) => {
   const parts = useMemo(() => {
     const rand = mulberry32(seed * 31337);
-    const trunkH = (3.2 + rand() * 2.4) * scale;
-    const lean = (rand() - 0.5) * 0.14;
-    const blobs: { pos: Vec3; r: number; color: string }[] = [];
-    const n = 3 + Math.floor(rand() * 3);
+    const trunkH = (3.0 + rand() * 2.2) * scale;
+    const lean = (rand() - 0.5) * 0.12;
+    const blobs: { pos: Vec3; r: number; squash: Vec3; rotY: number; color: string }[] = [];
+    const n = 5 + Math.floor(rand() * 3);
     for (let i = 0; i < n; i++) {
+      const ring = i / n;
       blobs.push({
         pos: [
-          (rand() - 0.5) * 2.2 * scale,
-          trunkH + (rand() - 0.3) * 1.6 * scale,
-          (rand() - 0.5) * 2.2 * scale,
+          (rand() - 0.5) * 3.0 * scale,
+          trunkH + (ring - 0.35) * 2.0 * scale + (rand() - 0.5) * 0.7 * scale,
+          (rand() - 0.5) * 3.0 * scale,
         ],
-        r: (1.3 + rand() * 1.1) * scale,
+        r: (0.85 + rand() * 0.85) * scale,
+        squash: [0.85 + rand() * 0.45, 0.62 + rand() * 0.3, 0.85 + rand() * 0.45],
+        rotY: rand() * Math.PI,
         color: CANOPY_COLORS[Math.floor(rand() * CANOPY_COLORS.length)],
       });
     }
-    return { trunkH, lean, blobs };
+    // cabang: tabung melengkung dari batang atas ke tiap gumpal luar
+    const branches = blobs.slice(0, 4).map((b) => {
+      const from = new THREE.Vector3(0, trunkH * 0.72, 0);
+      const to = new THREE.Vector3(b.pos[0] * 0.82, b.pos[1] - b.r * 0.35, b.pos[2] * 0.82);
+      const mid = from.clone().lerp(to, 0.5);
+      mid.y += 0.25 * scale;
+      return new THREE.TubeGeometry(
+        new THREE.QuadraticBezierCurve3(from, mid, to),
+        6,
+        0.07 * scale,
+        5,
+      );
+    });
+    const blobMats = blobs.map((b, i) => {
+      const map = pigmentTexture("canopy", b.color, (seed % 7) + i * 3);
+      map.repeat.set(2, 2);
+      return new THREE.MeshStandardMaterial({
+        map,
+        roughness: 0.97,
+        emissive: new THREE.Color(b.color),
+        emissiveIntensity: 0.07,
+      });
+    });
+    return { trunkH, lean, blobs, branches, blobMats };
   }, [seed, scale]);
   const trunkMat = useMemo(
-    () => pigmentMaterial("#5A4230", { kind: "wood", seed: seed + 3, repeat: [2, 3] }),
+    () =>
+      pigmentMaterial("#6E5138", {
+        kind: "wood",
+        seed: (seed % 7) + 3,
+        repeat: [2, 3],
+        emissiveIntensity: 0.05,
+      }),
     [seed],
   );
   return (
     <group position={position as unknown as [number, number, number]} rotation={[0, 0, parts.lean]}>
       <mesh position={[0, parts.trunkH / 2, 0]} material={trunkMat} castShadow receiveShadow>
-        <cylinderGeometry args={[0.14 * scale, 0.3 * scale, parts.trunkH, 7]} />
+        <cylinderGeometry args={[0.13 * scale, 0.34 * scale, parts.trunkH, 9]} />
       </mesh>
+      {/* akar menonjol di pangkal */}
+      <mesh position={[0, 0.16 * scale, 0]} material={trunkMat} castShadow receiveShadow>
+        <coneGeometry args={[0.52 * scale, 0.42 * scale, 9]} />
+      </mesh>
+      {parts.branches.map((g, i) => (
+        <mesh key={`br${i}`} geometry={g} material={trunkMat} castShadow />
+      ))}
       {parts.blobs.map((b, i) => (
         <mesh
           key={i}
           position={b.pos as unknown as [number, number, number]}
-          scale={[1, 0.78, 1]}
+          scale={b.squash as unknown as [number, number, number]}
+          rotation={[0, b.rotY, 0]}
+          material={parts.blobMats[i]}
           castShadow
           receiveShadow
         >
-          <icosahedronGeometry args={[b.r, 1]} />
-          <meshStandardMaterial
-            map={pigmentTexture("canopy", b.color, seed + i)}
-            roughness={0.97}
-            flatShading
-          />
+          <icosahedronGeometry args={[b.r, 2]} />
         </mesh>
       ))}
     </group>
@@ -442,12 +527,18 @@ export const TreeCluster: React.FC<{
     for (let i = 0; i < count; i++) {
       const a = rand() * Math.PI * 2;
       const r = minRadius + rand() * (radius - minRadius);
-      const x = Math.cos(a) * r;
-      const z = Math.sin(a) * r - radius * 0.25; // bias north (background)
+      let x = Math.cos(a) * r;
+      let z = Math.sin(a) * r - radius * 0.25; // bias north (background)
+      // Foreground selatan-tengah = koridor kamera/subjek: pohon di sana
+      // jadi blok kanopi hitam di sudut frame (temuan still cloud 1).
+      // Geser ke tepi barat/timur, jangan hapus (kepadatan hutan tetap).
+      if (z > 1 && Math.abs(x) < 15) x = (x < 0 ? -1 : 1) * (15 + rand() * 8);
+      // pohon dekat staging lebih kecil agar kanopi tak menelan frame
+      const nearCap = r < 13 ? 0.62 + (r / 13) * 0.35 : 1;
       out.push({
         pos: [x, groundHeightAt(x, z, locationId) - 0.15, z],
         seed: seed * 100 + i,
-        scale: 0.8 + rand() * 0.9,
+        scale: (0.75 + rand() * 0.8) * nearCap,
       });
     }
     return out;
@@ -469,15 +560,26 @@ export const PondokJolopong: React.FC<{ position?: Vec3; rotationY?: number }> =
 }) => {
   const mats = useMemo(
     () => ({
-      wood: pigmentMaterial("#6E4E33", { kind: "wood", seed: 12, repeat: [3, 1] }),
-      wall: pigmentMaterial("#A98B5E", { kind: "cloth", seed: 13, repeat: [4, 2] }),
-      thatch: pigmentMaterial("#7A6238", { kind: "thatch", seed: 14, repeat: [5, 2] }),
-      dark: pigmentMaterial("#3A2C1E", { kind: "wood", seed: 15 }),
+      wood: pigmentMaterial("#84603C", { kind: "wood", seed: 12, repeat: [3, 1], emissiveIntensity: 0.05 }),
+      wall: pigmentMaterial("#C2A06E", { kind: "woven", seed: 13, repeat: [5, 2], emissiveIntensity: 0.06 }),
+      thatch: pigmentMaterial("#96793F", { kind: "thatch", seed: 14, repeat: [5, 2], emissiveIntensity: 0.05 }),
+      dark: pigmentMaterial("#54402A", { kind: "wood", seed: 15, emissiveIntensity: 0.04 }),
+      gable: pigmentMaterial("#C2A06E", { kind: "woven", seed: 13, repeat: [1, 1], emissiveIntensity: 0.06 }),
     }),
     [],
   );
   const W = 6;
   const D = 4.2;
+  const gableGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-2.25, 0);
+    shape.lineTo(2.25, 0);
+    shape.lineTo(0, 1.9);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.09, bevelEnabled: false });
+    geo.translate(0, 0, -0.045);
+    return geo;
+  }, []);
   const floorY = 0.9;
   const wallH = 2.1;
   const roofH = 1.9;
@@ -528,6 +630,73 @@ export const PondokJolopong: React.FC<{ position?: Vec3; rotationY?: number }> =
       >
         <cylinderGeometry args={[0.09, 0.09, W + 1.2, 6]} />
       </mesh>
+      {/* gable ends tertutup anyaman (sebelumnya bolong hitam) */}
+      {[-W / 2, W / 2].map((x) => (
+        <mesh
+          key={`gable${x}`}
+          geometry={gableGeo}
+          position={[x, floorY + wallH - 0.02, 0]}
+          rotation={[0, Math.PI / 2, 0]}
+          material={mats.gable}
+          castShadow
+          receiveShadow
+        />
+      ))}
+      {/* bayangan bawah atap: strip gelap lembut di dinding depan bawah eave */}
+      <mesh position={[-W / 4, floorY + wallH - 0.22, D / 2 + 0.06]}>
+        <planeGeometry args={[W / 2, 0.44]} />
+        <meshBasicMaterial color="#2A1E12" transparent opacity={0.34} depthWrite={false} />
+      </mesh>
+      {/* jendela hangat di dinding depan kanan (terbuka ke tepas):
+          pane emissive + cahaya titik kecil milik pondok sendiri,
+          posisinya ikut pondok ke mana pun ia ditaruh scene. */}
+      <mesh position={[W / 4, floorY + wallH / 2, D / 2]} material={mats.wall} castShadow receiveShadow>
+        <boxGeometry args={[W / 2, wallH, 0.1]} />
+      </mesh>
+      <group position={[W / 4, floorY + wallH * 0.58, D / 2 + 0.06]}>
+        <mesh material={mats.dark}>
+          <boxGeometry args={[1.06, 1.16, 0.08]} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]}>
+          <planeGeometry args={[0.88, 0.98]} />
+          <meshBasicMaterial color="#FFC46A" toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.07]} material={mats.dark}>
+          <boxGeometry args={[0.05, 0.98, 0.03]} />
+        </mesh>
+        <mesh position={[0, 0, 0.07]} material={mats.dark}>
+          <boxGeometry args={[0.88, 0.05, 0.03]} />
+        </mesh>
+        <pointLight
+          position={[0, 0, 0.7]}
+          color="#F0A24A"
+          intensity={5}
+          distance={8}
+          decay={2}
+        />
+      </group>
+      {/* pintu gelap berbingkai di dinding depan kiri */}
+      <group position={[-W / 4, floorY + 0.85, D / 2 + 0.06]}>
+        <mesh material={mats.dark}>
+          <boxGeometry args={[0.92, 1.74, 0.06]} />
+        </mesh>
+        <mesh position={[0, 0, 0.04]}>
+          <planeGeometry args={[0.74, 1.56]} />
+          <meshStandardMaterial color="#4A3420" roughness={0.95} />
+        </mesh>
+      </group>
+      {/* tiang tepas depan */}
+      {[-W / 2 + 0.3, W / 2 - 0.3].map((x) => (
+        <mesh
+          key={`post${x}`}
+          position={[x, floorY + wallH / 2, D / 2 + 1.55]}
+          material={mats.wood}
+          castShadow
+          receiveShadow
+        >
+          <cylinderGeometry args={[0.07, 0.09, wallH, 7]} />
+        </mesh>
+      ))}
       {/* ladder to tepas */}
       <group position={[W / 2 - 0.8, 0, D / 2 + 1.7]} rotation={[-0.5, 0, 0]}>
         {[-0.22, 0.22].map((x) => (
@@ -601,11 +770,11 @@ export const GiantBoat: React.FC<{
     return geo;
   }, [completeness]);
   const woodMat = useMemo(() => {
-    const m = pigmentMaterial("#7A5A3A", { kind: "wood", seed: 31 });
+    const m = pigmentMaterial("#96754C", { kind: "wood", seed: 31, emissiveIntensity: 0.05 });
     m.side = THREE.DoubleSide;
     return m;
   }, []);
-  const darkMat = useMemo(() => pigmentMaterial("#4E3822", { kind: "wood", seed: 32, repeat: [4, 1] }), []);
+  const darkMat = useMemo(() => pigmentMaterial("#654A2E", { kind: "wood", seed: 32, repeat: [4, 1], emissiveIntensity: 0.04 }), []);
   const gunwales = useMemo(() => {
     return [-1, 1].map((s) => {
       const pts: THREE.Vector3[] = [];
@@ -686,8 +855,8 @@ export const Dam: React.FC<{ position?: Vec3; width?: number; seed?: number }> =
     }
     return out;
   }, [width, seed]);
-  const stoneMat = useMemo(() => pigmentMaterial("#7A7D74", { kind: "stone", seed: 18 }), []);
-  const logMat = useMemo(() => pigmentMaterial("#5A4230", { kind: "wood", seed: 19, repeat: [6, 1] }), []);
+  const stoneMat = useMemo(() => pigmentMaterial("#8E9186", { kind: "stone", seed: 18, emissiveIntensity: 0.05 }), []);
+  const logMat = useMemo(() => pigmentMaterial("#74563C", { kind: "wood", seed: 19, repeat: [6, 1], emissiveIntensity: 0.04 }), []);
   return (
     <group position={position as unknown as [number, number, number]}>
       {stones.map((s, i) => (
@@ -725,7 +894,7 @@ export const BambooFence: React.FC<{
   length?: number;
   height?: number;
 }> = ({ position = [0, 0, 0], rotationY = 0, length = 8, height = 1.1 }) => {
-  const mat = useMemo(() => pigmentMaterial("#9AA86A", { kind: "wood", seed: 23, repeat: [1, 3] }), []);
+  const mat = useMemo(() => pigmentMaterial("#ACBA7A", { kind: "wood", seed: 23, repeat: [1, 3], emissiveIntensity: 0.05 }), []);
   const posts = Math.floor(length / 0.55);
   return (
     <group position={position as unknown as [number, number, number]} rotation={[0, rotationY, 0]}>
@@ -757,7 +926,7 @@ export const Torch: React.FC<{ position: Vec3; frame: number; seed?: number }> =
   seed = 1,
 }) => {
   const flick = 1 + 0.12 * Math.sin(frame * 1.1 + seed * 3) + 0.06 * Math.sin(frame * 2.7 + seed);
-  const poleMat = useMemo(() => pigmentMaterial("#4E3822", { kind: "wood", seed: 24 }), []);
+  const poleMat = useMemo(() => pigmentMaterial("#654A2E", { kind: "wood", seed: 24, emissiveIntensity: 0.04 }), []);
   const h = position[1];
   return (
     <group position={[position[0], 0, position[2]]}>
@@ -783,7 +952,7 @@ export const Lesung: React.FC<{ position?: Vec3; rotationY?: number }> = ({
   position = [0, 0, 0],
   rotationY = 0,
 }) => {
-  const mat = useMemo(() => pigmentMaterial("#6E4E33", { kind: "wood", seed: 26, repeat: [3, 1] }), []);
+  const mat = useMemo(() => pigmentMaterial("#84603C", { kind: "wood", seed: 26, repeat: [3, 1], emissiveIntensity: 0.05 }), []);
   return (
     <group position={position as unknown as [number, number, number]} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.28, 0]} material={mat} castShadow receiveShadow>
@@ -801,7 +970,7 @@ export const Lesung: React.FC<{ position?: Vec3; rotationY?: number }> = ({
 };
 
 export const Stump: React.FC<{ position?: Vec3; seed?: number }> = ({ position = [0, 0, 0], seed = 3 }) => {
-  const mat = useMemo(() => pigmentMaterial("#6E5138", { kind: "wood", seed: 27 + seed, repeat: [3, 1] }), [seed]);
+  const mat = useMemo(() => pigmentMaterial("#84644A", { kind: "wood", seed: 27 + seed, repeat: [3, 1], emissiveIntensity: 0.05 }), [seed]);
   return (
     <mesh position={[position[0], position[1] + 0.32, position[2]]} material={mat} castShadow receiveShadow>
       <cylinderGeometry args={[0.42, 0.55, 0.64, 9]} />
@@ -809,19 +978,40 @@ export const Stump: React.FC<{ position?: Vec3; seed?: number }> = ({ position =
   );
 };
 
-/** small dark AO disc that grounds contact points (in addition to shadow map) */
+let contactTexCache: THREE.CanvasTexture | null = null;
+const contactTexture = (): THREE.CanvasTexture => {
+  if (contactTexCache) return contactTexCache;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+  g.addColorStop(0, "rgba(10,14,10,0.92)");
+  g.addColorStop(0.55, "rgba(10,14,10,0.55)");
+  g.addColorStop(1, "rgba(10,14,10,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  contactTexCache = new THREE.CanvasTexture(c);
+  return contactTexCache;
+};
+
+/** small soft AO disc that grounds contact points (in addition to shadow map) */
 export const ContactShadow: React.FC<{ position: Vec3; radius?: number; opacity?: number }> = ({
   position,
-  radius = 0.55,
-  opacity = 0.34,
+  radius = 0.6,
+  opacity = 0.5,
 }) => (
   <mesh
     position={[position[0], position[1] + 0.015, position[2]]}
     rotation={[-Math.PI / 2, 0, 0]}
     renderOrder={1}
   >
-    <circleGeometry args={[radius, 24]} />
-    <meshBasicMaterial color="#10140F" transparent opacity={opacity} depthWrite={false} />
+    <planeGeometry args={[radius * 2, radius * 2]} />
+    <meshBasicMaterial
+      map={contactTexture()}
+      transparent
+      opacity={opacity}
+      depthWrite={false}
+    />
   </mesh>
 );
 
@@ -914,7 +1104,7 @@ export const PlaceholderCharacterCard: React.FC<{
       >
         <planeGeometry args={[w, heightM]} />
       </mesh>
-      <ContactShadow position={[0, 0, 0]} radius={0.42} />
+      <ContactShadow position={[0, 0, 0]} radius={0.5} />
     </group>
   );
 };
