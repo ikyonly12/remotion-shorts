@@ -1,0 +1,120 @@
+{
+  "generatedBy": "gate-character.mjs (ronde 6)",
+  "results": {
+    "sapu-sendi-1-komponen": {
+      "ok": true,
+      "detail": "2160 masker (6 humanoid × sapu/acak/preset × 4 sudut), 0 bukan 1 komponen, yatim terburuk 0"
+    },
+    "segmen-proporsi": {
+      "ok": true,
+      "detail": "deviasi segmen maks 0.00% (batas 10%)"
+    },
+    "sapu-yaw-0-360": {
+      "ok": true,
+      "detail": "216 figur (9 kind × 24 yaw), terpisah/urut-salah 0, bounds bocor 0, sektor depan/tiga-perempat/profil/belakang"
+    },
+    "sektor-belakang-tanpa-wajah": {
+      "ok": true,
+      "detail": "figur belakang dengan wajah/mata/paruh: 0 (wajib 0)"
+    },
+    "weld-socket-properti": {
+      "ok": true,
+      "detail": "simpangan socket maks 0.000px @616px/H (gate ≤2px), 11 properti × 4 yaw"
+    },
+    "overlap-jari-prop": {
+      "ok": true,
+      "detail": "overlap jari∩prop minimum 254 sel (wajib >0)"
+    },
+    "sandwich-jari": {
+      "ok": true,
+      "detail": "pelanggaran urutan telapak<prop<jari 0, masker prop terpisah 0"
+    },
+    "busur-3-titik-kontak": {
+      "ok": true,
+      "detail": "kontak busur: busur:socket, busur:socket, busur:grip, busur:tali-jari, busur:nock"
+    },
+    "kain-dua-socket": {
+      "ok": true,
+      "detail": "kontak sudut kain: boeh-rarang:sudutL, boeh-rarang:sudutR, kain-merah:sudutR (boeh 2 socket + sinjang 1)"
+    },
+    "jin-3-arketipe-folklor": {
+      "ok": true,
+      "detail": "guriang armReach 0.64H fadeBase 0.3H tanpa kaki; buta bahu 0.42H kepala 0.09H; ipri ekor 16 segmen; mata depan 2 belakang 0"
+    },
+    "ayam-jengger-sickle-jari": {
+      "ok": true,
+      "detail": "jengger 6 gerigi, sickle 142°, jari 4/kaki lilit palang 205°"
+    },
+    "ayam-urutan-berkokok": {
+      "ok": true,
+      "detail": "kepak puncak t=0.12 < paruh puncak t=0.58; leher 48°→108° monoton=true; paruh 44°"
+    },
+    "tumang-burung-kartu": {
+      "ok": true,
+      "detail": "Tumang 4 kaki 4 kontak telapak duduk=true; burung terbang sudut sayap 37°"
+    },
+    "tangan-8-pose-3-ruas": {
+      "ok": true,
+      "detail": "8 pose OK, telapak/jari terpisah untuk sandwich"
+    },
+    "luka-ruang-lokal": {
+      "ok": true,
+      "detail": "simpangan maks 0.000px, beda-kedua 0.061px/frame² @kepala 700px (gate ≤1px)"
+    },
+    "selftest-stiker-r4-gagal": {
+      "ok": true,
+      "detail": "stiker r4 lompatan 20.3px → ditolak gate (benar)"
+    },
+    "alis-kontinu": {
+      "ok": true,
+      "detail": "perubahan visibilitas alis maks 0.044/frame (gate ≤0,05)"
+    },
+    "aktng-pengenalan-5-langkah": {
+      "ok": true,
+      "detail": "onset 0.00/0.55/1.05/1.55/2.15s, celah min 0.50s"
+    },
+    "viseme-dialog": {
+      "ok": true,
+      "detail": "7 viseme dialog menghasilkan texture berbeda (7/7)"
+    },
+    "cahaya-klaus-komponen": {
+      "ok": "#8FA3BF",
+      "detail": "key timur/barat fromX 1.00/-1.00; rim belakang 0.97>depan 0.42; fill diminta 1,5→efektif 0.42<key 0.7; faceShade maks 0.38; ambient 0.34; bounce 0.28"
+    },
+    "selftest-prop-3d-lepas-gagal": {
+      "ok": true,
+      "detail": "prop lepas 0,05H = 31px simpangan → ditolak gate weld (benar)"
+    },
+    "selftest-jin-kerucut-gagal": {
+      "ok": true,
+      "detail": "kerucut hijau tanpa lengan/kabut → ditolak gate arketipe (benar)"
+    },
+    "selftest-ayam-oval-gagal": {
+      "ok": true,
+      "detail": "ayam oval raksasa tanpa jengger/sickle → ditolak gate ayam (benar)"
+    },
+    "painter-rim-luar-cutout-opak": {
+      "ok": true,
+      "detail": "rim kontur union saja; alphaTest+depthWrite; bayangan siluet alpha; isian opak"
+    },
+    "sendi-dunia-semua-kind": {
+      "ok": true,
+      "detail": "9 kind: telapak/kontak di permukaan, kepala/pergelangan terhingga"
+    }
+  },
+  "sweep": {
+    "masks": 2160,
+    "bad": 0,
+    "yawFigures": 216
+  },
+  "weld": {
+    "maxPx": 0,
+    "overlapMin": 254,
+    "sandwichBad": 0
+  },
+  "scar": {
+    "devMaxPx": 5.181040781584064e-13,
+    "jumpMaxPx": 0.06120334563986925,
+    "browStep": 0.043768058220388095
+  }
+}

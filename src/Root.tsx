@@ -63,6 +63,12 @@ import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames, paperTaleFra
 import { TimunMasPaperEpisode, TIMUN_MAS_PAPER_FRAMES } from "./series/timun-mas-paper/TimunMasPaperEpisode";
 import { SangkuriangFlat, SANGKURIANG_FLAT_FRAMES } from "./series/sangkuriang-flat/SangkuriangFlat";
 import { SangkuriangR5, R5_FRAMES } from "./series/sangkuriang-flat/r5/SangkuriangR5";
+import { SangkuriangR6, R6_FRAMES } from "./series/sangkuriang-flat/r6/SangkuriangR6";
+import {
+	R6ProofPair1, R6ProofPair2, R6ProofPair3, R6_PROOF_PAIR_DURATIONS,
+	R6Stills, R6_STILLS_FRAMES, R6PhaseStills, R6_PHASE_STILLS_FRAMES,
+	R6KickStrip, R6_KICK_STRIP_FRAMES,
+} from "./series/sangkuriang-flat/r6/proof-comps";
 import {
 	ProofPair1, ProofPair2, ProofPair3, PROOF_PAIR_DURATIONS,
 	R5Stills, R5_STILLS_FRAMES,
@@ -643,6 +649,14 @@ export const RemotionRoot: React.FC = () => {
 			<Composition id="SangkuriangR5ProofLightDebug" component={ProofLightDebug} durationInFrames={PROOF_LIGHT_FRAMES} fps={30} width={1080} height={1920} />
 			<Composition id="SangkuriangR5HandSheet" component={HandSheet} durationInFrames={HAND_SHEET_FRAMES} fps={30} width={1080} height={1920} />
 			<Composition id="SangkuriangR5ScarSheet" component={ScarSheet} durationInFrames={SCAR_SHEET_FRAMES} fps={30} width={1080} height={1920} />
+			{/* Sangkuriang ronde 6: karakter kartu 2,5D + dunia 3D, 1788f */}
+			<Composition id="SangkuriangR6" component={SangkuriangR6} durationInFrames={R6_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6Stills" component={R6Stills} durationInFrames={R6_STILLS_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6PhaseStills" component={R6PhaseStills} durationInFrames={R6_PHASE_STILLS_FRAMES} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6ProofPair1" component={R6ProofPair1} durationInFrames={R6_PROOF_PAIR_DURATIONS[0]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6ProofPair2" component={R6ProofPair2} durationInFrames={R6_PROOF_PAIR_DURATIONS[1]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6ProofPair3" component={R6ProofPair3} durationInFrames={R6_PROOF_PAIR_DURATIONS[2]} fps={30} width={1080} height={1920} />
+			<Composition id="SangkuriangR6KickStrip" component={R6KickStrip} durationInFrames={R6_KICK_STRIP_FRAMES} fps={30} width={1080} height={1920} />
 		</>
 	);
 };
