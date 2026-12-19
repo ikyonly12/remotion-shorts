@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-19 19:14 WIB — Sangkuriang ronde 6 delivered
+
+- HEAD at writing: `6096b30`
+
+Commit 057fd8d + fix 6096b30. Render run 50484063518 success 40 shard. MP4 1080x1920 1788f 59.60s -14.09 LUFS LRA 5.4. Frame-diff smooth mean 1.838 pct<1 36% (naik dari r4 1.35/67%, belum target 3/25%). Residual: shot malam gelap, peta easel, kartu rumput persegi di frame akhir, TP AAC -0.57. Skill flat_story_explainer diperbarui menyeluruh (lokal). Lock dilepas.
+
 ## 2026-12-19 11:25 WIB — Sangkuriang flat ronde 4 render selesai (40 shard)
 
 - HEAD at writing: `0603cab`
